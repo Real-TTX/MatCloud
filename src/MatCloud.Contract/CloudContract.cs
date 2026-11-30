@@ -111,6 +111,9 @@ public static class CloudApps
     /// <summary>ThixPdf (PDF viewer and editor): opens and saves its PDFs in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); its signatures and stamps in the general sync.</summary>
     public const string Pdf = "pdf";
 
+    /// <summary>ThixScribe (writing software for authors): its projects, manuscripts, characters, places, timeline, think board and writing days in the general sync.</summary>
+    public const string Scribe = "scribe";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -129,6 +132,7 @@ public static class CloudApps
         new(Sync, "ThixSync", "Synchronisation und Backup: Aufträge und Verbindungen auf allen Geräten, ThixDrive als Ziel"),
         new(Gate, "ThixGate", "Remote-Verbindungen (RDP, VNC, SSH): Ordner und Verbindungen auf allen Geräten"),
         new(Pdf, "ThixPdf", "PDFs ansehen, kommentieren, ausfüllen und unterschreiben: Dokumente in der Ablage, Signaturen und Stempel auf allen Geräten"),
+        new(Scribe, "ThixScribe", "Schreiben für Autorinnen und Autoren: Projekte, Manuskript, Figuren, Orte, Zeitstrahl und Denkbrett auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

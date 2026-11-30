@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixScribe app icon, full detail (48 px and larger): a written page and a fountain pen nib on an amber tile - the colour of
+    old paper and ink. Three faint lines are written already, the dark line is being written right now: it ends at the tip of
+    the nib. Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#E9AC52"/>
+      <stop offset="1" stop-color="#9A5B13"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF4E3"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <g transform="rotate(-6 116 126)">
+    <rect x="58" y="50" width="118" height="154" rx="14" fill="url(#paper)"/>
+    <g stroke="#E6C79A" stroke-width="8" stroke-linecap="round">
+      <path d="M78 84h76"/>
+      <path d="M78 106h64"/>
+      <path d="M78 128h70"/>
+    </g>
+    <path d="M78 152c8-8 14 6 22-2s12-6 18 0" fill="none" stroke="#2B2F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(128 160) rotate(38)">
+    <rect x="-15" y="-132" width="30" height="44" rx="9" fill="#FFFFFF" fill-opacity="0.95"/>
+    <path d="M0 0L-20-54C-22-66-16-76-10-82V-92H10V-82C16-76 22-66 20-54Z" fill="#2B2F4A"/>
+    <path d="M0-8V-44" stroke="#FFC857" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="-50" r="6" fill="#FFC857"/>
+  </g>
+</svg>
