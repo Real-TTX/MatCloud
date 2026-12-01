@@ -114,6 +114,9 @@ public static class CloudApps
     /// <summary>ThixScribe (writing software for authors): its projects, manuscripts, characters, places, timeline, think board and writing days in the general sync.</summary>
     public const string Scribe = "scribe";
 
+    /// <summary>ThixDock (container manager, an alternative to Docker Desktop): its engine connections, registry accounts (without passwords), templates and stacks in the general sync.</summary>
+    public const string Dock = "dock";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -133,6 +136,7 @@ public static class CloudApps
         new(Gate, "ThixGate", "Remote-Verbindungen (RDP, VNC, SSH): Ordner und Verbindungen auf allen Geräten"),
         new(Pdf, "ThixPdf", "PDFs ansehen, kommentieren, ausfüllen und unterschreiben: Dokumente in der Ablage, Signaturen und Stempel auf allen Geräten"),
         new(Scribe, "ThixScribe", "Schreiben für Autorinnen und Autoren: Projekte, Manuskript, Figuren, Orte, Zeitstrahl und Denkbrett auf allen Geräten"),
+        new(Dock, "ThixDock", "Container verwalten: Verbindungen zu Engines, Registries, Vorlagen und Stacks auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
