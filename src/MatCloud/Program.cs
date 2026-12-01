@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using MatCloud;
 using MatCloud.Contract;
+using MatCloud.Contract.Store;
 using MatCloud.Core.Api;
+using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using MatCloud.Core.Modules;
 using MatCloud.Core.Web;
@@ -42,6 +44,9 @@ builder.Services.AddMemoryCache();
 builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
 builder.Services.AddSingleton<Assets>();
 builder.Services.AddSingleton<SetupState>();
+
+// The signing keys of the tickets for the store of the Thix apps (their private keys protected with the keys above).
+builder.Services.AddSingleton<StoreSigningKeys>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
 foreach (var module in CloudModules.All)
@@ -121,7 +126,8 @@ builder.Services.AddRazorPages(options =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
 
-// The sign-in (browser and devices): 10 attempts a minute per address. An API caller gets the error as JSON.
+// The sign-in (browser and devices): 10 attempts a minute per address; the tickets of ThixLauncher for the store: 30 a minute per address.
+// An API caller gets the error as JSON, with the message of its route.
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -130,9 +136,17 @@ builder.Services.AddRateLimiter(o =>
         : RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy(StoreTicketService.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = StoreTicketService.RateLimitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.OnRejected = async (context, ct) =>
     {
-        if (context.HttpContext.Request.Path.StartsWithSegments("/api"))
+        var path = context.HttpContext.Request.Path;
+        if (path.StartsWithSegments(StoreContract.Ticket))
+        {
+            await DeviceEndpoints.Error(StatusCodes.Status429TooManyRequests, StoreTicketService.TooManyText).ExecuteAsync(context.HttpContext);
+        }
+        else if (path.StartsWithSegments("/api"))
         {
             await DeviceEndpoints.Error(StatusCodes.Status429TooManyRequests, "Zu viele Anmeldeversuche. Bitte in einer Minute noch einmal versuchen.").ExecuteAsync(context.HttpContext);
         }

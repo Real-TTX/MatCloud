@@ -84,7 +84,9 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
-                            of the office apps, DriveConflictException), MatCloudClient (partial: HttpClient of all of it, CloudException)
+                            of the office apps, DriveConflictException), Store/ (contract 1.13.0: StoreContract – the ticket route, /.well-known/jwks.json,
+                            audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
+                            MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
@@ -93,8 +95,18 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             UserService (setup, sign-in, administration), SessionService (+ MatIdentity sid / ID token), ExternalSignInService (MatIdentity),
                             AccountService, DeviceService (devices per app, the token), DeviceLinkService (the sign-in in the browser), AppService (which
                             apps are on, usage, delete an app's data), SyncService (the general sync), Revisions (+ RevisionSignals: streams per app and
-                            account, advisory locks, long polls), SystemService (public address, numbers, housekeeping), Passwords, Actor/Outcome
-  Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync; ForApp(app, id) = the guarded group for a module's device routes
+                            account, advisory locks, long polls), SystemService (public address, numbers, housekeeping), Passwords, Actor/Outcome,
+                            StoreTicketService (the ticket of ThixLauncher for the store on thixapps.de: a compact JWS, ES256, iss = MAT_PUBLIC_URL else the
+                            public address – never the request's –, https only (else 503), sub = <installation>:<user id>, 5 minutes; only a launcher
+                            device; the JWKS; for /Admin/Store the keys, the entry for the store {issuer, keys} and the rotation, administrators only),
+                            StoreSigningKeys (singleton like CalendarKeys: one SystemSetting per key "Store.SigningKey.<kid>" {state next|active|retired,
+                            createdAt, retiredAt?, x, y, privateKey? (PKCS#8 under Data Protection, gone when retired)}, kid = RFC 7638 thumbprint, the
+                            installation id "Store.Installation"; an active key made at the first need under a lock; one that cannot be read is
+                            never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
+                            Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
+                            See ThixLauncher docs/PERSONAL-APPS.md §4 and §8.
+  Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
+                            per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
   Web/                      CurrentUser, CookieSignIn, AppPageModel, Menu (menus of the platform and the modules), Ui (icons, logo, bytes), ListModels
                             (toolbar, pager), Dates, Assets (sprites), AppInfo (version), AppBrands (name, word mark, logo, favicon, data-app of every
                             Thix app: the pages of a module wear the brand of their app), AppManifests (/<Home>/manifest.webmanifest per module)
@@ -144,10 +156,12 @@ src/Apps/MatCloud.Apps.Contacts (Razor class library) the module ThixContacts: C
                             Api/ContactsEndpoints (/api/v1/contacts/photos, /live/contacts: revision, suggest, photo); Pages/Contacts (Index, Contact,
                             Groups, Group, Import, Duplicates, Merge; ContactsPages.cs), Pages/Shared (_ContactsMenu, _ContactsTopActions); wwwroot/js/contacts.js
 src/MatCloud                the host: Program (composition: modules, MatPlatform, MatIdentity, cookie, rate limit, body limit), Modules.cs (the list of
-                            modules), Infrastructure (health check, migrations, design-time factory, setup redirect, forced password change, security
+                            modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
+                            /.well-known through –, security
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
                             MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht, Apps und Daten (+ Detail), Gerät verbinden, Account/*, Admin/
-                            (System, Benutzer, Apps, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
+                            (System, Benutzer, Apps, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
+                            ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
 tools/                      contract-copy.js, render-icons.js
@@ -173,7 +187,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   after later changes; protecting again or deleting ends it) – **deploy
   it only after the ThixNote release with the marker is on the devices** (an older ThixNote cannot unprotect and pushes again every round; docs/CONTRACT.md);
   the pages report a push the cloud did not take as not saved. Clips:
-  deleting wins, the same content is merged. Never log clipboard contents, note contents, passwords or tokens.
+  deleting wins, the same content is merged. Never log clipboard contents, note contents, passwords or tokens (store tickets and signing keys included).
 - **Modules:** everything of an app lives in its project under `src/Apps` (tables, business, routes, pages, scripts, its menu partial); the platform
   knows no module by name (only `Modules.cs` lists them). Device routes go through `DeviceEndpoints.ForApp`. See docs/MODULES.md.
   **One device token = one app**: the only way another app reaches a module's data is the module's explicit grant (`GuestApps`: the Drive for

@@ -1,0 +1,11 @@
+using System.Net.Http.Json;
+using MatCloud.Contract.Store;
+
+namespace MatCloud.Contract;
+
+public sealed partial class MatCloudClient
+{
+    /// <summary>ThixLauncher: a ticket for the store (<see cref="StoreContract.Ticket"/>).</summary>
+    public Task<StoreTicket> RequestStoreTicketAsync(StoreTicketRequest request, CancellationToken ct) =>
+        SendAsync<StoreTicket>(HttpMethod.Post, StoreContract.Ticket, JsonContent.Create(request, options: CloudContract.Json), RequestTimeout, ct);
+}

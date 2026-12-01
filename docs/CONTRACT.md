@@ -49,6 +49,42 @@ ThixLauncher signs in once; every app it installs is signed in too, without a br
    when the cloud could not be asked (the next start tries again).
 3. The hand-over works once and for a day; an app started later signs in as usual. Tests set `CloudHandoff.Folder` to a folder of their own.
 
+## Der Store der Thix-Apps (contract 1.13.0)
+
+The store of the Thix apps on thixapps.de (the MatCMS plugin thix-store) offers **personal apps** to signed-in accounts of ThixLauncher. It must know
+**who** is signed in, but never sees a device token: MatCloud vouches for the account with a short **ticket** that the store checks with MatCloud's
+public key. MatCloud knows nothing of apps, grants or GitHub. The binding description of all three parts is ThixLauncher `docs/PERSONAL-APPS.md`
+(§4 ticket, §8 MatCloud); types in `Store/StoreContract.cs`, the call in `Store/MatCloudClient.Store.cs`.
+
+| Route | What |
+|---|---|
+| `POST /api/v1/store/ticket` | only a device of `launcher`: `StoreTicketRequest { audience: "thixapps-store" }` → `StoreTicket { ticket, expiresAt, issuer }` (`Cache-Control: no-store`). 400 (`field` = `audience`) "Diesen Store kennt die MatCloud nicht." for another audience; 401 as every device route; 403 "Nur ThixLauncher holt Anmeldungen für den Store." for a device of another app, 403 while `launcher` is switched off; 503 "Für persönliche Apps braucht die MatCloud eine öffentliche Adresse (Administration › System)." without a public address, and "… eine öffentliche Adresse mit https:// …" for an `http://` one, "Der Signaturschlüssel der MatCloud lässt sich gerade nicht lesen. …" while the active key cannot be read; 429 "Zu viele Anfragen an die MatCloud. Bitte in einer Minute noch einmal versuchen." above 30 a minute per address. |
+| `GET /.well-known/jwks.json` | anonymous, without the protocol header, `Cache-Control: public, max-age=300`: `{"keys":[{"kty":"EC","crv":"P-256","x","y","kid","use":"sig","alg":"ES256"}]}` – every key that is prepared, active or retired (at most 5: the active, the prepared, then the retired ones retired last), never a private part. Answers also before the setup and during a forced password change. |
+
+**The ticket** is a compact JWS (RFC 7515), ES256 (ECDSA P-256, SHA-256), every part base64url without padding, the signature `r‖s` (IEEE P1363,
+64 bytes), at most 4096 characters. Header `{"alg":"ES256","kid":"…","typ":"JWT"}`; claims in this order: `iss` (the public address of MatCloud:
+`MAT_PUBLIC_URL`, else Administration › System – never the address of a request –, without a trailing slash, `https://` only), `aud`
+(`"thixapps-store"`), `sub` (`<installation>:<user id>`: 32 hex digits made once per database, then the id of the account), `name` (display name,
+else user name, ≤ 100 characters), `preferred_username`, `iat`, `exp` (= `iat` + 300), `jti`. A bearer proof for five minutes: the launcher keeps it in
+memory only, sends it in a JSON body over HTTPS, never in an address, never in a log, never after a redirect, and only to a store that knows the issuer.
+
+**The keys:** one `SystemSetting` per key, `Store.SigningKey.<kid>` = `{ state: next|active|retired, createdAt, retiredAt?, x, y, privateKey? }`
+(the PKCS#8 under Data Protection, purpose `MatCloud.Store.SigningKey`, the keys in `/data/keys`; deleted when the key is retired); `kid` = the JWK
+thumbprint of RFC 7638. Exactly one key signs. Made at the first need (a ticket or the page). An active key whose private part cannot be read is
+**never retired on its own** (a key ring that failed to load once, or two instances without a shared `/data/keys`, would cost the key for good): the
+ticket route answers 503, the log has an error (once per key), the page a warning – a restart with the keys back is enough; if they are lost, the
+administrator presses "Neuen Schlüssel erzeugen" (the unreadable keys are retired without their private part, a new one signs at once) and replaces
+the entry in the store. **At most 5 keys** – the store refuses an entry with more, and with it its whole setting: "Neuen Schlüssel vorbereiten" refuses
+a sixth key (first remove retired ones), a key made anew lets the oldest removable retired keys go, the entry and the JWKS never carry more than 5.
+
+**The entry for the store:** Administration › Store (`/Admin/Store`) shows `{"issuer":"https://cloud.example.com","keys":[…]}` to copy into the
+setting "Vertrauenswürdige MatClouds" of thix-store; the store never fetches the JWKS itself. **Rotation without an outage:** "Neuen Schlüssel
+vorbereiten" (a `next` key, published, not signing) → replace the entry in the store → "Vorbereiteten Schlüssel aktivieren" (`next` → `active`, the old
+one `retired` without its private key) → "Ausgemusterte Schlüssel entfernen" (10 minutes after retiring at the earliest; tickets live 5) → replace the
+entry again. **Emergency** (a private key or a backup of database + `/data/keys` may be in other hands): first remove the `kid` (or the whole entry)
+in the store – every ticket of it is worthless at once –, then prepare, activate, remove retired keys here and copy the new entry into the store.
+A new address of MatCloud changes `iss`, a new database the installation id: for the store these are new accounts (their old grants do not move).
+
 ## The general sync (every app without a module)
 
 | Route | What |
