@@ -31,6 +31,8 @@
 [data-app="thixscribe"] { --mat-app-accent: #9a5b13; }
 /* ThixDock petrol (white text 5.4:1). */
 [data-app="thixdock"] { --mat-app-accent: #0e7490; }
+/* KommasKorrektus violet (white text 5.1:1). */
+[data-app="kommaskorrektus"] { --mat-app-accent: #a43bd0; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }

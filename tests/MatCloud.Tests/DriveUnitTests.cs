@@ -87,11 +87,12 @@ public sealed class DriveUnitTests
     [Fact]
     public void Every_new_app_has_its_brand()
     {
-        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock })
+        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma })
         {
             var brand = AppBrands.Of(app);
             Assert.False(brand.IsCloud);
-            Assert.StartsWith("Thix", brand.Name);
+            Assert.StartsWith(app == CloudApps.Komma ? "Kommas" : "Thix", brand.Name);
+            Assert.Equal(app == CloudApps.Komma ? "Korrektus" : brand.Name[4..], brand.Suffix);
             Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MatCloud", "wwwroot", brand.Logo.TrimStart('/'))), brand.Logo);
         }
 
