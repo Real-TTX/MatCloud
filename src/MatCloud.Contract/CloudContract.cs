@@ -123,6 +123,9 @@ public static class CloudApps
     /// <summary>ThixPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
     public const string Photo = "photo";
 
+    /// <summary>ThixFlash (USB sticks and SD cards: write images, bootable Windows and Linux sticks, Raspberry Pi, back up and restore): its profiles (without passwords) in the general sync.</summary>
+    public const string Flash = "flash";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -145,6 +148,7 @@ public static class CloudApps
         new(Dock, "ThixDock", "Container verwalten: Verbindungen zu Engines, Registries, Vorlagen und Stacks auf allen Geräten"),
         new(Komma, "KommasKorrektus", "Lektorat: Projekte, Dokumente, Versionen, Anmerkungen und Stilblätter auf allen Geräten"),
         new(Photo, "ThixPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
+        new(Flash, "ThixFlash", "USB-Sticks und SD-Karten erstellen: Profile mit Optionen und eigenen Dateien auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

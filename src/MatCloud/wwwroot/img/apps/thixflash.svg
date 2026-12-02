@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixFlash app icon, full detail (48 px and larger): a USB stick with a lightning bolt on its body - a stick that is being flashed.
+    A golden tile, a graphite stick with a silver connector, the bolt in the gold of the tile.
+    Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFD43B"/>
+      <stop offset="1" stop-color="#E8890C"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3547"/>
+      <stop offset="1" stop-color="#161B26"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE1EA"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE066"/>
+      <stop offset="1" stop-color="#FFB703"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <!-- the connector with its two windows -->
+  <rect x="98" y="38" width="60" height="52" rx="7" fill="url(#metal)"/>
+  <rect x="111" y="52" width="11" height="11" rx="2" fill="#2E3547"/>
+  <rect x="134" y="52" width="11" height="11" rx="2" fill="#2E3547"/>
+  <!-- the body -->
+  <rect x="74" y="84" width="108" height="140" rx="24" fill="url(#body)"/>
+  <path d="M92 104v96" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="6" stroke-linecap="round"/>
+  <!-- the bolt -->
+  <path d="M141 100L103 160H127L115 210L159 142H135L151 100Z" fill="url(#bolt)" stroke="#FFB703" stroke-width="2" stroke-linejoin="round"/>
+</svg>
