@@ -120,6 +120,9 @@ public static class CloudApps
     /// <summary>KommasKorrektus (the desktop app of the editing studio for manuscript editors): its projects, documents, versions, remarks and original files in the general sync.</summary>
     public const string Komma = "komma";
 
+    /// <summary>ThixPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
+    public const string Photo = "photo";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -141,6 +144,7 @@ public static class CloudApps
         new(Scribe, "ThixScribe", "Schreiben für Autorinnen und Autoren: Projekte, Manuskript, Figuren, Orte, Zeitstrahl und Denkbrett auf allen Geräten"),
         new(Dock, "ThixDock", "Container verwalten: Verbindungen zu Engines, Registries, Vorlagen und Stacks auf allen Geräten"),
         new(Komma, "KommasKorrektus", "Lektorat: Projekte, Dokumente, Versionen, Anmerkungen und Stilblätter auf allen Geräten"),
+        new(Photo, "ThixPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
