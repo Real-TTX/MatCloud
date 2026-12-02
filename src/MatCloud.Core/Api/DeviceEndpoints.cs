@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text;
 using MatCloud.Contract;
+using MatCloud.Contract.Store;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using MatCloud.Core.Modules;
@@ -36,6 +38,14 @@ public static class DeviceEndpoints
         device.MapPost(CloudContract.DeviceHandoff, async (HttpContext http, AppDbContext db, DeviceHandoffRequest? request) =>
             Answer(await DeviceLinkService.HandOffAsync(db, ActorOf(http), request, ClientAddress(http), http.RequestAborted)));
         device.MapGet(CloudContract.Account,async (HttpContext http, AppDbContext db) => Answer(await AccountService.InfoAsync(db, ActorOf(http), ServerVersion)));
+
+        // The ticket of ThixLauncher for the store of the Thix apps (contract 1.16.0), and the public keys that check it (anonymous, no protocol header).
+        device.MapPost(StoreContract.Ticket, StoreTicketAsync).RequireRateLimiting(StoreTicketService.RateLimitPolicy);
+        app.MapGet(StoreContract.Keys, async (HttpContext http, AppDbContext db) =>
+        {
+            http.Response.Headers.CacheControl = "public, max-age=300";
+            return Results.Text(await StoreTicketService.KeySetAsync(db, http.RequestAborted), "application/json", Encoding.UTF8);
+        }).AllowAnonymous();
 
         // The general sync: only the apps without a module of their own (a module has its own routes).
         var sync = device.MapGroup(string.Empty).AddEndpointFilter(GeneralSyncAsync);
@@ -157,6 +167,18 @@ public static class DeviceEndpoints
 
     private static RouteGroupBuilder Base(IEndpointRouteBuilder app)
         => app.MapGroup(string.Empty).AllowAnonymous().DisableAntiforgery().AddEndpointFilter(ProtocolAsync);
+
+    /// <summary>A ticket for the store: 200 with the ticket, 400 at <c>audience</c>, 503 while the public address is missing or not https or the
+    /// signing key cannot be read.</summary>
+    private static async Task<IResult> StoreTicketAsync(HttpContext http, AppDbContext db, StoreSigningKeys keys, StoreTicketRequest? request)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        var platform = http.RequestServices.GetService<MatPlatform.MatPlatformSettings>();
+        var outcome = await StoreTicketService.IssueAsync(db, ActorOf(http), keys, platform, request, http.RequestAborted);
+        return outcome.Field is StoreTicketService.IssuerField or StoreTicketService.KeyField
+            ? Error(StatusCodes.Status503ServiceUnavailable, outcome.Error!)
+            : Answer(outcome);
+    }
 
     private static async Task<IResult> LoginAsync(HttpContext http, AppDbContext db, DeviceLoginRequest? request)
     {

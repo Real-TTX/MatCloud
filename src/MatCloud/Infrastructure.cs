@@ -137,9 +137,11 @@ public sealed class SetupRedirect(RequestDelegate next)
         await next(context);
     }
 
-    private static bool IsOpen(PathString path)
+    /// <summary>What a fresh installation answers without the setup assistant: the setup itself, health, the API, the public keys of the store tickets
+    /// (<c>/.well-known</c>), the sign-in of MatIdentity and the static files.</summary>
+    internal static bool IsOpen(PathString path)
         => path.StartsWithSegments("/Account/Setup") || path.StartsWithSegments("/health") || path.StartsWithSegments("/Error") || path.StartsWithSegments("/api")
-           || path.StartsWithSegments("/signin-oidc") || path.StartsWithSegments("/signout-callback-oidc") || path.StartsWithSegments("/signout-backchannel")
+           || path.StartsWithSegments("/.well-known") || path.StartsWithSegments("/signin-oidc") || path.StartsWithSegments("/signout-callback-oidc") || path.StartsWithSegments("/signout-backchannel")
            || StaticFiles.IsStatic(path);
 }
 
@@ -149,8 +151,7 @@ public sealed class ForcePasswordChange(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context, CurrentUser current)
     {
         var path = context.Request.Path;
-        if (current.Snapshot is { MustChangePassword: true }
-            && !path.StartsWithSegments("/Account") && !path.StartsWithSegments("/health") && !path.StartsWithSegments("/api") && !StaticFiles.IsStatic(path))
+        if (current.Snapshot is { MustChangePassword: true } && !IsExempt(path))
         {
             context.Response.Redirect("/Account/Security?force=1");
             return;
@@ -158,6 +159,12 @@ public sealed class ForcePasswordChange(RequestDelegate next)
 
         await next(context);
     }
+
+    /// <summary>What answers during a forced password change: the account pages, health, the API, the public keys of the store tickets
+    /// (<c>/.well-known</c>) and the static files.</summary>
+    internal static bool IsExempt(PathString path)
+        => path.StartsWithSegments("/Account") || path.StartsWithSegments("/health") || path.StartsWithSegments("/api")
+           || path.StartsWithSegments("/.well-known") || StaticFiles.IsStatic(path);
 }
 
 /// <summary>

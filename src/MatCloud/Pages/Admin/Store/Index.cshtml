@@ -1,0 +1,126 @@
+@page "/Admin/Store"
+@model MatCloud.Pages.Admin.Store.IndexModel
+@using MatCloud.Contract.Store
+@{
+    ViewData["Title"] = "Store";
+    ViewData["PageSub"] = "Die Anmeldung von ThixLauncher am Store der Thix-Apps (thixapps.de) für persönliche Apps.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", "/Admin"), ("Store", null) };
+    var k = Model.Keys;
+    static string StateText(StoreKeyInfo key) => key.State switch
+    {
+        StoreKeyState.Active when key.Unreadable => "aktiv, nicht lesbar",
+        StoreKeyState.Active => "aktiv",
+        StoreKeyState.Next when key.Unreadable => "vorbereitet, nicht lesbar",
+        StoreKeyState.Next => "vorbereitet",
+        _ => key.RetiredAt is { } retired ? $"ausgemustert seit {Dates.Stamp(retired.UtcDateTime)}" : "ausgemustert",
+    };
+    static string StatePill(StoreKeyInfo key) => key.State switch
+    {
+        _ when key.Unreadable => "mat-pill--error",
+        StoreKeyState.Active => "mat-pill--ok",
+        StoreKeyState.Next => "mat-pill--info",
+        _ => "mat-pill--plain",
+    };
+}
+
+<p>Der Store auf thixapps.de prüft mit diesem Schlüssel, wer im ThixLauncher angemeldet ist. Den Eintrag für den Store in die Einstellung ‚Vertrauenswürdige MatClouds‘ des Plugins Thix-Store kopieren.</p>
+
+@if (k.ActiveUnreadable)
+{
+    <form method="post" asp-page-handler="Regenerate" class="mat-alert mat-alert--danger" role="alert">
+        @Ui.Icon("alert")
+        <div class="mat-alert__body">
+            Der aktive Signaturschlüssel lässt sich nicht lesen – die MatCloud stellt keine Anmeldungen für den Store aus.
+            <span class="mat-hint">Meist fehlen die Data-Protection-Schlüssel in /data/keys. Lassen sie sich wiederherstellen, genügt ein Neustart. Sonst einen neuen Schlüssel erzeugen und danach den Eintrag im Store ersetzen.</span>
+        </div>
+        <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm"
+                data-confirm="Einen neuen Signaturschlüssel erzeugen? Der bisherige wird ausgemustert; danach den Eintrag im Store ersetzen." data-confirm-ok="Erzeugen">@Ui.Icon("key")<span>Neuen Schlüssel erzeugen</span></button>
+    </form>
+}
+
+<div class="mat-card">
+    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("store")Eintrag für den Store</h2></div>
+    <div class="mat-card__body mat-form">
+        <div class="mat-field">
+            <span class="mat-label">Aussteller</span>
+            <span class="mat-mono">@(Model.Issuer ?? "–")</span>
+            @if (Model.IssuerProblem is { } problem)
+            {
+                <div class="mat-alert mat-alert--warning" role="status">
+                    @Ui.Icon("alert")
+                    <div class="mat-alert__body">
+                        @problem
+                        @if (Model.IssuerFixed)
+                        {
+                            <span>Die Adresse setzt die Plattform.</span>
+                        }
+                        else
+                        {
+                            <a href="/Admin">Zu Administration › System</a>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <span class="mat-hint">Die öffentliche Adresse dieser MatCloud (claim „iss“ der Tickets).</span>
+            }
+        </div>
+        @if (Model.Entry is { } entry)
+        {
+            <div class="mat-field mat-field--full">
+                <label class="mat-label" for="store-entry">Eintrag für den Store</label>
+                <textarea class="mat-textarea mat-mono" id="store-entry" rows="6" readonly aria-describedby="store-entry-hint">@entry</textarea>
+                <span class="mat-hint" id="store-entry-hint"><a href="@StoreContract.Keys">Öffentliche Schlüssel (JWKS)</a></span>
+            </div>
+            <div class="mat-btn-row">
+                <button type="button" class="mat-btn mat-btn--secondary" data-copy="#store-entry" aria-label="Eintrag für den Store kopieren" data-tip="In die Zwischenablage">@Ui.Icon("copy")<span>Kopieren</span></button>
+            </div>
+        }
+        else
+        {
+            <div class="mat-field">
+                <span class="mat-label">Eintrag für den Store</span>
+                <span class="mat-hint">Erst mit einer öffentlichen Adresse mit https://. <a href="@StoreContract.Keys">Öffentliche Schlüssel (JWKS)</a></span>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="mat-list">
+    <mc-table caption="Signaturschlüssel">
+        <thead>
+            <tr><th scope="col">kid</th><th scope="col">Zustand</th><th scope="col">Erstellt</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var key in k.Keys)
+            {
+                <tr>
+                    <td data-label="kid" class="mat-table__primary mat-mono">@key.Kid</td>
+                    <td data-label="Zustand"><span class="mat-pill @StatePill(key)">@StateText(key)</span></td>
+                    <td data-label="Erstellt">@Dates.Stamp(key.CreatedAt.UtcDateTime)</td>
+                </tr>
+            }
+        </tbody>
+    </mc-table>
+</div>
+
+<form method="post" class="mat-btn-row">
+    <button type="submit" class="mat-btn mat-btn--primary" asp-page-handler="Prepare" disabled="@(!k.CanPrepare)">@Ui.Icon("key")<span>Neuen Schlüssel vorbereiten</span></button>
+    <button type="submit" class="mat-btn mat-btn--secondary" asp-page-handler="Activate" disabled="@(!k.CanActivate)"
+            data-confirm="Den vorbereiteten Schlüssel aktivieren? Der bisherige wird ausgemustert; danach den Eintrag im Store ersetzen." data-confirm-ok="Aktivieren">@Ui.Icon("check")<span>Vorbereiteten Schlüssel aktivieren</span></button>
+    <span class="mat-btn-row__spacer"></span>
+    <button type="submit" class="mat-btn mat-btn--secondary" asp-page-handler="RemoveRetired" disabled="@(!k.CanRemoveRetired)"
+            data-confirm="Die ausgemusterten Schlüssel entfernen? Danach den Eintrag im Store ersetzen." data-confirm-ok="Entfernen">@Ui.Icon("trash")<span>Ausgemusterte Schlüssel entfernen</span></button>
+</form>
+<p class="mat-hint">Ausgemusterte Schlüssel lassen sich erst 10 Minuten nach dem Ausmustern entfernen. Der Store nimmt höchstens @StoreJwk.MaxKeys Schlüssel je MatCloud an. Nach jeder Aktion: @MatCloud.Pages.Admin.Store.IndexModel.ReplaceText</p>
+
+<div class="mat-alert mat-alert--info" role="note">
+    @Ui.Icon("shield")
+    <div class="mat-alert__body">
+        <strong>Notfall</strong> – wenn der private Schlüssel oder ein Backup aus Datenbank und /data/keys in fremde Hände geraten sein kann:
+        Zuerst im Store den kid aus ‚Vertrauenswürdige MatClouds‘ entfernen, damit ist jedes Ticket damit sofort wertlos.
+        Dann hier „Neuen Schlüssel vorbereiten“, „Vorbereiteten Schlüssel aktivieren“ und „Ausgemusterte Schlüssel entfernen“.
+        Zuletzt den neuen Eintrag in den Store übernehmen.
+    </div>
+</div>
