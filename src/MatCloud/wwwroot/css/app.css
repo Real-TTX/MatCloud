@@ -33,6 +33,8 @@
 [data-app="thixdock"] { --mat-app-accent: #0e7490; }
 /* KommasKorrektus violet (white text 5.1:1). */
 [data-app="kommaskorrektus"] { --mat-app-accent: #a43bd0; }
+/* ThixPhoto orchid, the colour of MatPhoto too (white text 5.8:1). */
+[data-app="thixphoto"] { --mat-app-accent: #b81f8a; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }

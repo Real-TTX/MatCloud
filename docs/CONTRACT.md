@@ -49,7 +49,7 @@ ThixLauncher signs in once; every app it installs is signed in too, without a br
    when the cloud could not be asked (the next start tries again).
 3. The hand-over works once and for a day; an app started later signs in as usual. Tests set `CloudHandoff.Folder` to a folder of their own.
 
-## Der Store der Thix-Apps (contract 1.13.0)
+## Der Store der Thix-Apps (contract 1.14.0)
 
 The store of the Thix apps on thixapps.de (the MatCMS plugin thix-store) offers **personal apps** to signed-in accounts of ThixLauncher. It must know
 **who** is signed in, but never sees a device token: MatCloud vouches for the account with a short **ticket** that the store checks with MatCloud's

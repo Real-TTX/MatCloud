@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MatCloud.Tests;
 
-/// <summary>The ticket of ThixLauncher for the store of the Thix apps (contract 1.13.0): format, keys, rotation – without a database.</summary>
+/// <summary>The ticket of ThixLauncher for the store of the Thix apps (contract 1.14.0): format, keys, rotation – without a database.</summary>
 public sealed class StoreTicketUnitTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
