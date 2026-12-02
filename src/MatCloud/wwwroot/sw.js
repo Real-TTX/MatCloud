@@ -5,7 +5,7 @@
    - The previews of pictures are kept (they never change); a full picture that was opened is kept too.
    - The long polls (/live/...), the API of the devices (/api), every change (POST) and the sign-in are never touched.
    - Signing out clears the copies (pwa.js sends "mc-clear"). */
-const VERSION = 'matcloud-v2';
+const VERSION = 'matcloud-v3';
 const PAGES = 'mc-pages';
 const IMAGES = 'mc-images';
 const SHELL = [
