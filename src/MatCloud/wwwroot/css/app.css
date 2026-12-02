@@ -35,6 +35,8 @@
 [data-app="kommaskorrektus"] { --mat-app-accent: #a43bd0; }
 /* ThixPhoto orchid, the colour of MatPhoto too (white text 5.8:1). */
 [data-app="thixphoto"] { --mat-app-accent: #b81f8a; }
+/* ThixFlash gold (white text 4.9:1). */
+[data-app="thixflash"] { --mat-app-accent: #a16207; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
