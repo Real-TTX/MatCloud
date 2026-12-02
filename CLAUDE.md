@@ -43,7 +43,7 @@ consumes `identity.oidc` (sign-in through **MatIdentity**, optional), contribute
 the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI language German; code, comments and identifiers English.
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.11.0** (copied into `wwwroot/matui`,
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.13.0** (copied into `wwwroot/matui`,
 never edited by hand), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here), SkiaSharp (pictures of the clipboard),
 plain JavaScript, Docker-first.
 
@@ -200,7 +200,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
 - **UI rules (MatUi):** toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
   only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#2f6fed`, ThixNote `#c53d30`, ThixDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`); icons of the sprite (MatCloud's
-  own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German.
+  own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
   menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are
   copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `ThixNote/assets`, `ThixOffice/branding/thix{write,calc,show}` …); a new app
