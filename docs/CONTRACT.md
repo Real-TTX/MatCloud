@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**.
 
 ## Rules
 

@@ -41,6 +41,8 @@
 [data-app="thixcleaner"] { --mat-app-accent: #4d7c0f; }
 /* ThixSense warm rose-red (white text 4.7:1). */
 [data-app="thixsense"] { --mat-app-accent: #e11d48; }
+/* ThixBar plum (white text 7.8:1). */
+[data-app="thixbar"] { --mat-app-accent: #793393; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }

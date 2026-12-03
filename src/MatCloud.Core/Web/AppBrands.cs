@@ -57,6 +57,7 @@ public static class AppBrands
         [CloudApps.Flash] = new(CloudApps.Flash, "ThixFlash", "Thix", "thixflash", "/img/apps/thixflash.svg", "/img/apps/thixflash-small.svg", "/img/apps/thixflash-256.png", "/img/apps/thixflash-512.png"),
         [CloudApps.Clean] = new(CloudApps.Clean, "ThixCleaner", "Thix", "thixcleaner", "/img/apps/thixcleaner.svg", "/img/apps/thixcleaner-small.svg", "/img/apps/thixcleaner-256.png", "/img/apps/thixcleaner-512.png"),
         [CloudApps.Sense] = new(CloudApps.Sense, "ThixSense", "Thix", "thixsense", "/img/apps/thixsense.svg", "/img/apps/thixsense-small.svg", "/img/apps/thixsense-256.png", "/img/apps/thixsense-512.png"),
+        [CloudApps.Bar] = new(CloudApps.Bar, "ThixBar", "Thix", "thixbar", "/img/apps/thixbar.svg", "/img/apps/thixbar-small.svg", "/img/apps/thixbar-256.png", "/img/apps/thixbar-512.png"),
     };
 
     /// <summary>The brand of an app of the contract (MatCloud's own for an app it does not know).</summary>

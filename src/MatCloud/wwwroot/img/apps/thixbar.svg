@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixBar app icon, full detail (48 px and larger): a task bar with three widget chips, and above the middle one the window a click opens –
+    with a small curve. A plum tile, a graphite bar, one mint chip as the live value.
+    Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#B26ACE"/>
+      <stop offset="1" stop-color="#5B2273"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3547"/>
+      <stop offset="1" stop-color="#161B26"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C792DD"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <!-- the window of a widget, with its pointer down to the chip -->
+  <rect x="58" y="44" width="140" height="92" rx="18" fill="#FFFFFF"/>
+  <path d="M116 134L128 147L140 134Z" fill="#FFFFFF"/>
+  <path d="M76 116L94 98L110 106L130 80L148 90L180 64V118H76Z" fill="url(#area)" opacity="0.55"/>
+  <path d="M76 116L94 98L110 106L130 80L148 90L180 64" fill="none" stroke="#793393" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="64" r="8" fill="#793393"/>
+  <!-- the task bar with three chips -->
+  <rect x="34" y="154" width="188" height="56" rx="20" fill="url(#bar)"/>
+  <path d="M52 160h152" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="3" stroke-linecap="round"/>
+  <rect x="48" y="171" width="42" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.88"/>
+  <rect x="98" y="171" width="60" height="22" rx="11" fill="#5EEAD4"/>
+  <rect x="166" y="171" width="42" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.5"/>
+</svg>
