@@ -129,6 +129,9 @@ public static class CloudApps
     /// <summary>ThixCleaner (cleaner and maintenance tool for Windows and macOS, an alternative to CCleaner): its profiles, exclusions, cookie keep list and the run summaries of every device in the general sync; never a path.</summary>
     public const string Clean = "clean";
 
+    /// <summary>ThixSense (hardware monitor for Windows and macOS, an alternative to HWiNFO): its alerts, its logs (with the samples when they are small), the status of every computer of the account and the sensor preferences of each computer in the general sync; never a path.</summary>
+    public const string Sense = "sense";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -153,6 +156,7 @@ public static class CloudApps
         new(Photo, "ThixPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
         new(Flash, "ThixFlash", "USB-Sticks und SD-Karten erstellen: Profile mit Optionen und eigenen Dateien auf allen Geräten"),
         new(Clean, "ThixCleaner", "Computer reinigen und pflegen: Reinigungsprofile, Ausnahmen, behaltene Cookies und die Reinigungen aller Geräte"),
+        new(Sense, "ThixSense", "Hardware-Monitor: Warnungen, Protokolle, Sensor-Einstellungen und der Zustand aller Computer"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
