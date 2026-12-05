@@ -48,6 +48,9 @@
 /* ThixPaper green, the one MatPaper wears (white text 4.9:1). */
 [data-app="thixpaper"] { --mat-app-accent: #268538; }
 
+/* ThixBill navy (white text 10.4:1). */
+[data-app="thixbill"] { --mat-app-accent: #1e3a8a; }
+
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
 .mc-brand:hover { text-decoration: none; }
