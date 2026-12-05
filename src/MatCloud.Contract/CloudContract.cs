@@ -135,6 +135,9 @@ public static class CloudApps
     /// <summary>ThixBar (task bar and menu bar widgets for Windows and macOS): its widgets (sources, look, actions, scripts) and its data sources (Home Assistant, UniFi, web services) in the general sync; never a token, password or API key.</summary>
     public const string Bar = "bar";
 
+    /// <summary>ThixGlide (one mouse and keyboard for several computers, over the edge of the screen): its computers (name, addresses, port, the fingerprint of its key), their arrangement and the pairings of the account in the general sync, so a computer of the same account is asked only once; never a private key.</summary>
+    public const string Glide = "glide";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -161,6 +164,7 @@ public static class CloudApps
         new(Clean, "ThixCleaner", "Computer reinigen und pflegen: Reinigungsprofile, Ausnahmen, behaltene Cookies und die Reinigungen aller Geräte"),
         new(Sense, "ThixSense", "Hardware-Monitor: Warnungen, Protokolle, Sensor-Einstellungen und der Zustand aller Computer"),
         new(Bar, "ThixBar", "Widgets für Taskleiste und Menüleiste: Widgets, Skripte und Datenquellen auf allen Geräten"),
+        new(Glide, "ThixGlide", "Eine Maus und Tastatur für mehrere Computer: Geräte, Anordnung und Kopplungen auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

@@ -43,6 +43,8 @@
 [data-app="thixsense"] { --mat-app-accent: #e11d48; }
 /* ThixBar plum (white text 7.8:1). */
 [data-app="thixbar"] { --mat-app-accent: #793393; }
+/* ThixGlide ultramarine (white text 8.5:1). */
+[data-app="thixglide"] { --mat-app-accent: #1418f0; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
