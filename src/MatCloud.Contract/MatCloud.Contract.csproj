@@ -8,7 +8,7 @@
   -->
   <PropertyGroup>
     <RootNamespace>MatCloud.Contract</RootNamespace>
-    <MatCloudContractVersion>1.20.0</MatCloudContractVersion>
+    <MatCloudContractVersion>1.21.0</MatCloudContractVersion>
   </PropertyGroup>
 
 </Project>
