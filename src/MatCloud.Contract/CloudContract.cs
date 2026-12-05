@@ -141,6 +141,9 @@ public static class CloudApps
     /// <summary>ThixPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
     public const string Paper = "paper";
 
+    /// <summary>ThixBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
+    public const string Bill = "bill";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -169,6 +172,7 @@ public static class CloudApps
         new(Bar, "ThixBar", "Widgets für Taskleiste und Menüleiste: Widgets, Skripte und Datenquellen auf allen Geräten"),
         new(Glide, "ThixGlide", "Eine Maus und Tastatur für mehrere Computer: Geräte, Anordnung und Kopplungen auf allen Geräten"),
         new(Paper, "ThixPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
+        new(Bill, "ThixBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
