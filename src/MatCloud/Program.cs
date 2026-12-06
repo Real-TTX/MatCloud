@@ -47,6 +47,11 @@ builder.Services.AddSingleton<SetupState>();
 
 // The signing keys of the tickets for the store of the Thix apps (their private keys protected with the keys above).
 builder.Services.AddSingleton<StoreSigningKeys>();
+
+// Mail through the cloud for every app: MatSMTP when a broker bound mail.smtp, else the own settings of the administration (the password protected
+// with the keys above). The tests replace the transport.
+builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
+builder.Services.AddSingleton<MailSetup>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
 foreach (var module in CloudModules.All)

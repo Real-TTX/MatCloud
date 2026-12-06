@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MatCloud.Contract;
+using MatCloud.Contract.Mail;
 using MatCloud.Contract.Store;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
@@ -46,6 +47,18 @@ public static class DeviceEndpoints
             http.Response.Headers.CacheControl = "public, max-age=300";
             return Results.Text(await StoreTicketService.KeySetAsync(db, http.RequestAborted), "application/json", Encoding.UTF8);
         }).AllowAnonymous();
+
+        // Mail through the cloud (contract 1.23.0): a service for every app, no module, no grant.
+        device.MapGet(MailContract.Status, async (HttpContext http, AppDbContext db, MailSetup mail) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return Json(await MailService.StatusAsync(db, ActorOf(http), mail, http.RequestAborted));
+        });
+        device.MapPost(MailContract.Send, async (HttpContext http, AppDbContext db, MailSetup mail, MailMessage? message) =>
+        {
+            var result = await MailService.SendAsync(db, ActorOf(http), mail, message, http.RequestAborted);
+            return result.Ok ? Json(result.Sent) : Error(result.Status, result.Error!, result.Field);
+        });
 
         // The general sync: only the apps without a module of their own (a module has its own routes).
         var sync = device.MapGroup(string.Empty).AddEndpointFilter(GeneralSyncAsync);

@@ -1,5 +1,5 @@
 @model bool
-@* The menu of the administration (administrators only): the system, the accounts, the apps, the store of the Thix apps, the connections of the platform. Model: whether it is the menu shown. *@
+@* The menu of the administration (administrators only): the system, the accounts, the apps, the mail of the apps, the store of the Thix apps, the connections of the platform. Model: whether it is the menu shown. *@
 @{
     var path = Context.Request.Path.Value ?? "/";
     string Cls(bool active) => "mat-nav__item" + (active ? " is-active" : string.Empty);
@@ -8,6 +8,7 @@
     var users = Menu.Under(path, "/Admin/Users");
     var apps = Menu.Under(path, "/Admin/Apps");
     var store = Menu.Under(path, "/Admin/Store");
+    var mail = Menu.Under(path, "/Admin/Mail");
     var connections = Menu.Under(path, "/Admin/Connections");
 }
 <nav class="mat-nav__scroll" aria-label="Administration" data-nav-panel="@Menu.Admin" hidden="@(!Model)">
@@ -15,6 +16,7 @@
         <li><a class="@Cls(system)" href="/Admin" aria-current="@Cur(system)">@Ui.Icon("dashboard")<span>System</span></a></li>
         <li><a class="@Cls(users)" href="/Admin/Users" aria-current="@Cur(users)">@Ui.Icon("users")<span>Benutzer</span></a></li>
         <li><a class="@Cls(apps)" href="/Admin/Apps" aria-current="@Cur(apps)">@Ui.Icon("grid")<span>Apps</span></a></li>
+        <li><a class="@Cls(mail)" href="/Admin/Mail" aria-current="@Cur(mail)">@Ui.Icon("mail")<span>Mail</span></a></li>
         <li><a class="@Cls(store)" href="/Admin/Store" aria-current="@Cur(store)">@Ui.Icon("store")<span>Store</span></a></li>
         <li><a class="@Cls(connections)" href="/Admin/Connections" aria-current="@Cur(connections)">@Ui.Icon("plug")<span>Verbindungen</span></a></li>
     </ul>

@@ -39,7 +39,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   MatCloud keeps them in step (last writer wins, tombstones, revisions, long poll).
 
 MatCloud is an app of the **Mat family** (MatDesign docs/PLATFORM.md, contract 2, MatPlatform 2.4): `/api` describes it to a broker (Mattiverse), it
-consumes `identity.oidc` (sign-in through **MatIdentity**, optional), contributes the launcher MatCloud and two admin widgets, and works without any of
+consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.smtp` (the mail of the apps through **MatSMTP**, optional), contributes the launcher MatCloud and two admin widgets, and works without any of
 the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI language German; code, comments and identifiers English.
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
@@ -86,9 +86,11 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
                             audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
+                            Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
+                            MailSent; MatCloudClient.Mail.cs: mail for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Core           (Razor class library) what everything stands on:
-  Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem), AppDbContext (audit columns,
+  Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
   Modules/                  ICloudModule (what a module is), CloudModules (the installed ones), AppUsage
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
@@ -105,6 +107,10 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
                             See ThixLauncher docs/PERSONAL-APPS.md §4 and §8.
+                            MailService (mail for every app: status, checks, send, the record SentMail without text, the daily limit, the own settings of
+                            Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
+                            the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
+                            MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
   Web/                      CurrentUser, CookieSignIn, AppPageModel, Menu (menus of the platform and the modules), Ui (icons, logo, bytes), ListModels
@@ -159,8 +165,8 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
-                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht, Apps und Daten (+ Detail), Gerät verbinden, Account/*, Admin/
-                            (System, Benutzer, Apps, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
+                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht, Apps und Daten (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
+                            (System, Benutzer, Apps, Mail – the server of the mail of the apps, fixed while MatSMTP is bound, a test mail, numbers –, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
@@ -187,7 +193,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   after later changes; protecting again or deleting ends it) – **deploy
   it only after the ThixNote release with the marker is on the devices** (an older ThixNote cannot unprotect and pushes again every round; docs/CONTRACT.md);
   the pages report a push the cloud did not take as not saved. Clips:
-  deleting wins, the same content is merged. Never log clipboard contents, note contents, passwords or tokens (store tickets and signing keys included).
+  deleting wins, the same content is merged. Never log clipboard contents, note contents, the texts of mails, passwords or tokens (store tickets and signing keys included).
 - **Modules:** everything of an app lives in its project under `src/Apps` (tables, business, routes, pages, scripts, its menu partial); the platform
   knows no module by name (only `Modules.cs` lists them). Device routes go through `DeviceEndpoints.ForApp`. See docs/MODULES.md.
   **One device token = one app**: the only way another app reaches a module's data is the module's explicit grant (`GuestApps`: the Drive for

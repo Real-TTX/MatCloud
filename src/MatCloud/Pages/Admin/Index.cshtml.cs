@@ -45,8 +45,8 @@ public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
     public async Task<IActionResult> OnPostCleanUpAsync()
     {
         UserService.RequireAdmin(Actor);
-        var (sessions, links, tombstones, modules) = await SystemService.CleanUpAsync(Db, HttpContext.RequestAborted);
-        Flash($"Aufgeräumt: {sessions} Sitzungen, {links} Geräte-Anmeldungen, {tombstones} alte Löschmarken, {modules} abgelaufene Einträge der Apps.");
+        var (sessions, links, tombstones, modules, mails) = await SystemService.CleanUpAsync(Db, HttpContext.RequestAborted);
+        Flash($"Aufgeräumt: {sessions} Sitzungen, {links} Geräte-Anmeldungen, {tombstones} alte Löschmarken, {modules} abgelaufene Einträge der Apps, {mails} alte Mail-Einträge.");
         return RedirectToPage();
     }
 }

@@ -34,8 +34,11 @@ public sealed class MatCloudPlatform(AppDbContext db, MatPlatformSettings settin
         o.App(AppId, "MatCloud", T("Die Cloud der Thix-Apps: Zwischenablage, Notizen und Einstellungen auf allen Geräten",
             "The cloud of the Thix apps: clipboard, notes and settings on every device"), AppInfo.Version, Icon, Ui.Accent, "/");
 
-        // What MatCloud uses from other apps: the sign-in, set by its variables.
+        // What MatCloud uses from other apps: the sign-in and the mail relay, set by their variables.
         o.Consumes(MatCapabilities.IdentityOidc, optional: true);
+
+        // The mail the apps send through the cloud (docs/CONTRACT.md "Mail"): through MatSMTP when it is bound, else the own settings of the administration.
+        o.Consumes(MatCapabilities.MailSmtp, optional: true);
 
         // What it adds to the home screen of a shell (Mattiverse).
         o.Launcher("matcloud", "MatCloud", Icon, "/");
@@ -165,11 +168,11 @@ public sealed class MatCloudPlatform(AppDbContext db, MatPlatformSettings settin
             return null;
         }
 
-        var (sessions, links, tombstones, modules) = await SystemService.CleanUpAsync(db, ct);
+        var (sessions, links, tombstones, modules, mails) = await SystemService.CleanUpAsync(db, ct);
         log.LogInformation("Clean-up through the platform API by {Caller}", call.Caller);
         return new MatActionResult(true, call.T(
-            $"Aufgeräumt: {sessions} Sitzungen, {links} Geräte-Anmeldungen, {tombstones} Löschmarken, {modules} Einträge der Apps.",
-            $"Cleaned up: {sessions} sessions, {links} device sign-ins, {tombstones} tombstones, {modules} entries of the apps."));
+            $"Aufgeräumt: {sessions} Sitzungen, {links} Geräte-Anmeldungen, {tombstones} Löschmarken, {modules} Einträge der Apps, {mails} Mail-Einträge.",
+            $"Cleaned up: {sessions} sessions, {links} device sign-ins, {tombstones} tombstones, {modules} entries of the apps, {mails} mail records."));
     }
 
     /// <summary>The platform API acts as an administrator (the key or a token of MatIdentity was checked by MatPlatform).</summary>

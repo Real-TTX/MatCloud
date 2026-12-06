@@ -63,10 +63,10 @@ public static class SystemService
     }
 
     /// <summary>
-    /// The housekeeping (every hour, and the action "Aufräumen"): ended sessions, old sign-ins of devices and old tombstones of the general sync go,
+    /// The housekeeping (every hour, and the action "Aufräumen"): ended sessions, old sign-ins of devices and old tombstones of the general sync and the records of sent mails older than 90 days go,
     /// and every module does its own (the retention of the clips). Answers what went, per kind.
     /// </summary>
-    public static async Task<(int Sessions, int Links, int Tombstones, int Modules)> CleanUpAsync(AppDbContext db, CancellationToken ct = default)
+    public static async Task<(int Sessions, int Links, int Tombstones, int Modules, int Mails)> CleanUpAsync(AppDbContext db, CancellationToken ct = default)
     {
         var sessions = await SessionService.CleanUpAsync(db, ct);
         var links = await DeviceLinkService.CleanUpAsync(db, ct);
@@ -77,6 +77,7 @@ public static class SystemService
             modules += await module.MaintainAsync(db, ct);
         }
 
-        return (sessions, links, tombstones, modules);
+        var mails = await MailService.CleanUpAsync(db, ct);
+        return (sessions, links, tombstones, modules, mails);
     }
 }

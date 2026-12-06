@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (ThixPaper) with **1.21.0**, the app id `bill` (ThixBill) with **1.22.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (ThixPaper) with **1.21.0**, the app id `bill` (ThixBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**.
 
 ## Rules
 
@@ -88,6 +88,30 @@ one `retired` without its private key) → "Ausgemusterte Schlüssel entfernen" 
 entry again. **Emergency** (a private key or a backup of database + `/data/keys` may be in other hands): first remove the `kid` (or the whole entry)
 in the store – every ticket of it is worthless at once –, then prepare, activate, remove retired keys here and copy the new entry into the store.
 A new address of MatCloud changes `iss`, a new database the installation id: for the store these are new accounts (their old grants do not move).
+
+## Mail (contract 1.23.0) – every app
+
+A service of the platform, not of a module: **every signed-in device of every app** may send a mail in the name of its account (an invoice of ThixBill,
+a document of ThixPaper) without SMTP settings of its own. No grant, no code per app here; the concept for the whole family is MatDesign `docs/CLOUD.md`.
+
+| Route | What |
+|---|---|
+| `GET /api/v1/mail` | `MailStatus { available, senderAddress, maxRecipients, maxMessageBytes, dailyLimit, sentToday }`. `available: false` = this cloud has no mail server: the app does not offer "über MatCloud" |
+| `POST /api/v1/mail/send` | `MailMessage { to[], cc?, bcc?, subject, text, html?, senderName?, replyTo?, attachments? [{ fileName, contentType, content (base64) }] }` → `MailSent { id, sentAt }` |
+
+- **From** the cloud's sender address with `senderName` (the company; null = the display name of the account): `"Muster GmbH" <cloud@example.com>`. **Reply-To**
+  is `replyTo` (the company's address). Never from the company's own address: its SPF and DKIM would fail. A header `X-MatCloud-App: <app>` names the app.
+- **Limits** (`MailContract`): 50 recipients (to, cc and bcc), 20 MB per mail (the texts and the decoded attachments), 20 attachments, a subject of 300
+  characters in one line, a sender name of 100. A daily limit per account (rolling 24 hours; the administrator sets it, default 200); a refused mail counts too.
+- **Answers:** 400 with `field` (`to[1]`, `subject`, `attachments[0].fileName` …), 413 too large, 429 the daily limit, 503 no mail server ("Diese MatCloud versendet
+  keine Mails …"), 502 the mail server refused it (its words in the message). 401/403 as every route (an app switched off cannot send).
+- **How the cloud sends:** through **MatSMTP** when a broker bound `mail.smtp` (the `MATSMTP_*` variables; MatCloud consumes it optionally), else through the server
+  of **Administration › Mail** (server, encryption, port, user, password under Data Protection, sender address, daily limit, a test mail), else not at all.
+- **Records:** every mail is a line of **Konto › Gesendete Mails** (when, app, device, recipients, subject, attachments, size, accepted or refused with the reason),
+  for 90 days (the housekeeping removes older ones). The text and the attachments are never stored or logged. The administration sees numbers only.
+- **The client:** `MatCloudClient.GetMailStatusAsync`, `SendMailAsync` (a refusal is a `CloudException` with the German message and the field).
+- **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (ThixBill → MatBill), else MatCloud when `available`, else its own
+  SMTP, else the mail program; the app says where a mail goes.
 
 ## The general sync (every app without a module)
 

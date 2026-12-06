@@ -32,6 +32,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<SyncItem> SyncItems => Set<SyncItem>();
 
+    public DbSet<SentMail> SentMails => Set<SentMail>();
+
     /// <summary>Who changes something outside of a request (tests, background work); a request names its person itself.</summary>
     public long? ActingUserId { get; set; }
 
@@ -96,6 +98,19 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.ToTable("AppSetting");
             e.HasIndex(x => x.App).IsUnique();
             e.Property(x => x.App).HasMaxLength(32);
+        });
+
+        b.Entity<SentMail>(e =>
+        {
+            e.ToTable("SentMail");
+            e.HasIndex(x => new { x.UserId, x.SentDate });
+            e.HasIndex(x => x.SentDate);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.App).HasMaxLength(32);
+            e.Property(x => x.DeviceName).HasMaxLength(100);
+            e.Property(x => x.Recipients).HasMaxLength(4000);
+            e.Property(x => x.Subject).HasMaxLength(300);
+            e.Property(x => x.Error).HasMaxLength(500);
         });
 
         b.Entity<SystemSetting>(e =>

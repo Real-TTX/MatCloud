@@ -196,3 +196,36 @@ public sealed class SyncItem : SoftEntity
     /// <summary>The number of the last change, from the one sequence <c>SyncRevision</c>.</summary>
     public long Revision { get; set; }
 }
+
+/// <summary>
+/// A mail an app sent through the cloud (MatCloud.Contract.Mail): the record the account sees under "Gesendete Mails" – who, where to, the subject, the
+/// size and the outcome. Never the text or the attachments. Kept for <see cref="Business.MailService.KeepDays"/> days.
+/// </summary>
+public sealed class SentMail : Entity
+{
+    public long UserId { get; set; }
+
+    public User? User { get; set; }
+
+    public string App { get; set; } = string.Empty;
+
+    public long? DeviceId { get; set; }
+
+    public string DeviceName { get; set; } = string.Empty;
+
+    /// <summary>The recipients (to, cc and bcc), joined by ", ".</summary>
+    public string Recipients { get; set; } = string.Empty;
+
+    public string Subject { get; set; } = string.Empty;
+
+    public int Attachments { get; set; }
+
+    public long Size { get; set; }
+
+    /// <summary>False: the mail server refused it (<see cref="Error"/>); a refused mail counts against the daily limit too.</summary>
+    public bool Delivered { get; set; }
+
+    public string? Error { get; set; }
+
+    public DateTime SentDate { get; set; }
+}

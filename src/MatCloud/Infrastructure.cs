@@ -233,11 +233,11 @@ public sealed class MaintenanceService(IServiceScopeFactory scopes, ILogger<Main
     {
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var (sessions, links, tombstones, modules) = await SystemService.CleanUpAsync(db, ct);
-        if (sessions + links + tombstones + modules > 0)
+        var (sessions, links, tombstones, modules, mails) = await SystemService.CleanUpAsync(db, ct);
+        if (sessions + links + tombstones + modules + mails > 0)
         {
-            logger.LogInformation("Housekeeping: {Sessions} sessions, {Links} device sign-ins, {Tombstones} old tombstones and {Modules} expired entries removed.",
-                sessions, links, tombstones, modules);
+            logger.LogInformation("Housekeeping: {Sessions} sessions, {Links} device sign-ins, {Tombstones} old tombstones, {Modules} expired entries and {Mails} old mail records removed.",
+                sessions, links, tombstones, modules, mails);
         }
     }
 }

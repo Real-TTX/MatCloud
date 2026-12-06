@@ -1,0 +1,77 @@
+@page "/Admin/Mail"
+@model MatCloud.Pages.Admin.MailModel
+@using MatCloud.Core.Business
+@{
+    ViewData["Title"] = "Mail";
+    ViewData["PageSub"] = "Über diesen Mailserver senden die Apps ihre Mails, zum Beispiel Rechnungen aus ThixBill.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Mail", null) };
+    var server = Model.Server;
+    var fixedServer = server is { Fixed: true };
+    var c = Model.Counts;
+}
+
+<div class="mat-stats">
+    <div class="mat-stat">@Ui.Icon("mail", "mat-stat__icon")<span class="mat-stat__label">Letzte 24 Stunden</span><span class="mat-stat__value">@c.Today</span></div>
+    <div class="mat-stat">@Ui.Icon("activity", "mat-stat__icon")<span class="mat-stat__label">Letzte 30 Tage</span><span class="mat-stat__value">@c.Month</span></div>
+    <div class="mat-stat @(c.Refused > 0 ? "mat-stat--danger" : "")">@Ui.Icon("x", "mat-stat__icon")<span class="mat-stat__label">Abgelehnt (30 Tage)</span><span class="mat-stat__value">@c.Refused</span></div>
+</div>
+
+<form class="mat-form" method="post" novalidate>
+    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("server")Mailserver</h2></div>
+        <div class="mat-card__body mat-form">
+            @if (fixedServer)
+            {
+                <div class="mat-field">
+                    <span class="mat-label">Server</span>
+                    <span class="mat-mono">@server!.Host:@server.Port</span>
+                    <span class="mat-hint">Die Mails gehen über MatSMTP; Mattiverse hat das festgelegt (mail.smtp). Die eigenen Einstellungen unten gelten erst wieder, wenn diese Verbindung entfällt.</span>
+                </div>
+                <div class="mat-field">
+                    <span class="mat-label">Absender</span>
+                    <span class="mat-mono">@server.SenderAddress</span>
+                </div>
+            }
+            else
+            {
+                <mc-field name="Host" label="Server" value="@Model.Host" maxlength="200" placeholder="smtp.example.com" mono
+                          hint="Leer: diese MatCloud versendet keine Mails, die Apps bieten den Versand über die MatCloud dann nicht an." />
+                <mc-field name="Security" kind="select" label="Verschlüsselung" value="@Model.Security" options="MatCloud.Pages.Admin.MailModel.SecurityChoices" />
+                <mc-field name="Port" kind="number" label="Port" value="@Model.Port" optional hint="Leer: der übliche Port der Verschlüsselung (587, 465 oder 25)." />
+                <mc-field name="UserName" label="Benutzer" value="@Model.UserName" maxlength="200" optional autocomplete="off" />
+                <mc-field name="Password" kind="password" label="Passwort" maxlength="500" optional autocomplete="new-password"
+                          hint="@(Model.HasPassword ? "Ein Passwort ist gespeichert; leer lassen, um es zu behalten." : "Wird verschlüsselt gespeichert und nie wieder angezeigt.")" />
+                @if (Model.HasPassword)
+                {
+                    <mc-field name="ClearPassword" kind="check" label="Gespeichertes Passwort entfernen" value="false" />
+                }
+                <mc-field name="SenderAddress" kind="email" label="Absenderadresse" value="@Model.SenderAddress" maxlength="254" placeholder="cloud@example.com"
+                          hint="Von ihr gehen alle Mails aus, mit dem Namen, den die App angibt (die Firma); Antworten gehen an die Adresse, die die App nennt. Der Server muss für sie senden dürfen (SPF, DKIM)." />
+            }
+            <mc-field name="DailyLimit" kind="number" label="Tageslimit pro Konto" value="@Model.DailyLimit" optional
+                      hint="So viele Mails darf ein Konto in 24 Stunden senden (1 bis 10.000). Leer: 200." />
+        </div>
+    </div>
+    <div class="mat-btn-row">
+        <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("save")<span>Speichern</span></button>
+    </div>
+</form>
+
+<form class="mat-form" method="post" asp-page-handler="Test" novalidate>
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("mail")Testmail</h2></div>
+        <div class="mat-card__body mat-form">
+            @if (server is null)
+            {
+                <p class="mat-muted">Erst einen Server und eine Absenderadresse speichern.</p>
+            }
+            <mc-field name="TestAddress" kind="email" label="An" value="@Model.TestAddress" maxlength="254" placeholder="du@example.com" />
+        </div>
+    </div>
+    <div class="mat-btn-row">
+        <button type="submit" class="mat-btn mat-btn--secondary" disabled="@(server is null)">@Ui.Icon("mail")<span>Testmail senden</span></button>
+    </div>
+</form>
+
+<p class="mat-hint">Jedes Konto sieht seine gesendeten Mails unter Konto › Gesendete Mails (ohne Text und Anhänge, @MailService.KeepDays Tage). Die Administration sieht nur die Zahlen.</p>

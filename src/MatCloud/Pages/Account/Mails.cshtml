@@ -1,0 +1,65 @@
+@page "/Account/Mails"
+@model MatCloud.Pages.Account.MailsModel
+@{
+    ViewData["Title"] = "Konto";
+    ViewData["PageSub"] = "Was deine Thix-Apps über diese MatCloud gesendet haben";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Konto", "/Account"), ("Gesendete Mails", null) };
+    var status = Model.Status;
+}
+
+<partial name="_AccountTabs" model="@("mails")" />
+
+<div class="mat-list">
+    <partial name="_Toolbar" model="Model.Toolbar" />
+
+    @if (Model.Items.Count == 0)
+    {
+        <partial name="_Empty" model="@(new EmptyStateModel("mail", Model.Toolbar.Total == 0 ? "Noch keine Mail" : "Nichts gefunden",
+            Model.Toolbar.Total == 0 ? "Eine Thix-App, die Mails über die MatCloud sendet (eine Rechnung aus ThixBill), erscheint hier mit Empfänger, Betreff und Ergebnis." : "Keine Mail passt zur Suche oder zum Filter.",
+            false, null, null, Model.Toolbar.UrlReset()))" />
+    }
+    else
+    {
+        <mc-table caption="Gesendete Mails">
+            <thead>
+                <tr><th scope="col">Gesendet</th><th scope="col">Betreff</th><th scope="col">An</th><th scope="col" class="mat-hide-sm">App</th><th scope="col" class="mat-hide-md">Gerät</th><th scope="col" class="mat-hide-md">Größe</th><th scope="col">Ergebnis</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Items)
+                {
+                    <tr>
+                        <td data-label="Gesendet" class="mat-table__keep-label">@Dates.Stamp(m.SentDate)</td>
+                        <td data-label="Betreff" class="mat-table__primary"><div class="mat-table__name">@Ui.Icon(m.Attachments > 0 ? "paperclip" : "mail")<span>@m.Subject</span></div></td>
+                        <td data-label="An">@m.Recipients</td>
+                        <td data-label="App" class="mat-hide-sm">@MatCloud.Contract.CloudApps.NameOf(m.App)</td>
+                        <td data-label="Gerät" class="mat-hide-md">@m.DeviceName</td>
+                        <td data-label="Größe" class="mat-hide-md">@Ui.Bytes(m.Size)</td>
+                        <td data-label="Ergebnis">
+                            @if (m.Delivered)
+                            {
+                                <span class="mat-pill mat-pill--ok">@Ui.Icon("check")Angenommen</span>
+                            }
+                            else
+                            {
+                                <span class="mat-pill mat-pill--error" title="@m.Error">@Ui.Icon("x")Abgelehnt</span>
+                                <span class="mat-hint">@m.Error</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </mc-table>
+    }
+</div>
+
+<p class="mat-hint">
+    @if (status.Available)
+    {
+        @:Die Mails gehen von @status.SenderAddress aus, mit dem Namen, den die App angibt; Antworten gehen an die Adresse, die die App nennt. Heute gesendet: @status.SentToday von @status.DailyLimit.
+    }
+    else
+    {
+        @:Diese MatCloud versendet zurzeit keine Mails: ein Administrator richtet das unter Administration › Mail ein.
+    }
+    Der Text und die Anhänge werden nicht gespeichert; die Einträge bleiben @MatCloud.Core.Business.MailService.KeepDays Tage.
+</p>
