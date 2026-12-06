@@ -43,6 +43,15 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
     public int? DailyLimit { get; set; }
 
     [BindProperty]
+    public int? MonthlyLimit { get; set; }
+
+    [BindProperty]
+    public int? CloudDailyLimit { get; set; }
+
+    [BindProperty]
+    public int? MaxRecipients { get; set; }
+
+    [BindProperty]
     public string TestAddress { get; set; } = string.Empty;
 
     public bool HasPassword { get; private set; }
@@ -51,6 +60,9 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
     public MailServer? Server { get; private set; }
 
     public (int Today, int Month, int Refused) Counts { get; private set; }
+
+    /// <summary>The accounts that sent mail in 30 days or have limits of their own.</summary>
+    public IReadOnlyList<MailAccountRow> Accounts { get; private set; } = [];
 
     public async Task OnGetAsync()
     {
@@ -61,6 +73,9 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
         UserName = settings.UserName ?? string.Empty;
         SenderAddress = settings.SenderAddress ?? string.Empty;
         DailyLimit = settings.DailyLimit;
+        MonthlyLimit = settings.MonthlyLimit;
+        CloudDailyLimit = settings.CloudDailyLimit;
+        MaxRecipients = settings.MaxRecipients;
         await LoadAsync();
     }
 
@@ -68,7 +83,8 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
     {
         var security = Enum.TryParse<MailSecurity>(Security, out var s) ? s : MailSecurity.StartTls;
         var outcome = await MailService.SaveSettingsAsync(Db, Actor, mail,
-            new MailSettingsInput(Host, Port, security, UserName, Password, ClearPassword, SenderAddress, DailyLimit), HttpContext.RequestAborted);
+            new MailSettingsInput(Host, Port, security, UserName, Password, ClearPassword, SenderAddress, DailyLimit, MonthlyLimit, CloudDailyLimit, MaxRecipients),
+            HttpContext.RequestAborted);
         if (!outcome.Ok)
         {
             AddError(outcome.Field, outcome.Error);
@@ -101,5 +117,6 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
         HasPassword = settings.HasPassword;
         Server = await MailService.ServerAsync(Db, mail, HttpContext.RequestAborted);
         Counts = await MailService.CountsAsync(Db, Actor, HttpContext.RequestAborted);
+        Accounts = await MailService.AccountsAsync(Db, Actor, HttpContext.RequestAborted);
     }
 }

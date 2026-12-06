@@ -28,6 +28,18 @@ public sealed class EditModel : AppPageModel
     [BindProperty]
     public string Password { get; set; } = string.Empty;
 
+    [BindProperty]
+    public bool MailAllowed { get; set; } = true;
+
+    [BindProperty]
+    public int? MailDailyLimit { get; set; }
+
+    [BindProperty]
+    public int? MailMonthlyLimit { get; set; }
+
+    /// <summary>The mail limits of the account (null for a new one).</summary>
+    public MailUserLimit? Mail { get; private set; }
+
     public bool IsNew => Id is null;
 
     public bool IsSelf => Id == Me.Snapshot?.Id;
@@ -50,6 +62,10 @@ public sealed class EditModel : AppPageModel
         DisplayName = user.DisplayName;
         Role = user.IsAdmin ? "admin" : "user";
         IsActive = user.IsActive;
+        Mail = await MailService.UserLimitAsync(Db, Actor, Id.Value, HttpContext.RequestAborted);
+        MailAllowed = !(Mail?.Blocked ?? false);
+        MailDailyLimit = Mail?.DailyLimit;
+        MailMonthlyLimit = Mail?.MonthlyLimit;
         return Page();
     }
 
@@ -64,11 +80,29 @@ public sealed class EditModel : AppPageModel
         if (!outcome.Ok)
         {
             AddError(outcome.Field, outcome.Error);
+            await LoadMailAsync();
             return Page();
+        }
+
+        if (!IsNew)
+        {
+            var mail = await MailService.SaveUserLimitAsync(Db, Actor, Id!.Value, new MailUserLimitInput(!MailAllowed, MailDailyLimit, MailMonthlyLimit),
+                HttpContext.RequestAborted);
+            if (!mail.Ok)
+            {
+                AddError(mail.Field, mail.Error);
+                await LoadMailAsync();
+                return Page();
+            }
         }
 
         Flash(IsNew ? "Benutzer angelegt. Das Passwort muss bei der ersten Anmeldung geändert werden." : "Gespeichert.");
         return Redirect("/Admin/Users");
+    }
+
+    private async Task LoadMailAsync()
+    {
+        Mail = IsNew ? null : await MailService.UserLimitAsync(Db, Actor, Id!.Value, HttpContext.RequestAborted);
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()

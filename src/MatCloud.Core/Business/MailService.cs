@@ -17,10 +17,30 @@ public sealed record MailResult(MailSent? Sent, int Status, string? Error = null
 }
 
 /// <summary>The own mail settings of the administration (used while MatSMTP is not bound). The password is never handed out, only whether one is set.</summary>
-public sealed record MailSettings(string? Host, int Port, MailSecurity Security, string? UserName, bool HasPassword, string? SenderAddress, int DailyLimit);
+public sealed record MailSettings(string? Host, int Port, MailSecurity Security, string? UserName, bool HasPassword, string? SenderAddress, int DailyLimit,
+    int? MonthlyLimit = null, int? CloudDailyLimit = null, int MaxRecipients = MailContract.MaxRecipients);
 
 /// <summary>What the administration saves: an empty <see cref="Password"/> keeps the one set before, <see cref="ClearPassword"/> removes it.</summary>
-public sealed record MailSettingsInput(string? Host, int? Port, MailSecurity Security, string? UserName, string? Password, bool ClearPassword, string? SenderAddress, int? DailyLimit);
+public sealed record MailSettingsInput(string? Host, int? Port, MailSecurity Security, string? UserName, string? Password, bool ClearPassword, string? SenderAddress, int? DailyLimit,
+    int? MonthlyLimit = null, int? CloudDailyLimit = null, int? MaxRecipients = null);
+
+/// <summary>
+/// The mail limits of one account as the administration sees them (Benutzer › Mail): its own values (null: the default), the defaults, what is in force
+/// and what it sent (numbers only).
+/// </summary>
+public sealed record MailUserLimit(bool Blocked, int? DailyLimit, int? MonthlyLimit, int DefaultDailyLimit, int? DefaultMonthlyLimit, int SentToday, int SentMonth)
+{
+    public int EffectiveDailyLimit => DailyLimit ?? DefaultDailyLimit;
+
+    public int? EffectiveMonthlyLimit => MonthlyLimit ?? DefaultMonthlyLimit;
+}
+
+/// <summary>What the administration saves for one account: an empty limit takes the default.</summary>
+public sealed record MailUserLimitInput(bool Blocked, int? DailyLimit, int? MonthlyLimit);
+
+/// <summary>A line of the accounts on Administration › Mail: who sent how much (numbers only) and the limits in force.</summary>
+public sealed record MailAccountRow(long UserId, string DisplayName, string UserName, int Today, int Month, int Refused, bool Blocked, int DailyLimit,
+    int? MonthlyLimit, bool OwnLimits);
 
 /// <summary>A line of "Gesendete Mails".</summary>
 public sealed record SentMailRow(long Id, DateTime SentDate, string App, string DeviceName, string Recipients, string Subject, int Attachments, long Size, bool Delivered, string? Error);
@@ -38,6 +58,10 @@ public static class MailService
 
     public const int MaxDailyLimit = 10_000;
 
+    public const int MaxMonthlyLimit = 300_000;
+
+    public const int MaxCloudDailyLimit = 100_000;
+
     private const string HostKey = "Mail.Host";
     private const string PortKey = "Mail.Port";
     private const string SecurityKey = "Mail.Security";
@@ -45,23 +69,32 @@ public static class MailService
     private const string PasswordKey = "Mail.Password";
     private const string SenderKey = "Mail.Sender";
     private const string DailyLimitKey = "Mail.DailyLimit";
+    private const string MonthlyLimitKey = "Mail.MonthlyLimit";
+    private const string CloudDailyLimitKey = "Mail.CloudDailyLimit";
+    private const string MaxRecipientsKey = "Mail.MaxRecipients";
 
     private static readonly Regex ContentType = new("^[a-zA-Z0-9][a-zA-Z0-9!#$&^_.+-]{0,63}/[a-zA-Z0-9][a-zA-Z0-9!#$&^_.+-]{0,126}$", RegexOptions.CultureInvariant);
 
     // ---- the devices ----
 
-    /// <summary>Whether this cloud sends mail and the limits, with the mails of the account in the last 24 hours.</summary>
+    /// <summary>Whether this cloud sends mail for the account and its limits, with its mails of the last 24 hours and 30 days.</summary>
     public static async Task<MailStatus> StatusAsync(AppDbContext db, Actor actor, MailSetup setup, CancellationToken ct = default)
     {
         var server = await ServerAsync(db, setup, ct);
-        return new MailStatus(server is not null, server?.SenderAddress, MailContract.MaxRecipients, MailContract.MaxMessageBytes,
-            await DailyLimitAsync(db, ct), await SentTodayAsync(db, actor.UserId, ct));
+        var settings = Read(await ValuesAsync(db, ct));
+        var limits = await LimitsOfAsync(db, settings, actor.UserId, ct);
+        var (today, month) = await SentAsync(db, actor.UserId, ct);
+        var note = server is null ? "Diese MatCloud versendet keine Mails."
+            : limits.Blocked ? "Ein Administrator hat den Versand über die MatCloud für dieses Konto gesperrt." : null;
+        return new MailStatus(server is not null && !limits.Blocked, server?.SenderAddress, settings.MaxRecipients, MailContract.MaxMessageBytes,
+            limits.Daily, today, limits.Monthly, month, note);
     }
 
     /// <summary>Sends a mail of a device (or of the account in the browser) and records it.</summary>
     public static async Task<MailResult> SendAsync(AppDbContext db, Actor actor, MailSetup setup, MailMessage? message, CancellationToken ct = default)
     {
-        if (Validate(message) is { } problem)
+        var settings = Read(await ValuesAsync(db, ct));
+        if (Validate(message, settings.MaxRecipients) is { } problem)
         {
             return problem;
         }
@@ -78,10 +111,9 @@ public static class MailService
             return MailResult.Fail(503, "Diese MatCloud versendet keine Mails. Ein Administrator richtet das unter Administration › Mail ein.");
         }
 
-        var limit = await DailyLimitAsync(db, ct);
-        if (await SentTodayAsync(db, actor.UserId, ct) >= limit)
+        if (await LimitProblemAsync(db, settings, actor.UserId, ct) is { } refused)
         {
-            return MailResult.Fail(429, $"Das Tageslimit von {limit} Mails für dieses Konto ist erreicht. In 24 Stunden geht es weiter.");
+            return refused;
         }
 
         var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == actor.UserId, ct);
@@ -123,7 +155,7 @@ public static class MailService
     }
 
     /// <summary>What is wrong with a mail before anything is sent (400 at the field of the contract), or null.</summary>
-    public static MailResult? Validate(MailMessage? message)
+    public static MailResult? Validate(MailMessage? message, int maxRecipients = MailContract.MaxRecipients)
     {
         if (message is null)
         {
@@ -146,9 +178,9 @@ public static class MailService
             }
         }
 
-        if (AllRecipients(message).Count() > MailContract.MaxRecipients)
+        if (AllRecipients(message).Count() > maxRecipients)
         {
-            return MailResult.Fail(400, $"Höchstens {MailContract.MaxRecipients} Empfänger.", "to");
+            return MailResult.Fail(400, $"Höchstens {maxRecipients} Empfänger pro Mail.", "to");
         }
 
         if (string.IsNullOrWhiteSpace(message.Subject) || message.Subject.Length > MailContract.MaxSubjectLength || HasControl(message.Subject))
@@ -335,7 +367,23 @@ public static class MailService
         var limit = input.DailyLimit ?? DefaultDailyLimit;
         if (limit is < 1 or > MaxDailyLimit)
         {
-            return Outcome.Fail($"Ein Tageslimit von 1 bis {MaxDailyLimit}.", "DailyLimit");
+            return Outcome.Fail($"Ein Tageslimit von 1 bis {Web.Ui.Number(MaxDailyLimit)}.", "DailyLimit");
+        }
+
+        if (input.MonthlyLimit is < 1 or > MaxMonthlyLimit)
+        {
+            return Outcome.Fail($"Ein Limit für 30 Tage von 1 bis {Web.Ui.Number(MaxMonthlyLimit)}, oder leer.", "MonthlyLimit");
+        }
+
+        if (input.CloudDailyLimit is < 1 or > MaxCloudDailyLimit)
+        {
+            return Outcome.Fail($"Ein Tageslimit der ganzen Cloud von 1 bis {Web.Ui.Number(MaxCloudDailyLimit)}, oder leer.", "CloudDailyLimit");
+        }
+
+        var recipients = input.MaxRecipients ?? MailContract.MaxRecipients;
+        if (recipients is < 1 or > MailContract.MaxRecipients)
+        {
+            return Outcome.Fail($"Von 1 bis {MailContract.MaxRecipients} Empfänger.", "MaxRecipients");
         }
 
         await SetAsync(db, HostKey, host, ct);
@@ -344,6 +392,9 @@ public static class MailService
         await SetAsync(db, UserNameKey, userName, ct);
         await SetAsync(db, SenderKey, sender, ct);
         await SetAsync(db, DailyLimitKey, limit.ToString(CultureInfo.InvariantCulture), ct);
+        await SetAsync(db, MonthlyLimitKey, input.MonthlyLimit?.ToString(CultureInfo.InvariantCulture), ct);
+        await SetAsync(db, CloudDailyLimitKey, input.CloudDailyLimit?.ToString(CultureInfo.InvariantCulture), ct);
+        await SetAsync(db, MaxRecipientsKey, recipients.ToString(CultureInfo.InvariantCulture), ct);
         if (input.ClearPassword || userName is null)
         {
             await SetAsync(db, PasswordKey, null, ct);
@@ -405,6 +456,90 @@ public static class MailService
             await mails.CountAsync(m => m.SentDate > month && !m.Delivered, ct));
     }
 
+    /// <summary>The mail limits of one account (administrators only); null: there is no such account.</summary>
+    public static async Task<MailUserLimit?> UserLimitAsync(AppDbContext db, Actor actor, long userId, CancellationToken ct = default)
+    {
+        UserService.RequireAdmin(actor);
+        if (!await db.Users.AnyAsync(u => u.Id == userId, ct))
+        {
+            return null;
+        }
+
+        var settings = Read(await ValuesAsync(db, ct));
+        var own = await db.MailLimits.AsNoTracking().FirstOrDefaultAsync(l => l.UserId == userId, ct);
+        var (today, month) = await SentAsync(db, userId, ct);
+        return new MailUserLimit(own?.Blocked ?? false, own?.DailyLimit, own?.MonthlyLimit, settings.DailyLimit, settings.MonthlyLimit, today, month);
+    }
+
+    /// <summary>Saves the mail limits of one account (administrators only). Nothing of its own left = the row goes (the defaults).</summary>
+    public static async Task<Outcome> SaveUserLimitAsync(AppDbContext db, Actor actor, long userId, MailUserLimitInput input, CancellationToken ct = default)
+    {
+        UserService.RequireAdmin(actor);
+        if (!await db.Users.AnyAsync(u => u.Id == userId, ct))
+        {
+            return Outcome.Missing();
+        }
+
+        if (input.DailyLimit is < 0 or > MaxDailyLimit)
+        {
+            return Outcome.Fail($"Ein Tageslimit von 0 bis {Web.Ui.Number(MaxDailyLimit)}, oder leer für den Standard.", "MailDailyLimit");
+        }
+
+        if (input.MonthlyLimit is < 0 or > MaxMonthlyLimit)
+        {
+            return Outcome.Fail($"Ein Limit für 30 Tage von 0 bis {Web.Ui.Number(MaxMonthlyLimit)}, oder leer für den Standard.", "MailMonthlyLimit");
+        }
+
+        var row = await db.MailLimits.FirstOrDefaultAsync(l => l.UserId == userId, ct);
+        if (!input.Blocked && input.DailyLimit is null && input.MonthlyLimit is null)
+        {
+            if (row is not null)
+            {
+                db.MailLimits.Remove(row);
+            }
+        }
+        else
+        {
+            if (row is null)
+            {
+                row = new MailLimit { UserId = userId };
+                db.MailLimits.Add(row);
+            }
+
+            row.Blocked = input.Blocked;
+            row.DailyLimit = input.DailyLimit;
+            row.MonthlyLimit = input.MonthlyLimit;
+        }
+
+        await db.SaveChangesAsync(ct);
+        return Outcome.Success();
+    }
+
+    /// <summary>
+    /// The accounts that sent mail in the last 30 days or have limits of their own, the most active first (administrators only; numbers, never a mail).
+    /// </summary>
+    public static async Task<IReadOnlyList<MailAccountRow>> AccountsAsync(AppDbContext db, Actor actor, CancellationToken ct = default)
+    {
+        UserService.RequireAdmin(actor);
+        var settings = Read(await ValuesAsync(db, ct));
+        var day = DateTime.UtcNow.AddDays(-1);
+        var month = DateTime.UtcNow.AddDays(-30);
+        var sent = await db.SentMails.AsNoTracking().Where(m => m.SentDate > month).GroupBy(m => m.UserId)
+            .Select(g => new { UserId = g.Key, Today = g.Count(m => m.SentDate > day), Month = g.Count(), Refused = g.Count(m => !m.Delivered) })
+            .ToDictionaryAsync(x => x.UserId, ct);
+        var own = await db.MailLimits.AsNoTracking().ToDictionaryAsync(l => l.UserId, ct);
+        var ids = sent.Keys.Concat(own.Keys).Distinct().ToList();
+        var users = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, u.DisplayName, u.UserName }).ToListAsync(ct);
+        return users.Select(u =>
+            {
+                sent.TryGetValue(u.Id, out var s);
+                own.TryGetValue(u.Id, out var l);
+                return new MailAccountRow(u.Id, string.IsNullOrWhiteSpace(u.DisplayName) ? u.UserName : u.DisplayName, u.UserName, s?.Today ?? 0,
+                    s?.Month ?? 0, s?.Refused ?? 0, l?.Blocked ?? false, l?.DailyLimit ?? settings.DailyLimit, l?.MonthlyLimit ?? settings.MonthlyLimit, l is not null);
+            })
+            .OrderByDescending(r => r.Month).ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
     /// <summary>The housekeeping: records older than <see cref="KeepDays"/> days go.</summary>
     public static Task<int> CleanUpAsync(AppDbContext db, CancellationToken ct = default)
     {
@@ -421,13 +556,51 @@ public static class MailService
 
     // ---- helpers ----
 
-    private static async Task<int> DailyLimitAsync(AppDbContext db, CancellationToken ct)
-        => Read(await ValuesAsync(db, ct)).DailyLimit;
+    private readonly record struct Limits(bool Blocked, int Daily, int? Monthly);
 
-    private static Task<int> SentTodayAsync(AppDbContext db, long userId, CancellationToken ct)
+    /// <summary>The limits in force for an account: its own values, else the defaults of the cloud.</summary>
+    private static async Task<Limits> LimitsOfAsync(AppDbContext db, MailSettings settings, long userId, CancellationToken ct)
+    {
+        var own = await db.MailLimits.AsNoTracking().FirstOrDefaultAsync(l => l.UserId == userId, ct);
+        return new Limits(own?.Blocked ?? false, own?.DailyLimit ?? settings.DailyLimit, own?.MonthlyLimit ?? settings.MonthlyLimit);
+    }
+
+    /// <summary>Why the account may not send now (403 stopped, 429 a limit reached), or null. Refused mails count too.</summary>
+    private static async Task<MailResult?> LimitProblemAsync(AppDbContext db, MailSettings settings, long userId, CancellationToken ct)
+    {
+        var limits = await LimitsOfAsync(db, settings, userId, ct);
+        if (limits.Blocked)
+        {
+            return MailResult.Fail(403, "Ein Administrator hat den Versand über die MatCloud für dieses Konto gesperrt.");
+        }
+
+        if (settings.CloudDailyLimit is { } cloud && await db.SentMails.CountAsync(m => m.SentDate > DateTime.UtcNow.AddDays(-1), ct) >= cloud)
+        {
+            return MailResult.Fail(429, "Die MatCloud hat ihr Tageslimit für alle Konten erreicht. Später noch einmal versuchen.");
+        }
+
+        var (today, month) = await SentAsync(db, userId, ct);
+        if (today >= limits.Daily)
+        {
+            return MailResult.Fail(429, $"Das Tageslimit von {limits.Daily} Mails für dieses Konto ist erreicht. In 24 Stunden geht es weiter.");
+        }
+
+        if (limits.Monthly is { } monthly && month >= monthly)
+        {
+            return MailResult.Fail(429, $"Das Limit von {monthly} Mails in 30 Tagen für dieses Konto ist erreicht.");
+        }
+
+        return null;
+    }
+
+    /// <summary>The mails of an account in the last 24 hours and 30 days (refused ones too).</summary>
+    private static async Task<(int Today, int Month)> SentAsync(AppDbContext db, long userId, CancellationToken ct)
     {
         var day = DateTime.UtcNow.AddDays(-1);
-        return db.SentMails.AsNoTracking().CountAsync(m => m.UserId == userId && m.SentDate > day, ct);
+        var month = DateTime.UtcNow.AddDays(-30);
+        var counts = await db.SentMails.AsNoTracking().Where(m => m.UserId == userId && m.SentDate > month).GroupBy(_ => 1)
+            .Select(g => new { Today = g.Count(m => m.SentDate > day), Month = g.Count() }).FirstOrDefaultAsync(ct);
+        return (counts?.Today ?? 0, counts?.Month ?? 0);
     }
 
     private static async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, CancellationToken ct)
@@ -437,9 +610,14 @@ public static class MailService
     {
         var security = Enum.TryParse<MailSecurity>(Value(values, SecurityKey), out var s) ? s : MailSecurity.StartTls;
         var port = int.TryParse(Value(values, PortKey), NumberStyles.None, CultureInfo.InvariantCulture, out var p) && p is > 0 and <= 65535 ? p : DefaultPort(security);
-        var limit = int.TryParse(Value(values, DailyLimitKey), NumberStyles.None, CultureInfo.InvariantCulture, out var l) && l is > 0 and <= MaxDailyLimit ? l : DefaultDailyLimit;
-        return new MailSettings(Value(values, HostKey), port, security, Value(values, UserNameKey), Value(values, PasswordKey) is not null, Value(values, SenderKey), limit);
+        var limit = Number(values, DailyLimitKey, MaxDailyLimit) ?? DefaultDailyLimit;
+        var recipients = Number(values, MaxRecipientsKey, MailContract.MaxRecipients) ?? MailContract.MaxRecipients;
+        return new MailSettings(Value(values, HostKey), port, security, Value(values, UserNameKey), Value(values, PasswordKey) is not null, Value(values, SenderKey), limit,
+            Number(values, MonthlyLimitKey, MaxMonthlyLimit), Number(values, CloudDailyLimitKey, MaxCloudDailyLimit), recipients);
     }
+
+    private static int? Number(Dictionary<string, string> values, string key, int max)
+        => int.TryParse(Value(values, key), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n > 0 && n <= max ? n : null;
 
     private static string? Value(Dictionary<string, string> values, string key)
         => values.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value : null;

@@ -257,6 +257,94 @@ public sealed class MailTests
     }
 
     [DbFact]
+    public async Task TheAdministrationSetsLimitsForTheCloudAndForEachAccount()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var admin = await test.AddUserAsync("admin", admin: true, password: "admin-password");
+        var anna = await test.AddUserAsync("anna", password: "anna-password");
+        var bert = await test.AddUserAsync("bert", password: "bert-password");
+        var carl = await test.AddUserAsync("carl", password: "carl-password");
+        await test.AddUserAsync("dora", password: "dora-password");
+        var transport = new RecordingMailTransport();
+        await using var app = App(test, transport);
+        var setup = app.Services.GetRequiredService<MailSetup>();
+        var actor = new Actor(admin.Id, true);
+
+        // the defaults of the cloud: 30 days, all accounts together, recipients per mail – each checked
+        MailSettingsInput Settings(int? monthly, int? cloud, int? recipients)
+            => new("smtp.example.com", null, MailSecurity.StartTls, null, null, false, "cloud@example.com", 10, monthly, cloud, recipients);
+        Assert.Equal("MonthlyLimit", (await MailService.SaveSettingsAsync(test.NewContext(), actor, setup, Settings(0, null, null))).Field);
+        Assert.Equal("CloudDailyLimit", (await MailService.SaveSettingsAsync(test.NewContext(), actor, setup, Settings(null, 0, null))).Field);
+        Assert.Equal("MaxRecipients", (await MailService.SaveSettingsAsync(test.NewContext(), actor, setup, Settings(null, null, MailContract.MaxRecipients + 1))).Field);
+        Assert.True((await MailService.SaveSettingsAsync(test.NewContext(), actor, setup, Settings(3, 6, 2))).Ok);
+        var settings = await MailService.SettingsAsync(test.NewContext(), actor);
+        Assert.Equal((10, 3, 6, 2), (settings.DailyLimit, settings.MonthlyLimit, settings.CloudDailyLimit, settings.MaxRecipients));
+
+        var (annaDevice, _) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-PC");
+        var status = (await annaDevice.GetFromJsonAsync<MailStatus>(MailContract.Status, CloudContract.Json))!;
+        Assert.Equal((true, 2, 10, 3, 0), (status.Available, status.MaxRecipients, status.DailyLimit, status.MonthlyLimit, status.SentMonth));
+        var many = await annaDevice.PostAsJsonAsync(MailContract.Send, Invoice() with { Cc = ["a@example.org", "b@example.org"] }, CloudContract.Json);
+        Assert.Equal(HttpStatusCode.BadRequest, many.StatusCode);
+        Assert.Contains("Höchstens 2 Empfänger", (await many.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Message);
+
+        // an own daily limit for anna
+        Assert.Equal("MailDailyLimit", (await MailService.SaveUserLimitAsync(test.NewContext(), actor, anna.Id, new MailUserLimitInput(false, -1, null))).Field);
+        Assert.True((await MailService.SaveUserLimitAsync(test.NewContext(), actor, anna.Id, new MailUserLimitInput(false, 1, null))).Ok);
+        Assert.Equal(HttpStatusCode.OK, (await annaDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json)).StatusCode);
+        var annaOver = await annaDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json);
+        Assert.Equal((HttpStatusCode)429, annaOver.StatusCode);
+        Assert.Contains("Tageslimit von 1 ", (await annaOver.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Message);
+        var annaLimit = (await MailService.UserLimitAsync(test.NewContext(), actor, anna.Id))!;
+        Assert.Equal((1, 10, 1, 3, 1), (annaLimit.EffectiveDailyLimit, annaLimit.DefaultDailyLimit, annaLimit.SentToday, annaLimit.EffectiveMonthlyLimit, annaLimit.SentMonth));
+
+        // bert is stopped: the apps do not offer it, a send is 403 and not recorded
+        Assert.True((await MailService.SaveUserLimitAsync(test.NewContext(), actor, bert.Id, new MailUserLimitInput(true, null, null))).Ok);
+        var (bertDevice, _) = await TestApp.DeviceAsync(app, CloudApps.Paper, "BERT-PC", "bert", "bert-password");
+        var bertStatus = (await bertDevice.GetFromJsonAsync<MailStatus>(MailContract.Status, CloudContract.Json))!;
+        Assert.False(bertStatus.Available);
+        Assert.Contains("gesperrt", bertStatus.Note);
+        Assert.Equal(HttpStatusCode.Forbidden, (await bertDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json)).StatusCode);
+
+        // carl reaches the default for 30 days
+        var (carlDevice, _) = await TestApp.DeviceAsync(app, CloudApps.Bill, "CARL-PC", "carl", "carl-password");
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await carlDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json)).StatusCode);
+        }
+
+        var carlOver = await carlDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json);
+        Assert.Equal((HttpStatusCode)429, carlOver.StatusCode);
+        Assert.Contains("30 Tagen", (await carlOver.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Message);
+
+        // all accounts together: 4 of 6 sent, dora sends 2, then the cloud is full for everyone
+        var (doraDevice, _) = await TestApp.DeviceAsync(app, CloudApps.Bill, "DORA-PC", "dora", "dora-password");
+        Assert.Equal(HttpStatusCode.OK, (await doraDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await doraDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json)).StatusCode);
+        var full = await doraDevice.PostAsJsonAsync(MailContract.Send, Invoice(), CloudContract.Json);
+        Assert.Equal((HttpStatusCode)429, full.StatusCode);
+        Assert.Contains("alle Konten", (await full.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Message);
+        Assert.Equal(6, transport.Sent.Count);
+
+        // the administration sees the accounts with numbers and their limits; the page of an account has its mail limits
+        var accounts = await MailService.AccountsAsync(test.NewContext(), actor);
+        Assert.Equal(["carl", "dora", "anna", "bert"], accounts.Select(a => a.UserName));
+        Assert.True(accounts.Single(a => a.UserName == "bert").Blocked);
+        Assert.Equal((1, 1, true), accounts.Single(a => a.UserName == "anna") is var a ? (a.Today, a.DailyLimit, a.OwnLimits) : default);
+        var adminBrowser = await BrowserAsync(app, "admin", "admin-password");
+        var adminPage = await adminBrowser.GetStringAsync("/Admin/Mail");
+        Assert.Contains("Gesperrt", adminPage);
+        Assert.Contains("Alle Konten zusammen", adminPage);
+        Assert.Contains("Mail über die MatCloud", await adminBrowser.GetStringAsync($"/Admin/Users/Edit?id={anna.Id}"));
+
+        // nothing of its own left: the row goes, the defaults apply again
+        Assert.True((await MailService.SaveUserLimitAsync(test.NewContext(), actor, anna.Id, new MailUserLimitInput(false, null, null))).Ok);
+        Assert.False(await test.NewContext().MailLimits.AnyAsync(l => l.UserId == anna.Id));
+        Assert.Null(await MailService.UserLimitAsync(test.NewContext(), actor, 999_999));
+        Assert.True((await MailService.SaveUserLimitAsync(test.NewContext(), actor, 999_999, new MailUserLimitInput(true, null, null))).NotFound);
+        await Assert.ThrowsAsync<NotAllowedException>(() => MailService.UserLimitAsync(test.NewContext(), new Actor(carl.Id, false), anna.Id));
+    }
+
+    [DbFact]
     public async Task MatSmtpBoundByABrokerWinsOverTheOwnSettings()
     {
         await using var test = await TestDatabase.CreateAsync();

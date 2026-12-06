@@ -96,17 +96,20 @@ a document of ThixPaper) without SMTP settings of its own. No grant, no code per
 
 | Route | What |
 |---|---|
-| `GET /api/v1/mail` | `MailStatus { available, senderAddress, maxRecipients, maxMessageBytes, dailyLimit, sentToday }`. `available: false` = this cloud has no mail server: the app does not offer "über MatCloud" |
+| `GET /api/v1/mail` | `MailStatus { available, senderAddress, maxRecipients, maxMessageBytes, dailyLimit, sentToday, monthlyLimit?, sentMonth, note? }` for the account. `available: false` = this cloud has no mail server or an administrator stopped the account (`note` says why, German): the app does not offer "über MatCloud" |
 | `POST /api/v1/mail/send` | `MailMessage { to[], cc?, bcc?, subject, text, html?, senderName?, replyTo?, attachments? [{ fileName, contentType, content (base64) }] }` → `MailSent { id, sentAt }` |
 
 - **From** the cloud's sender address with `senderName` (the company; null = the display name of the account): `"Muster GmbH" <cloud@example.com>`. **Reply-To**
   is `replyTo` (the company's address). Never from the company's own address: its SPF and DKIM would fail. A header `X-MatCloud-App: <app>` names the app.
-- **Limits** (`MailContract`): 50 recipients (to, cc and bcc), 20 MB per mail (the texts and the decoded attachments), 20 attachments, a subject of 300
-  characters in one line, a sender name of 100. A daily limit per account (rolling 24 hours; the administrator sets it, default 200); a refused mail counts too.
-- **Answers:** 400 with `field` (`to[1]`, `subject`, `attachments[0].fileName` …), 413 too large, 429 the daily limit, 503 no mail server ("Diese MatCloud versendet
+- **Limits** (`MailContract`): at most 50 recipients (to, cc and bcc; the administrator may set fewer: `maxRecipients` of the status), 20 MB per mail (the texts
+  and the decoded attachments), 20 attachments, a subject of 300 characters in one line, a sender name of 100. **Administration › Mail › Grenzen** sets per account
+  24 hours (default 200) and 30 days (default none), all accounts together in 24 hours (default none) and the recipients per mail; **Administration › Benutzer**
+  gives one account its own 24 hours / 30 days or stops it (table `MailLimit`; no row = the defaults). Rolling windows; a refused mail counts too.
+- **Answers:** 400 with `field` (`to[1]`, `subject`, `attachments[0].fileName` …), 413 too large, 403 the account is stopped, 429 a limit (24 hours, 30 days or the whole
+  cloud), 503 no mail server ("Diese MatCloud versendet
   keine Mails …"), 502 the mail server refused it (its words in the message). 401/403 as every route (an app switched off cannot send).
 - **How the cloud sends:** through **MatSMTP** when a broker bound `mail.smtp` (the `MATSMTP_*` variables; MatCloud consumes it optionally), else through the server
-  of **Administration › Mail** (server, encryption, port, user, password under Data Protection, sender address, daily limit, a test mail), else not at all.
+  of **Administration › Mail** (server, encryption, port, user, password under Data Protection, sender address, the limits, the accounts with their numbers, a test mail), else not at all.
 - **Records:** every mail is a line of **Konto › Gesendete Mails** (when, app, device, recipients, subject, attachments, size, accepted or refused with the reason),
   for 90 days (the housekeeping removes older ones). The text and the attachments are never stored or logged. The administration sees numbers only.
 - **The client:** `MatCloudClient.GetMailStatusAsync`, `SendMailAsync` (a refusal is a `CloudException` with the German message and the field).

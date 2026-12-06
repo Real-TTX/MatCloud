@@ -30,6 +30,20 @@
             }
         </div>
     </div>
+    @if (Model.Mail is { } mail)
+    {
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("mail")Mail über die MatCloud</h2></div>
+            <div class="mat-card__body mat-form">
+                <mc-field name="MailAllowed" kind="switch" label="Darf Mails über die MatCloud senden" value="@Model.MailAllowed.ToString()"
+                          hint="Aus: die Apps dieses Kontos bieten den Versand über die MatCloud nicht mehr an." />
+                <mc-field name="MailDailyLimit" kind="number" label="In 24 Stunden" value="@Model.MailDailyLimit" optional
+                          hint="@($"Leer: der Standard ({mail.DefaultDailyLimit}). Gesendet: {mail.SentToday}.")" />
+                <mc-field name="MailMonthlyLimit" kind="number" label="In 30 Tagen" value="@Model.MailMonthlyLimit" optional
+                          hint="@($"Leer: der Standard ({(mail.DefaultMonthlyLimit is { } m ? m.ToString() : "keine Grenze")}). Gesendet: {mail.SentMonth}.")" />
+            </div>
+        </div>
+    }
     <mc-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="/Admin/Users" delete-handler="@(Model.IsNew || Model.IsSelf ? null : "Delete")"
                 delete-confirm="@($"{Model.DisplayName} löschen? Alle Einträge und Geräte dieses Kontos werden endgültig entfernt.")" />
 </form>

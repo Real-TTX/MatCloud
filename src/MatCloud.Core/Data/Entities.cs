@@ -229,3 +229,22 @@ public sealed class SentMail : Entity
 
     public DateTime SentDate { get; set; }
 }
+
+/// <summary>
+/// The own mail limits of one account, set by an administrator (Benutzer › Mail). A field that is null takes the limit of Administration › Mail;
+/// <see cref="Blocked"/> stops the account sending through the cloud at all. No row = the defaults.
+/// </summary>
+public sealed class MailLimit : Entity
+{
+    public long UserId { get; set; }
+
+    public User? User { get; set; }
+
+    public bool Blocked { get; set; }
+
+    /// <summary>Mails in 24 hours; null: the default of the cloud.</summary>
+    public int? DailyLimit { get; set; }
+
+    /// <summary>Mails in 30 days; null: the default of the cloud.</summary>
+    public int? MonthlyLimit { get; set; }
+}

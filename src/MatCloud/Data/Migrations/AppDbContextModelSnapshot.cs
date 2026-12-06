@@ -832,6 +832,46 @@ namespace MatCloud.Data.Migrations
                     b.ToTable("DeviceLink", (string)null);
                 });
 
+            modelBuilder.Entity("MatCloud.Core.Data.MailLimit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Blocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DailyLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MonthlyLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("UpdateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("MailLimit", (string)null);
+                });
+
             modelBuilder.Entity("MatCloud.Core.Data.SentMail", b =>
                 {
                     b.Property<long>("Id")
@@ -1258,6 +1298,17 @@ namespace MatCloud.Data.Migrations
                 });
 
             modelBuilder.Entity("MatCloud.Core.Data.Device", b =>
+                {
+                    b.HasOne("MatCloud.Core.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MatCloud.Core.Data.MailLimit", b =>
                 {
                     b.HasOne("MatCloud.Core.Data.User", "User")
                         .WithMany()

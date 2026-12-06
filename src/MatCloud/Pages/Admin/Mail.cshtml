@@ -49,14 +49,67 @@
                 <mc-field name="SenderAddress" kind="email" label="Absenderadresse" value="@Model.SenderAddress" maxlength="254" placeholder="cloud@example.com"
                           hint="Von ihr gehen alle Mails aus, mit dem Namen, den die App angibt (die Firma); Antworten gehen an die Adresse, die die App nennt. Der Server muss für sie senden dürfen (SPF, DKIM)." />
             }
-            <mc-field name="DailyLimit" kind="number" label="Tageslimit pro Konto" value="@Model.DailyLimit" optional
-                      hint="So viele Mails darf ein Konto in 24 Stunden senden (1 bis 10.000). Leer: 200." />
+        </div>
+    </div>
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("shield")Grenzen</h2></div>
+        <div class="mat-card__body mat-form">
+            <mc-field name="DailyLimit" kind="number" label="Pro Konto in 24 Stunden" value="@Model.DailyLimit" optional
+                      hint="@($"So viele Mails darf ein Konto in 24 Stunden senden (1 bis {Ui.Number(MailService.MaxDailyLimit)}). Leer: {MailService.DefaultDailyLimit}.")" />
+            <mc-field name="MonthlyLimit" kind="number" label="Pro Konto in 30 Tagen" value="@Model.MonthlyLimit" optional
+                      hint="Leer: keine Grenze für 30 Tage." />
+            <mc-field name="CloudDailyLimit" kind="number" label="Alle Konten zusammen in 24 Stunden" value="@Model.CloudDailyLimit" optional
+                      hint="Schützt das Postfach des Mailservers, wenn der Anbieter nur eine bestimmte Zahl Mails am Tag erlaubt. Leer: keine Grenze." />
+            <mc-field name="MaxRecipients" kind="number" label="Empfänger pro Mail" value="@Model.MaxRecipients" optional
+                      hint="@($"An, Cc und Bcc zusammen (1 bis {MatCloud.Contract.Mail.MailContract.MaxRecipients}). Leer: {MatCloud.Contract.Mail.MailContract.MaxRecipients}.")" />
+            <p class="mat-hint">Für einzelne Konten gelten eigene Grenzen oder eine Sperre: unter Administration › Benutzer beim Konto. Abgelehnte Mails zählen mit.</p>
         </div>
     </div>
     <div class="mat-btn-row">
         <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("save")<span>Speichern</span></button>
     </div>
 </form>
+
+<div class="mat-card">
+    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("users")Konten</h2></div>
+    @if (Model.Accounts.Count == 0)
+    {
+        <div class="mat-card__body"><p class="mat-muted">In den letzten 30 Tagen hat kein Konto über die MatCloud gesendet, und kein Konto hat eigene Grenzen.</p></div>
+    }
+    else
+    {
+        <mc-table caption="Konten">
+            <thead>
+                <tr><th scope="col">Konto</th><th scope="col" class="mat-num">24 Stunden</th><th scope="col" class="mat-num">30 Tage</th><th scope="col" class="mat-num mat-hide-sm">Abgelehnt</th><th scope="col">Grenzen</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Accounts)
+                {
+                    <tr>
+                        <td data-label="Konto" class="mat-table__primary"><a href="/Admin/Users/Edit?id=@a.UserId">@a.DisplayName</a></td>
+                        <td data-label="24 Stunden" class="mat-num mat-mono">@a.Today / @a.DailyLimit</td>
+                        <td data-label="30 Tage" class="mat-num mat-mono">@a.Month@(a.MonthlyLimit is { } m ? $" / {m}" : "")</td>
+                        <td data-label="Abgelehnt" class="mat-num mat-mono mat-hide-sm">@a.Refused</td>
+                        <td data-label="Grenzen">
+                            @if (a.Blocked)
+                            {
+                                <span class="mat-pill mat-pill--error">Gesperrt</span>
+                            }
+                            else if (a.OwnLimits)
+                            {
+                                <span class="mat-pill">Eigene</span>
+                            }
+                            else
+                            {
+                                <span class="mat-muted">Standard</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </mc-table>
+    }
+</div>
 
 <form class="mat-form" method="post" asp-page-handler="Test" novalidate>
     <div class="mat-card">

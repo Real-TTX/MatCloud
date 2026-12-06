@@ -34,10 +34,13 @@ public static class MailContract
 }
 
 /// <summary>
-/// What the cloud offers for mail: <see cref="Available"/> false when it has no mail server (then the app does not offer it). <see cref="DailyLimit"/>
-/// mails per account and day (rolling 24 hours), <see cref="SentToday"/> of them sent already.
+/// What the cloud offers this account for mail: <see cref="Available"/> false when it has no mail server or an administrator stopped the account
+/// (then the app does not offer it; <see cref="Note"/> says why, in German). <see cref="MaxRecipients"/> per mail (the administrator may set fewer than
+/// <see cref="MailContract.MaxRecipients"/>). <see cref="DailyLimit"/> mails of the account in 24 hours (rolling), <see cref="SentToday"/> of them sent;
+/// <see cref="MonthlyLimit"/> mails in 30 days (null: none), <see cref="SentMonth"/> of them sent.
 /// </summary>
-public sealed record MailStatus(bool Available, string? SenderAddress, int MaxRecipients, int MaxMessageBytes, int DailyLimit, int SentToday);
+public sealed record MailStatus(bool Available, string? SenderAddress, int MaxRecipients, int MaxMessageBytes, int DailyLimit, int SentToday,
+    int? MonthlyLimit = null, int SentMonth = 0, string? Note = null);
 
 /// <summary>
 /// A mail to send. <see cref="To"/> needs one address at least; <see cref="Text"/> is the plain text (always), <see cref="Html"/> optional. The mail is

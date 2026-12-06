@@ -90,7 +90,7 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             MailSent; MatCloudClient.Mail.cs: mail for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Core           (Razor class library) what everything stands on:
-  Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail), AppDbContext (audit columns,
+  Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
   Modules/                  ICloudModule (what a module is), CloudModules (the installed ones), AppUsage
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
@@ -107,7 +107,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
                             See ThixLauncher docs/PERSONAL-APPS.md §4 and §8.
-                            MailService (mail for every app: status, checks, send, the record SentMail without text, the daily limit, the own settings of
+                            MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
                             Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
                             the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
                             MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).

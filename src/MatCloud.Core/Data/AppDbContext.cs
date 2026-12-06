@@ -34,6 +34,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<SentMail> SentMails => Set<SentMail>();
 
+    public DbSet<MailLimit> MailLimits => Set<MailLimit>();
+
     /// <summary>Who changes something outside of a request (tests, background work); a request names its person itself.</summary>
     public long? ActingUserId { get; set; }
 
@@ -111,6 +113,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.Recipients).HasMaxLength(4000);
             e.Property(x => x.Subject).HasMaxLength(300);
             e.Property(x => x.Error).HasMaxLength(500);
+        });
+
+        b.Entity<MailLimit>(e =>
+        {
+            e.ToTable("MailLimit");
+            e.HasIndex(x => x.UserId).IsUnique();
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<SystemSetting>(e =>
