@@ -87,7 +87,7 @@ public sealed class DriveUnitTests
     [Fact]
     public void Every_new_app_has_its_brand()
     {
-        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill })
+        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk })
         {
             var brand = AppBrands.Of(app);
             Assert.False(brand.IsCloud);

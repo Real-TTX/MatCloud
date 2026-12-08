@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixDesk app icon, full detail (48 px and larger): a monitor with a pointer on it - looking at and steering another computer.
+    On a purple tile. Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#C792FF"/>
+      <stop offset="1" stop-color="#9333EA"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <rect x="62" y="64" width="132" height="96" rx="16" fill="none" stroke="#FFFFFF" stroke-width="18"/>
+  <path d="M128 160V188M98 192H158" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M112 94V138L124 127L133 148L144 143L135 123L151 123Z" fill="#FFFFFF" stroke="#9333EA" stroke-width="6" stroke-linejoin="round"/>
+</svg>
