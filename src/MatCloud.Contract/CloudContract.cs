@@ -147,6 +147,9 @@ public static class CloudApps
     /// <summary>ThixDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
     public const string Desk = "desk";
 
+    /// <summary>ThixDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
+    public const string Do = "do";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -177,6 +180,7 @@ public static class CloudApps
         new(Paper, "ThixPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
         new(Bill, "ThixBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
         new(Desk, "ThixDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
+        new(Do, "ThixDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

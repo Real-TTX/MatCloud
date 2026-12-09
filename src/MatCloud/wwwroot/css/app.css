@@ -52,6 +52,8 @@
 [data-app="thixbill"] { --mat-app-accent: #1e3a8a; }
 /* ThixDesk purple (white text 5.4:1). */
 [data-app="thixdesk"] { --mat-app-accent: #9333ea; }
+/* ThixDo red, the one MatDo wears (white text 4.8:1). */
+[data-app="thixdo"] { --mat-app-accent: #d03d33; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
