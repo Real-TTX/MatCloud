@@ -163,6 +163,52 @@ public sealed class GeneralSyncTests
     }
 
     [Fact]
+    public void ThixDeskKeepsServersFavoritesComputersAndGroupsInTheSync()
+    {
+        var desk = CloudApps.Find(CloudApps.Desk)!;
+        Assert.DoesNotContain("MatRemote", desk.Description);
+        Assert.Contains("Verbindungen", desk.Description);
+        Assert.Contains("Gruppen", desk.Description);
+
+        // the collections of the app: all valid, none of them the cloud's own
+        foreach (var collection in new[] { "servers", "favorites", "computers", "groups" })
+        {
+            Assert.True(SyncContract.IsValidCollection(collection), collection);
+            Assert.False(SyncContract.IsServerCollection(collection), collection);
+            Assert.Null(SyncService.Validate(new SyncPushRequest([Item(Guid.NewGuid().ToString("D"), "{\"v\":1}", collection: collection)])));
+        }
+
+        // a batch of 200 saved connections goes up at once
+        Assert.Null(SyncService.Validate(new SyncPushRequest(Enumerable.Range(0, SyncContract.MaxBatchSize)
+            .Select(i => Item(Guid.NewGuid().ToString("D"), "{\"v\":1}", collection: "computers")).ToList())));
+    }
+
+    [DbFact]
+    public async Task TheDataOfAThixDeskItemStaysAsItIsSoOlderVersionsLoseNoField()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var anna = await test.AddUserAsync("anna");
+        var pc = Device(anna, CloudApps.Desk);
+        var key = Guid.NewGuid().ToString("D");
+        var json = "{\"v\":2,\"serverUrl\":\"https://desk.example\",\"deskId\":\"123456789\",\"groupId\":null,\"note\":\"Büro \\\"Nord\\\"\",\"mode\":\"view\",\"lastConnected\":\"2026-12-09T10:00:00+00:00\",\"updateDate\":\"2026-12-09T10:00:00+00:00\",\"later\":{\"x\":[1,2]}}";
+
+        await SyncService.PushAsync(test.Db, pc, CloudApps.Desk, new SyncPushRequest([
+            Item(key, json, collection: "computers"),
+            Item(Guid.NewGuid().ToString("D"), "{\"v\":1,\"name\":\"Kunden\",\"order\":0}", collection: "groups"),
+            Item(Guid.NewGuid().ToString("D"), "{}", collection: "favorites")]));
+
+        // a second computer of the account reads exactly the characters that were written, the unknown fields included
+        var mac = Device(anna, CloudApps.Desk, "Mac", 2);
+        var changes = await SyncService.ChangesAsync(test.NewContext(), mac, CloudApps.Desk, 0, 100);
+        Assert.Equal(3, changes.Items.Count);
+        Assert.Equal(json, changes.Items.Single(i => i.Collection == "computers").Data);
+        Assert.Equal(["computers", "favorites", "groups"], changes.Items.Select(i => i.Collection).Order());
+
+        // another app of the account does not see them
+        Assert.Empty((await SyncService.ChangesAsync(test.NewContext(), Device(anna, CloudApps.Note, "PC-2", 3), CloudApps.Note, 0, 100)).Items);
+    }
+
+    [Fact]
     public void APushIsCheckedItemByItem()
     {
         Assert.Null(SyncService.Validate(new SyncPushRequest([Item("a", "b")])));
