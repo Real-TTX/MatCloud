@@ -144,7 +144,7 @@ public static class CloudApps
     /// <summary>ThixBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
     public const string Bill = "bill";
 
-    /// <summary>ThixDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, MatRemote, without their tokens) and the IDs of its favourite computers in the general sync; never a token or a password.</summary>
+    /// <summary>ThixDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
     public const string Desk = "desk";
 
     public static readonly IReadOnlyList<CloudApp> All =
@@ -176,7 +176,7 @@ public static class CloudApps
         new(Glide, "ThixGlide", "Eine Maus und Tastatur für mehrere Computer: Geräte, Anordnung und Kopplungen auf allen Geräten"),
         new(Paper, "ThixPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
         new(Bill, "ThixBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
-        new(Desk, "ThixDesk", "Fernwartung: Server-Konten (ohne Token) und Favoriten auf allen Geräten"),
+        new(Desk, "ThixDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
