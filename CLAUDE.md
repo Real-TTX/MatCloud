@@ -81,7 +81,7 @@ plain JavaScript, Docker-first.
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.26.0), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.27.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,

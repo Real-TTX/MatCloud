@@ -201,8 +201,8 @@ public sealed class MailTests
         var page = await annaBrowser.GetStringAsync("/Account/Mails");
         Assert.Contains("Rechnung RE-2026-0042", page);
         Assert.Contains("steuer@example.org", page);
-        Assert.Contains("ThixBill", page);
-        Assert.Contains("ThixPaper", page);
+        Assert.Contains("MatBill", page);
+        Assert.Contains("MatPaper", page);
         Assert.DoesNotContain("Rechnung RE-2026-0042", await (await BrowserAsync(app, "bert", "bert-password")).GetStringAsync("/Account/Mails"));
         var stored = await test.NewContext().SystemSettings.AsNoTracking().SingleAsync(s => s.Key == "Mail.Password");
         Assert.DoesNotContain("geheim-123", stored.Value);
