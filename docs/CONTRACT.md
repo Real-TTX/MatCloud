@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (ThixPaper) with **1.21.0**, the app id `bill` (ThixBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (ThixDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (ThixDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**.
 
 ## Rules
 
@@ -91,8 +91,8 @@ A new address of MatCloud changes `iss`, a new database the installation id: for
 
 ## Mail (contract 1.23.0) – every app
 
-A service of the platform, not of a module: **every signed-in device of every app** may send a mail in the name of its account (an invoice of ThixBill,
-a document of ThixPaper) without SMTP settings of its own. No grant, no code per app here; the concept for the whole family is MatDesign `docs/CLOUD.md`.
+A service of the platform, not of a module: **every signed-in device of every app** may send a mail in the name of its account (an invoice of MatBill,
+a document of MatPaper) without SMTP settings of its own. No grant, no code per app here; the concept for the whole family is MatDesign `docs/CLOUD.md`.
 
 | Route | What |
 |---|---|
@@ -113,7 +113,7 @@ a document of ThixPaper) without SMTP settings of its own. No grant, no code per
 - **Records:** every mail is a line of **Konto › Gesendete Mails** (when, app, device, recipients, subject, attachments, size, accepted or refused with the reason),
   for 90 days (the housekeeping removes older ones). The text and the attachments are never stored or logged. The administration sees numbers only.
 - **The client:** `MatCloudClient.GetMailStatusAsync`, `SendMailAsync` (a refusal is a `CloudException` with the German message and the field).
-- **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (ThixBill → MatBill), else MatCloud when `available`, else its own
+- **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (MatBill → MatBill), else MatCloud when `available`, else its own
   SMTP, else the mail program; the app says where a mail goes.
 
 ## The general sync (every app without a module)

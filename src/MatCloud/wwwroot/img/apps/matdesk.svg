@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <!--
-    ThixDesk app icon, full detail (48 px and larger): a monitor with a pointer on it - looking at and steering another computer.
+    MatDesk app icon, full detail (48 px and larger): a monitor with a pointer on it - looking at and steering another computer.
     On a purple tile. Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
   -->
   <defs>

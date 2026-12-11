@@ -105,7 +105,7 @@ public static class CloudApps
     /// <summary>ThixSync (file sync and backup): its sync jobs and connections in the general sync; reaches the Drive of its account as a source or target (<see cref="Drive.DriveContract.GuestApps"/>).</summary>
     public const string Sync = "sync";
 
-    /// <summary>ThixGate (remote manager: RDP, VNC, SSH): its folders, connections and saved credentials (encrypted on the device) in the general sync.</summary>
+    /// <summary>MatGate (remote manager: RDP, VNC, SSH): its folders, connections and saved credentials (encrypted on the device) in the general sync.</summary>
     public const string Gate = "gate";
 
     /// <summary>ThixPdf (PDF viewer and editor): opens and saves its PDFs in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); its signatures and stamps in the general sync.</summary>
@@ -120,7 +120,7 @@ public static class CloudApps
     /// <summary>KommasKorrektus (the desktop app of the editing studio for manuscript editors): its projects, documents, versions, remarks and original files in the general sync.</summary>
     public const string Komma = "komma";
 
-    /// <summary>ThixPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
+    /// <summary>MatPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
     public const string Photo = "photo";
 
     /// <summary>ThixFlash (USB sticks and SD cards: write images, bootable Windows and Linux sticks, Raspberry Pi, back up and restore): its profiles (without passwords) in the general sync.</summary>
@@ -138,16 +138,16 @@ public static class CloudApps
     /// <summary>ThixGlide (one mouse and keyboard for several computers, over the edge of the screen): its computers (name, addresses, port, the fingerprint of its key), their arrangement and the pairings of the account in the general sync, so a computer of the same account is asked only once; never a private key.</summary>
     public const string Glide = "glide";
 
-    /// <summary>ThixPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
+    /// <summary>MatPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
     public const string Paper = "paper";
 
-    /// <summary>ThixBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
+    /// <summary>MatBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
     public const string Bill = "bill";
 
-    /// <summary>ThixDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
+    /// <summary>MatDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
     public const string Desk = "desk";
 
-    /// <summary>ThixDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
+    /// <summary>MatDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
     public const string Do = "do";
 
     public static readonly IReadOnlyList<CloudApp> All =

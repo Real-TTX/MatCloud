@@ -5,7 +5,7 @@ using MatCloud.Core.Web;
 namespace MatCloud.Pages.Account;
 
 /// <summary>
-/// The tab "Gesendete Mails": what the apps of the account sent through the cloud (an invoice of ThixBill on ANNA-PC) – when, where to, the subject and
+/// The tab "Gesendete Mails": what the apps of the account sent through the cloud (an invoice of MatBill on ANNA-PC) – when, where to, the subject and
 /// whether the mail server took it. Never the text; kept for <see cref="MailService.KeepDays"/> days.
 /// </summary>
 public sealed class MailsModel(MailSetup mail) : AppPageModel
