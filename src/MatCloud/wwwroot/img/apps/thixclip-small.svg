@@ -1,10 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
-  <!-- ThixClip favicon / small icon (16-32 px): full-bleed tile, one thick clipboard, two lines, no history sheet. -->
-  <rect x="0" y="0" width="256" height="256" rx="60" fill="#2F6FED"/>
-  <rect x="52" y="56" width="152" height="172" rx="28" fill="#FFFFFF"/>
-  <rect x="88" y="30" width="80" height="48" rx="16" fill="#163E9E"/>
-  <g stroke="#2F6FED" stroke-width="24" stroke-linecap="round">
-    <line x1="92" y1="124" x2="164" y2="124"/>
-    <line x1="92" y1="174" x2="140" y2="174"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixClip: ein Klemmbrett vor einem zweiten Blatt, dem Verlauf. Icon system (Matthix.Apps proposals/icon-system): main colour #C026D3. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#D871FB"/>
+      <stop offset="1" stop-color="#A412B5"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FAEAFC"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#4C0254" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <rect x="98" y="56" width="104" height="138" rx="18" fill="#FFFFFF" fill-opacity="0.4" transform="rotate(8 150 125)"/>
+  <rect x="60" y="62" width="120" height="146" rx="22" fill="url(#paper)" filter="url(#lift)"/>
+  <rect x="92" y="48" width="56" height="30" rx="11" fill="#7C0089"/>
+  <rect x="108" y="56" width="24" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="80" y="104" width="80" height="11" rx="5.5" fill="#7C0089" fill-opacity="0.4"/>
+  <rect x="80" y="130" width="64" height="11" rx="5.5" fill="#7C0089" fill-opacity="0.22"/>
+  <rect x="80" y="156" width="72" height="11" rx="5.5" fill="#7C0089" fill-opacity="0.22"/>
 </svg>

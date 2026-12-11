@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!--
-    ThixSpace app icon, full detail (48 px and larger): a treemap - the map of what fills a drive - on a teal tile.
-    The big white block is the largest folder, the smaller ones fade; the yellow block is the one that grew since
-    the last analysis. Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
-  -->
+  <!-- ThixSpace: eine Treemap: ein großer Block, daneben kleinere, immer blassere, und einer, der gewachsen ist. Icon system (Matthix.Apps proposals/icon-system): main colour #DB2777. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#3DD9BE"/>
-      <stop offset="1" stop-color="#0E8074"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FB69AB"/>
+      <stop offset="1" stop-color="#BB1463"/>
     </linearGradient>
-    <linearGradient id="block" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#E3FBF6"/>
+      <stop offset="1" stop-color="#FFEAEF"/>
     </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#58032B" flood-opacity="0.4"/>
+    </filter>
   </defs>
   <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
-  <rect x="60" y="60" width="72" height="136" rx="14" fill="url(#block)"/>
-  <rect x="140" y="60" width="56" height="76" rx="12" fill="#FFFFFF" fill-opacity="0.78"/>
-  <rect x="140" y="144" width="24" height="52" rx="8" fill="#FFFFFF" fill-opacity="0.55"/>
-  <rect x="172" y="144" width="24" height="22" rx="6" fill="#FFC857"/>
-  <rect x="172" y="174" width="24" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="144" y="52" width="60" height="72" rx="14" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="144" y="134" width="26" height="70" rx="10" fill="#FFFFFF" fill-opacity="0.4"/>
+  <rect x="180" y="134" width="24" height="30" rx="9" fill="#FFFFFF"/>
+  <rect x="180" y="174" width="24" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="52" y="52" width="82" height="152" rx="16" fill="url(#paper)" filter="url(#lift)"/>
 </svg>

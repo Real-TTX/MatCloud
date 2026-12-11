@@ -1,7 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Minimal detail: 16-24px (favicon, tray). Few, bold shapes only. -->
-  <rect x="0" y="0" width="512" height="512" rx="120" fill="#DB4C3F"/>
-  <path d="M120 64h200l112 112v248a24 24 0 0 1-24 24H120a24 24 0 0 1-24-24V88a24 24 0 0 1 24-24z" fill="#FFFFFF"/>
-  <path d="M320 64v112h112z" fill="#F2A894"/>
-  <path d="M300 220l-76 120h60l-24 100 112-150h-64z" fill="#DB4C3F"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixNote: ein Notizzettel mit umgeschlagener Ecke und drei Zeilen. Icon system (Matthix.Apps proposals/icon-system): main colour #CA8A04. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#D8943C"/>
+      <stop offset="1" stop-color="#8C5F08"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FAEEDE"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#3F2901" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <path d="M58 72Q58 54 76 54H180Q198 54 198 72V152L152 198H76Q58 198 58 180Z" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M198 152H164Q152 152 152 164V198Z" fill="#674506" fill-opacity="0.4" stroke="#674506" stroke-opacity="0.4" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="80" y="84" width="96" height="12" rx="6" fill="#674506"/>
+  <rect x="80" y="114" width="80" height="12" rx="6" fill="#674506" fill-opacity="0.4"/>
+  <rect x="80" y="144" width="52" height="12" rx="6" fill="#674506" fill-opacity="0.22"/>
 </svg>

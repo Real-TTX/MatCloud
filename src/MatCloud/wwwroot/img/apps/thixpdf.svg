@@ -1,28 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!--
-    ThixPdf app icon, full detail (48 px and larger): a page with a folded corner - a line of text, one line highlighted
-    in the accent tint, and a signature flourish on its signature line: read, mark up, sign. On a tile in ThixPdf's
-    crimson (#BE123C). Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
-  -->
+  <!-- ThixPdf: ein Blatt mit Eselsohr: eine Zeile, eine markierte Zeile und ein Unterschrift-Schnörkel auf der Linie. Icon system (Matthix.Apps proposals/icon-system): main colour #BE123C. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#F2557A"/>
-      <stop offset="1" stop-color="#A10E33"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#E95675"/>
+      <stop offset="1" stop-color="#A01032"/>
     </linearGradient>
-    <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#FDEDF1"/>
+      <stop offset="1" stop-color="#FFEBEB"/>
     </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#3F010D" flood-opacity="0.4"/>
+    </filter>
   </defs>
   <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
-  <!-- the page, its folded corner -->
-  <path d="M78 42h74l40 40v118a14 14 0 0 1-14 14H78a14 14 0 0 1-14-14V56a14 14 0 0 1 14-14z" fill="url(#sheet)"/>
-  <path d="M152 42v28a12 12 0 0 0 12 12h28z" fill="#F5B3C3"/>
-  <!-- a line of text, and the highlighted one -->
-  <line x1="84" y1="91" x2="144" y2="91" stroke="#EBC6D0" stroke-width="10" stroke-linecap="round"/>
-  <rect x="74" y="103" width="108" height="25" rx="8" fill="#FFB8CA"/>
-  <line x1="85" y1="115.5" x2="171" y2="115.5" stroke="#BE123C" stroke-width="10" stroke-linecap="round"/>
-  <!-- the signature on its line -->
-  <path d="M84 186C104 180 126 160 124 146C122 132 100 136 100 156C100 176 114 188 134 180C148 174 156 166 176 162" fill="none" stroke="#BE123C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="84" y1="198" x2="172" y2="198" stroke="#EBC6D0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 60Q62 48 74 48H150L194 92V196Q194 208 182 208H74Q62 208 62 196Z" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M150 48V80Q150 92 162 92H194Z" fill="#8E082A" fill-opacity="0.22"/>
+  <rect x="80" y="72" width="54" height="10" rx="5" fill="#8E082A" fill-opacity="0.22"/>
+  <rect x="76" y="96" width="104" height="24" rx="8" fill="#8E082A" fill-opacity="0.22"/>
+  <rect x="84" y="103" width="84" height="10" rx="5" fill="#8E082A"/>
+  <path d="M82 168C92 160 102 150 104 140C106 130 96 128 92 138C86 154 96 176 106 170C114 166 116 156 124 156C130 156 128 166 136 166C144 166 150 158 160 158" fill="none" stroke="#8E082A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="80" y="184" width="96" height="9" rx="4.5" fill="#8E082A" fill-opacity="0.22"/>
 </svg>

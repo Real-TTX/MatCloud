@@ -1,34 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!--
-    ThixBar app icon, full detail (48 px and larger): a task bar with three widget chips, and above the middle one the window a click opens –
-    with a small curve. A plum tile, a graphite bar, one mint chip as the live value.
-    Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
-  -->
+  <!-- ThixBar: die Taskleiste mit drei Widget-Chips, darüber das Widget-Fenster mit einer kleinen Kurve. Icon system (Matthix.Apps proposals/icon-system): main colour #793393. -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
-      <stop offset="0" stop-color="#B26ACE"/>
-      <stop offset="1" stop-color="#5B2273"/>
+      <stop offset="0" stop-color="#9B64C1"/>
+      <stop offset="1" stop-color="#681E81"/>
     </linearGradient>
-    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2E3547"/>
-      <stop offset="1" stop-color="#161B26"/>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F8EBFE"/>
     </linearGradient>
-    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#C792DD"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1F012A" flood-opacity="0.4"/>
+    </filter>
   </defs>
   <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
-  <!-- the window of a widget, with its pointer down to the chip -->
-  <rect x="58" y="44" width="140" height="92" rx="18" fill="#FFFFFF"/>
-  <path d="M116 134L128 147L140 134Z" fill="#FFFFFF"/>
-  <path d="M76 116L94 98L110 106L130 80L148 90L180 64V118H76Z" fill="url(#area)" opacity="0.55"/>
-  <path d="M76 116L94 98L110 106L130 80L148 90L180 64" fill="none" stroke="#793393" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="180" cy="64" r="8" fill="#793393"/>
-  <!-- the task bar with three chips -->
-  <rect x="34" y="154" width="188" height="56" rx="20" fill="url(#bar)"/>
-  <path d="M52 160h152" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="3" stroke-linecap="round"/>
-  <rect x="48" y="171" width="42" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.88"/>
-  <rect x="98" y="171" width="60" height="22" rx="11" fill="#5EEAD4"/>
-  <rect x="166" y="171" width="42" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.5"/>
+  <rect x="44" y="156" width="168" height="54" rx="20" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="58" y="172" width="38" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="104" y="172" width="48" height="22" rx="11" fill="#FFFFFF"/>
+  <rect x="160" y="172" width="38" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.4"/>
+  <path d="M58 62Q58 44 76 44H180Q198 44 198 62V118Q198 136 180 136H140L128 148L116 136H76Q58 136 58 118Z" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M78 116L95 99L111 107L130 82L148 92L178 66V118H78Z" fill="#5D0A77" fill-opacity="0.22"/>
+  <path d="M78 116L95 99L111 107L130 82L148 92L178 66" fill="none" stroke="#5D0A77" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="178" cy="66" r="8" fill="#5D0A77"/>
 </svg>

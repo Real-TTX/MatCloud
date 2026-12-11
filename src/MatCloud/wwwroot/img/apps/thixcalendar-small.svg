@@ -1,11 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
-  <!--
-    ThixCalendar favicon / small icon (16-32 px): full-bleed tile, a thick sheet with its header band, one "today"
-    block and the coral reminder dot. No rings, no week grid: they would turn to mush at this size.
-  -->
-  <rect x="0" y="0" width="256" height="256" rx="60" fill="#2F6FED"/>
-  <rect x="36" y="56" width="168" height="164" rx="30" fill="#FFFFFF"/>
-  <path d="M66 56h108a30 30 0 0 1 30 30v26H36V86a30 30 0 0 1 30-30z" fill="#163E9E"/>
-  <rect x="112" y="140" width="56" height="50" rx="12" fill="#2F6FED"/>
-  <circle cx="200" cy="58" r="50" fill="#FF5A4E" stroke="#2F6FED" stroke-width="16"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixCalendar: ein Kalenderblatt mit zwei Ringen, darauf die Tage, „heute“ ist markiert. Icon system (Matthix.Apps proposals/icon-system): main colour #EA580C. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FC7756"/>
+      <stop offset="1" stop-color="#AE410C"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFEBE4"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#511902" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <rect x="54" y="62" width="148" height="144" rx="24" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M54 102V86Q54 62 78 62H178Q202 62 202 86V102Z" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="72" y="116" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="103" y="116" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="134" y="116" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="165" y="116" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="72" y="144" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="103" y="144" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="134" y="144" width="22" height="20" rx="7" fill="#842D00"/>
+  <rect x="165" y="144" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="72" y="172" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="103" y="172" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="134" y="172" width="22" height="20" rx="7" fill="#842D00" fill-opacity="0.22"/>
+  <rect x="86" y="46" width="14" height="36" rx="7" fill="#842D00"/>
+  <rect x="156" y="46" width="14" height="36" rx="7" fill="#842D00"/>
 </svg>

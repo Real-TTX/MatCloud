@@ -1,9 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
-  <!-- ThixBar favicon / small icon (16-32 px): full-bleed plum tile, a big window with a thick curve, the bar with two chips; no pointer, no area. -->
-  <rect x="0" y="0" width="256" height="256" rx="60" fill="#8E43AE"/>
-  <rect x="36" y="26" width="184" height="114" rx="24" fill="#FFFFFF"/>
-  <path d="M64 112L100 82L130 98L188 52" fill="none" stroke="#793393" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="20" y="160" width="216" height="74" rx="26" fill="#1E2433"/>
-  <rect x="44" y="182" width="78" height="30" rx="15" fill="#5EEAD4"/>
-  <rect x="134" y="182" width="78" height="30" rx="15" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixBar: die Taskleiste mit drei Widget-Chips, darüber das Widget-Fenster mit einer kleinen Kurve. Icon system (Matthix.Apps proposals/icon-system): main colour #793393. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#9B64C1"/>
+      <stop offset="1" stop-color="#681E81"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F8EBFE"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1F012A" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <rect x="44" y="156" width="168" height="54" rx="20" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="58" y="172" width="38" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="104" y="172" width="48" height="22" rx="11" fill="#FFFFFF"/>
+  <rect x="160" y="172" width="38" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.4"/>
+  <path d="M58 62Q58 44 76 44H180Q198 44 198 62V118Q198 136 180 136H140L128 148L116 136H76Q58 136 58 118Z" fill="url(#paper)" filter="url(#lift)"/>
+  <path d="M78 116L95 99L111 107L130 82L148 92L178 66V118H78Z" fill="#5D0A77" fill-opacity="0.22"/>
+  <path d="M78 116L95 99L111 107L130 82L148 92L178 66" fill="none" stroke="#5D0A77" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="178" cy="66" r="8" fill="#5D0A77"/>
 </svg>

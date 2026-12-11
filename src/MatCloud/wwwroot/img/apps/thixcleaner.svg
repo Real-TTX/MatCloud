@@ -1,34 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!--
-    ThixCleaner app icon, full detail (48 px and larger): a straw broom sweeping on a lime tile, and where it has swept, the floor sparkles -
-    one big four-point star bottom right, a small one top left. A fresh lime tile, the broom with straw bristles, a dark green handle and band.
-    Geometry on a 256 grid; tools/render-icons.js renders the PNG, ICO and ICNS files from it.
-  -->
+  <!-- ThixCleaner: ein schräger Besen, daneben ein großer und ein kleiner Glanzstern. Icon system (Matthix.Apps proposals/icon-system): main colour #4D7C0F. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#A3DC4C"/>
-      <stop offset="1" stop-color="#4D7C0F"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#83A444"/>
+      <stop offset="1" stop-color="#3F6902"/>
     </linearGradient>
-    <linearGradient id="straw" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFEDB5"/>
-      <stop offset="1" stop-color="#F7C04A"/>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF4E3"/>
     </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#152801" flood-opacity="0.4"/>
+    </filter>
   </defs>
   <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
-  <!-- the broom, drawn upright around its band and tilted by 45 degrees (the same angle in every detail level) -->
-  <g transform="translate(130 116) rotate(45)">
-    <rect x="-8" y="-102" width="16" height="100" rx="8" fill="#1A2E05"/>
-    <path d="M-3-92v76" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4" stroke-linecap="round"/>
-    <!-- the bristles with a frayed edge -->
-    <path d="M-22 8H22L48 82L36 76L24 84L12 77L0 85L-12 77L-24 84L-36 76L-48 82Z" fill="url(#straw)"/>
-    <g stroke="#D9982A" stroke-width="4" stroke-linecap="round">
-      <path d="M-12 20L-22 70M0 20V72M12 20L22 70"/>
-    </g>
-    <!-- the band and its cord -->
-    <rect x="-26" y="-8" width="52" height="20" rx="6" fill="#1A2E05"/>
-    <path d="M-18 2H18" stroke="#F7C04A" stroke-width="3" stroke-linecap="round"/>
-  </g>
-  <!-- the sparkles on the swept floor -->
-  <path d="M182 122Q186 162 224 166Q186 170 182 210Q178 170 140 166Q178 162 182 122Z" fill="#FFFFFF"/>
-  <path d="M72 46Q74 66 92 68Q74 70 72 90Q70 70 52 68Q70 66 72 46Z" fill="#FFFFFF"/>
+  <path d="M174 138Q181.04 162.96 206 170Q181.04 177.04 174 202Q166.96 177.04 142 170Q166.96 162.96 174 138Z" fill="#FFFFFF" fill-opacity="0.72"/>
+  <path d="M68 54Q71.52 66.48 84 70Q71.52 73.52 68 86Q64.48 73.52 52 70Q64.48 66.48 68 54Z" fill="#FFFFFF" fill-opacity="0.4"/>
+  <path d="M187.1 50.9L143.2 94.8" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="12" stroke-linecap="round"/>
+  <path d="M129.1 77.8L160.2 108.9L119.2 183.9L54.1 118.8Z" fill="url(#paper)" stroke="url(#paper)" stroke-width="10" stroke-linejoin="round" filter="url(#lift)"/>
+  <path d="M127.7 76.4L161.6 110.3L153.1 124.5L113.5 84.9Z" fill="#355903" stroke="#355903" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M109.3 106.1L75.3 123.1" fill="none" stroke="#355903" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120.6 117.4L95.1 142.9" fill="none" stroke="#355903" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M131.9 128.7L114.9 162.7" fill="none" stroke="#355903" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
