@@ -91,8 +91,10 @@ public sealed class DriveUnitTests
         {
             var brand = AppBrands.Of(app);
             Assert.False(brand.IsCloud);
-            Assert.StartsWith(app == CloudApps.Komma ? "Kommas" : "Thix", brand.Name);
-            Assert.Equal(app == CloudApps.Komma ? "Korrektus" : brand.Name[4..], brand.Suffix);
+            // the desktop clients of a Mat web app carry its name (Matthix.Apps docs/NAMING.md): MatPhoto, MatPaper, MatBill, MatDesk, MatDo
+            var prefix = app == CloudApps.Komma ? "Kommas" : app is CloudApps.Photo or CloudApps.Paper or CloudApps.Bill or CloudApps.Desk or CloudApps.Do ? "Mat" : "Thix";
+            Assert.StartsWith(prefix, brand.Name);
+            Assert.Equal(app == CloudApps.Komma ? "Korrektus" : brand.Name[prefix.Length..], brand.Suffix);
             Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MatCloud", "wwwroot", brand.Logo.TrimStart('/'))), brand.Logo);
         }
 

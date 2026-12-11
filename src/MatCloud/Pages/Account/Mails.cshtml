@@ -15,7 +15,7 @@
     @if (Model.Items.Count == 0)
     {
         <partial name="_Empty" model="@(new EmptyStateModel("mail", Model.Toolbar.Total == 0 ? "Noch keine Mail" : "Nichts gefunden",
-            Model.Toolbar.Total == 0 ? "Eine Thix-App, die Mails über die MatCloud sendet (eine Rechnung aus ThixBill), erscheint hier mit Empfänger, Betreff und Ergebnis." : "Keine Mail passt zur Suche oder zum Filter.",
+            Model.Toolbar.Total == 0 ? "Eine App, die Mails über die MatCloud sendet (eine Rechnung aus MatBill), erscheint hier mit Empfänger, Betreff und Ergebnis." : "Keine Mail passt zur Suche oder zum Filter.",
             false, null, null, Model.Toolbar.UrlReset()))" />
     }
     else

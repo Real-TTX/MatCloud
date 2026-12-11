@@ -105,7 +105,7 @@ public static class CloudApps
     /// <summary>ThixSync (file sync and backup): its sync jobs and connections in the general sync; reaches the Drive of its account as a source or target (<see cref="Drive.DriveContract.GuestApps"/>).</summary>
     public const string Sync = "sync";
 
-    /// <summary>ThixGate (remote manager: RDP, VNC, SSH): its folders, connections and saved credentials (encrypted on the device) in the general sync.</summary>
+    /// <summary>MatGate (remote manager: RDP, VNC, SSH): its folders, connections and saved credentials (encrypted on the device) in the general sync.</summary>
     public const string Gate = "gate";
 
     /// <summary>ThixPdf (PDF viewer and editor): opens and saves its PDFs in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); its signatures and stamps in the general sync.</summary>
@@ -120,7 +120,7 @@ public static class CloudApps
     /// <summary>KommasKorrektus (the desktop app of the editing studio for manuscript editors): its projects, documents, versions, remarks and original files in the general sync.</summary>
     public const string Komma = "komma";
 
-    /// <summary>ThixPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
+    /// <summary>MatPhoto (photo library and editing, an alternative to Lightroom): its libraries (without passwords) and its develop and export presets in the general sync.</summary>
     public const string Photo = "photo";
 
     /// <summary>ThixFlash (USB sticks and SD cards: write images, bootable Windows and Linux sticks, Raspberry Pi, back up and restore): its profiles (without passwords) in the general sync.</summary>
@@ -138,16 +138,16 @@ public static class CloudApps
     /// <summary>ThixGlide (one mouse and keyboard for several computers, over the edge of the screen): its computers (name, addresses, port, the fingerprint of its key), their arrangement and the pairings of the account in the general sync, so a computer of the same account is asked only once; never a private key.</summary>
     public const string Glide = "glide";
 
-    /// <summary>ThixPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
+    /// <summary>MatPaper (document management for Windows and macOS, the desktop sibling of MatPaper): its libraries in the general sync; never a password or API key.</summary>
     public const string Paper = "paper";
 
-    /// <summary>ThixBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
+    /// <summary>MatBill (invoices, quotes and expenses for Windows and macOS, the desktop sister of MatBill): its libraries (without passwords or API keys) and the files of its cloud libraries (documents, PDFs, receipts) in the general sync.</summary>
     public const string Bill = "bill";
 
-    /// <summary>ThixDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
+    /// <summary>MatDesk (remote maintenance for Windows and macOS: see another computer by ID and password, or share this one): its server accounts (MatDesk, Matgate, without their tokens), its saved connections ("My computers": a computer of a server with its note, own name, default mode and group) and the groups of them in the general sync; never a token or a password. Collections of the app: <c>servers</c>, <c>favorites</c> (the first favourites, kept for older versions), <c>computers</c> and <c>groups</c>; the cloud never looks into their data, so a new collection needs no change here.</summary>
     public const string Desk = "desk";
 
-    /// <summary>ThixDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
+    /// <summary>MatDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
     public const string Do = "do";
 
     public static readonly IReadOnlyList<CloudApp> All =
@@ -166,21 +166,21 @@ public static class CloudApps
         new(Mail, "ThixMail", "E-Mail: Konten-Einstellungen, Kontakte und Kalender aus der Cloud"),
         new(Space, "ThixSpace", "Speicheranalyse: Quellen und Analysen auf allen Geräten"),
         new(Sync, "ThixSync", "Synchronisation und Backup: Aufträge und Verbindungen auf allen Geräten, ThixDrive als Ziel"),
-        new(Gate, "ThixGate", "Remote-Verbindungen (RDP, VNC, SSH): Ordner und Verbindungen auf allen Geräten"),
+        new(Gate, "MatGate", "Remote-Verbindungen (RDP, VNC, SSH): Ordner und Verbindungen auf allen Geräten"),
         new(Pdf, "ThixPdf", "PDFs ansehen, kommentieren, ausfüllen und unterschreiben: Dokumente in der Ablage, Signaturen und Stempel auf allen Geräten"),
         new(Scribe, "ThixScribe", "Schreiben für Autorinnen und Autoren: Projekte, Manuskript, Figuren, Orte, Zeitstrahl und Denkbrett auf allen Geräten"),
         new(Dock, "ThixDock", "Container verwalten: Verbindungen zu Engines, Registries, Vorlagen und Stacks auf allen Geräten"),
         new(Komma, "KommasKorrektus", "Lektorat: Projekte, Dokumente, Versionen, Anmerkungen und Stilblätter auf allen Geräten"),
-        new(Photo, "ThixPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
+        new(Photo, "MatPhoto", "Fotos verwalten und entwickeln: Bibliotheken, Entwicklungs- und Exportvorgaben auf allen Geräten"),
         new(Flash, "ThixFlash", "USB-Sticks und SD-Karten erstellen: Profile mit Optionen und eigenen Dateien auf allen Geräten"),
         new(Clean, "ThixCleaner", "Computer reinigen und pflegen: Reinigungsprofile, Ausnahmen, behaltene Cookies und die Reinigungen aller Geräte"),
         new(Sense, "ThixSense", "Hardware-Monitor: Warnungen, Protokolle, Sensor-Einstellungen und der Zustand aller Computer"),
         new(Bar, "ThixBar", "Widgets für Taskleiste und Menüleiste: Widgets, Skripte und Datenquellen auf allen Geräten"),
         new(Glide, "ThixGlide", "Eine Maus und Tastatur für mehrere Computer: Geräte, Anordnung und Kopplungen auf allen Geräten"),
-        new(Paper, "ThixPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
-        new(Bill, "ThixBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
-        new(Desk, "ThixDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
-        new(Do, "ThixDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
+        new(Paper, "MatPaper", "Dokumente verwalten: Bibliotheken (Ordner, NAS, MatPaper) auf allen Geräten"),
+        new(Bill, "MatBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
+        new(Desk, "MatDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
+        new(Do, "MatDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

@@ -23,8 +23,8 @@
 [data-app="thixspace"] { --mat-app-accent: #0e8074; }
 /* ThixSync blue (white text 5.6:1). */
 [data-app="thixsync"] { --mat-app-accent: #1a5fd6; }
-/* ThixGate indigo (white text 7.2:1). */
-[data-app="thixgate"] { --mat-app-accent: #4b3fcf; }
+/* MatGate indigo (white text 7.2:1). */
+[data-app="matgate"] { --mat-app-accent: #4b3fcf; }
 /* ThixPdf crimson (white text 6.3:1). */
 [data-app="thixpdf"] { --mat-app-accent: #be123c; }
 /* ThixScribe amber ink (white text 5.4:1). */
@@ -33,8 +33,8 @@
 [data-app="thixdock"] { --mat-app-accent: #0e7490; }
 /* KommasKorrektus violet (white text 5.1:1). */
 [data-app="kommaskorrektus"] { --mat-app-accent: #a43bd0; }
-/* ThixPhoto orchid, the colour of MatPhoto too (white text 5.8:1). */
-[data-app="thixphoto"] { --mat-app-accent: #b81f8a; }
+/* MatPhoto orchid, the colour of MatPhoto too (white text 5.8:1). */
+[data-app="matphoto"] { --mat-app-accent: #b81f8a; }
 /* ThixFlash gold (white text 4.9:1). */
 [data-app="thixflash"] { --mat-app-accent: #a16207; }
 /* ThixCleaner lime (white text 5.0:1). */
@@ -45,15 +45,15 @@
 [data-app="thixbar"] { --mat-app-accent: #793393; }
 /* ThixGlide ultramarine (white text 8.5:1). */
 [data-app="thixglide"] { --mat-app-accent: #1418f0; }
-/* ThixPaper green, the one MatPaper wears (white text 4.9:1). */
-[data-app="thixpaper"] { --mat-app-accent: #268538; }
+/* MatPaper green, the one MatPaper wears (white text 4.9:1). */
+[data-app="matpaper"] { --mat-app-accent: #268538; }
 
-/* ThixBill navy (white text 10.4:1). */
-[data-app="thixbill"] { --mat-app-accent: #1e3a8a; }
-/* ThixDesk purple (white text 5.4:1). */
-[data-app="thixdesk"] { --mat-app-accent: #9333ea; }
-/* ThixDo red, the one MatDo wears (white text 4.8:1). */
-[data-app="thixdo"] { --mat-app-accent: #d03d33; }
+/* MatBill navy (white text 10.4:1). */
+[data-app="matbill"] { --mat-app-accent: #1e3a8a; }
+/* MatDesk purple (white text 5.4:1). */
+[data-app="matdesk"] { --mat-app-accent: #9333ea; }
+/* MatDo red, the one MatDo wears (white text 4.8:1). */
+[data-app="matdo"] { --mat-app-accent: #d03d33; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }

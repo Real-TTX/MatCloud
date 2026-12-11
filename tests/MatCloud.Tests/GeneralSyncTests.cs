@@ -163,7 +163,7 @@ public sealed class GeneralSyncTests
     }
 
     [Fact]
-    public void ThixDeskKeepsServersFavoritesComputersAndGroupsInTheSync()
+    public void MatDeskKeepsServersFavoritesComputersAndGroupsInTheSync()
     {
         var desk = CloudApps.Find(CloudApps.Desk)!;
         Assert.DoesNotContain("MatRemote", desk.Description);
@@ -184,7 +184,7 @@ public sealed class GeneralSyncTests
     }
 
     [DbFact]
-    public async Task TheDataOfAThixDeskItemStaysAsItIsSoOlderVersionsLoseNoField()
+    public async Task TheDataOfAMatDeskItemStaysAsItIsSoOlderVersionsLoseNoField()
     {
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("anna");

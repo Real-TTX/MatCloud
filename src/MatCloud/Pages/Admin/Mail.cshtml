@@ -3,7 +3,7 @@
 @using MatCloud.Core.Business
 @{
     ViewData["Title"] = "Mail";
-    ViewData["PageSub"] = "Über diesen Mailserver senden die Apps ihre Mails, zum Beispiel Rechnungen aus ThixBill.";
+    ViewData["PageSub"] = "Über diesen Mailserver senden die Apps ihre Mails, zum Beispiel Rechnungen aus MatBill.";
     ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Mail", null) };
     var server = Model.Server;
     var fixedServer = server is { Fixed: true };
