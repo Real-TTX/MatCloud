@@ -204,7 +204,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
 - **The contract** (`src/MatCloud.Contract`) changes only backwards-compatibly (new optional fields) or raises `CloudContract.ProtocolVersion`; after
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
-  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#2f6fed`, ThixNote `#c53d30`, ThixDrive `#0f766e`, ThixWrite
+  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the

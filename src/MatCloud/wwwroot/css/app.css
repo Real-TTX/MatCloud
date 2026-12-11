@@ -6,11 +6,16 @@
 /* The accent: the sky blue of the logo (MatDesign AppRegistry). White text on it reaches 5.9:1; links use the toolkit's derived text colour. */
 [data-app="matcloud"] { --mat-app-accent: #0369a1; }
 
-/* The pages of an app module wear the colour of their app (AppBrands, <html data-app>): ThixClip the blue of its tile, ThixNote the red of its
-   logo, a little darker (#DB4C3F carries white text at 4.1:1 only; #C53D30 reaches 5.1:1). The other Thix apps for their cards. */
-[data-app="thixclip"], [data-app="thixcalendar"], [data-app="thixlauncher"], [data-app="thixtunnel"] { --mat-app-accent: #2f6fed; }
+/* The pages of an app module wear the colour of their app (AppBrands, <html data-app>), the colour of its icon (Matthix.Apps docs/ICONS.md):
+   ThixClip fuchsia (white text 4.7:1), ThixCalendar and ThixNote the darker fill of their icon colour, because the icon colour itself carries
+   white text below 4.5:1 (ThixCalendar #EA580C 3.6:1 -> #AE410C 5.9:1, ThixNote #CA8A04 2.9:1 -> #8C5F08 5.6:1), ThixTunnel indigo (7.9:1).
+   The other Thix apps for their cards. */
+[data-app="thixclip"] { --mat-app-accent: #c026d3; }
+[data-app="thixcalendar"] { --mat-app-accent: #ae410c; }
+[data-app="thixlauncher"] { --mat-app-accent: #2f6fed; }
+[data-app="thixtunnel"] { --mat-app-accent: #4338ca; }
 [data-app="thixfred"] { --mat-app-accent: #5b33f0; }
-[data-app="thixnote"] { --mat-app-accent: #c53d30; }
+[data-app="thixnote"] { --mat-app-accent: #8c5f08; }
 /* ThixDrive (the module Drive) teal, white text 5.5:1; the office apps their own colours: ThixWrite 6.4:1, ThixCalc 5.3:1, ThixShow 5.2:1. */
 [data-app="thixdrive"] { --mat-app-accent: #0f766e; }
 [data-app="thixwrite"] { --mat-app-accent: #185abd; }
@@ -19,12 +24,12 @@
 /* ThixContacts violet (white text 4.6:1), ThixMail blue (5.4:1). */
 [data-app="thixcontacts"] { --mat-app-accent: #8764b8; }
 [data-app="thixmail"] { --mat-app-accent: #0f6cbd; }
-/* ThixSpace teal (white text 4.8:1). */
-[data-app="thixspace"] { --mat-app-accent: #0e8074; }
-/* ThixSync blue (white text 5.6:1). */
-[data-app="thixsync"] { --mat-app-accent: #1a5fd6; }
-/* MatGate indigo (white text 7.2:1). */
-[data-app="matgate"] { --mat-app-accent: #4b3fcf; }
+/* ThixSpace pink (white text 4.6:1). */
+[data-app="thixspace"] { --mat-app-accent: #db2777; }
+/* ThixSync sky blue, the darker fill of #0284C7 (that one carries white text at 4.1:1 only; #066FA8 reaches 5.5:1). */
+[data-app="thixsync"] { --mat-app-accent: #066fa8; }
+/* MatGate green, the colour of Matgate (white text 5.1:1). */
+[data-app="matgate"] { --mat-app-accent: #0a7d57; }
 /* ThixPdf crimson (white text 6.3:1). */
 [data-app="thixpdf"] { --mat-app-accent: #be123c; }
 /* ThixScribe amber ink (white text 5.4:1). */
@@ -35,8 +40,8 @@
 [data-app="kommaskorrektus"] { --mat-app-accent: #a43bd0; }
 /* MatPhoto orchid, the colour of MatPhoto too (white text 5.8:1). */
 [data-app="matphoto"] { --mat-app-accent: #b81f8a; }
-/* ThixFlash gold (white text 4.9:1). */
-[data-app="thixflash"] { --mat-app-accent: #a16207; }
+/* ThixFlash slate (white text 7.6:1). */
+[data-app="thixflash"] { --mat-app-accent: #475569; }
 /* ThixCleaner lime (white text 5.0:1). */
 [data-app="thixcleaner"] { --mat-app-accent: #4d7c0f; }
 /* ThixSense warm rose-red (white text 4.7:1). */
@@ -48,8 +53,8 @@
 /* MatPaper green, the one MatPaper wears (white text 4.9:1). */
 [data-app="matpaper"] { --mat-app-accent: #268538; }
 
-/* MatBill navy (white text 10.4:1). */
-[data-app="matbill"] { --mat-app-accent: #1e3a8a; }
+/* MatBill blue (white text 6.7:1). */
+[data-app="matbill"] { --mat-app-accent: #1d4ed8; }
 /* MatDesk purple (white text 5.4:1). */
 [data-app="matdesk"] { --mat-app-accent: #9333ea; }
 /* MatDo red, the one MatDo wears (white text 4.8:1). */
