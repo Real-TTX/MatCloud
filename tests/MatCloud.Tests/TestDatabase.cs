@@ -100,6 +100,7 @@ public sealed class TestDatabase : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddHttpContextAccessor();
+        services.AddDbContext<AppDbContext>(o => AppDatabase.Use(o, ConnectionString));
         services.AddModuleHost(ConnectionString, Directory.CreateTempSubdirectory("matcloud-test-").FullName);
         foreach (var module in MatCloud.Core.Modules.CloudModules.All)
         {
