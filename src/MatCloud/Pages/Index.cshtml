@@ -2,49 +2,131 @@
 @model MatCloud.Pages.IndexModel
 @{
     ViewData["Title"] = "Übersicht";
-    ViewData["PageSub"] = Model.Devices == 0
-        ? "Verbinde eine Thix-App mit dieser MatCloud, dann sind ihre Daten auf allen Geräten gleich."
-        : $"{(Model.Devices == 1 ? "1 Gerät" : $"{Model.Devices} Geräte")} synchronisieren mit deinem Konto.";
-    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", null), ("Übersicht", null) };
+    ViewData["OwnHead"] = true;
+    var data = Model.Data;
+    string Devices(int n) => n == 1 ? "1 Gerät" : $"{n} Geräte";
+    string Entries(long n) => n == 1 ? "Eintrag" : "Einträge";
 }
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
-<div class="mat-grid mc-apps">
-    @foreach (var app in Model.Apps)
-    {
-        var href = app.App.Home ?? $"/Apps/Detail?id={app.App.Id}";
-        <a class="mat-card mc-app" href="@href" data-app="@AppBrands.Of(app.App.Id).DataApp">
-            <div class="mat-card__body">
-                <div class="mc-app__head">
-                    @AppBrands.Of(app.App.Id).Image(44, "mc-app__logo")
-                    <div>
-                        <h2 class="mc-app__name">@app.App.Name</h2>
-                        <p class="mat-muted">@app.App.Description</p>
-                    </div>
-                </div>
-                <div class="mc-app__facts">
-                    <span class="mat-pill @(app.App.HasModule ? "mat-pill--accent" : "mat-pill--plain")">@app.App.KindText</span>
-                    <span>@UiHtml.Icon("monitor")@(app.Devices == 1 ? "1 Gerät" : $"{app.Devices} Geräte")</span>
-                    <span>@UiHtml.Icon("database")@UiHtml.Number(app.Usage.Items) · @Ui.Bytes(app.Usage.Bytes)</span>
-                    @if (app.Usage.LastChange is { } last)
+<div class="mc-home">
+    <header class="mc-hello">
+        <span class="mc-hello__avatar" aria-hidden="true">@UiHtml.Initials(Model.DisplayName)</span>
+        <div class="mc-hello__text">
+            <h1>Hallo @Model.FirstName</h1>
+            <p>
+                @if (Model.Devices == 0)
+                {
+                    <span>Verbinde eine Thix-App mit dieser MatCloud, dann sind ihre Daten auf allen Geräten gleich.</span>
+                }
+                else
+                {
+                    <span>@Devices(Model.Devices) @(Model.Devices == 1 ? "hält" : "halten") deine Daten gleich</span>
+                    @if (data.LastChange is { } last)
                     {
-                        <span>@UiHtml.Icon("clock")@UiDates.Ago(last)</span>
+                        <span> · zuletzt geändert @UiDates.Ago(last)</span>
                     }
-                </div>
-            </div>
-        </a>
-    }
-</div>
-
-@if (Model.Devices == 0)
-{
-    <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("link")So verbindest du ein Gerät</h2></div>
-        <div class="mat-card__body">
-            <ol class="mc-steps">
-                <li>Öffne in der Thix-App (ThixClip, ThixNote …) <strong>Einstellungen › Cloud</strong>.</li>
-                <li>Trage die Adresse dieser MatCloud ein: <span class="mat-mono">@Model.ServerAddress</span></li>
-                <li>Wähle <strong>Im Browser anmelden</strong> und bestätige den Code hier unter <a class="mat-link" href="/Connect">Gerät verbinden</a>.</li>
-            </ol>
+                }
+            </p>
         </div>
+        @if (data.Apps.Count > 0)
+        {
+            <a class="mc-hello__pill" href="/Apps">@UiHtml.Icon("database")<span>@Ui.Bytes(data.Bytes) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></a>
+        }
+    </header>
+
+    <div class="mc-tiles">
+        @foreach (var app in Model.WebApps)
+        {
+            var brand = AppBrands.Of(app.App.Id);
+            <a class="mc-tile" href="@app.App.Home" data-app="@brand.DataApp">
+                <span class="mc-tile__top">
+                    @brand.Image(56, "mc-tile__logo")
+                    @if (app.Usage.LastChange is { } changed)
+                    {
+                        <span class="mc-tile__when">@UiHtml.Icon("clock")@UiDates.Ago(changed)</span>
+                    }
+                </span>
+                @if (app.HasData)
+                {
+                    <span class="mc-tile__num"><strong>@UiHtml.Number(app.Usage.Items)</strong><span>@Entries(app.Usage.Items)</span></span>
+                }
+                else
+                {
+                    <span class="mc-tile__empty">@app.App.Description</span>
+                }
+                <span class="mc-tile__foot">
+                    <strong class="mc-tile__name">@app.App.Name</strong>
+                    <span class="mc-tile__facts">@(app.HasData ? Ui.Bytes(app.Usage.Bytes) : "Noch leer") · @Devices(app.Devices)</span>
+                </span>
+            </a>
+        }
+
+        @if (data.Apps.Count > 0)
+        {
+            <a class="mc-card mc-card--wide" href="/Apps">
+                <span class="mc-card__head"><strong>Speicher</strong><span class="mc-card__more">Apps und Daten @UiHtml.Icon("chevron-right")</span></span>
+                <span class="mc-card__big"><strong>@Ui.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>
+                <partial name="_UsageBar" model="data" />
+            </a>
+        }
+
+        <section class="mc-card mc-card--wide" aria-labelledby="mc-computers">
+            <div class="mc-card__head"><h2 id="mc-computers">Geräte</h2><a class="mc-card__more" href="/Account/Devices">@(Model.Devices == 0 ? "Keine" : Devices(Model.Devices)) @UiHtml.Icon("chevron-right")</a></div>
+            @if (Model.Computers.Count == 0)
+            {
+                <p class="mat-muted mc-card__text">Noch kein Gerät verbunden. Sobald eine Thix-App angemeldet ist, steht ihr Computer hier.</p>
+            }
+            else
+            {
+                <ul class="mc-computers">
+                    @foreach (var c in Model.Computers.Take(IndexModel.ComputersShown))
+                    {
+                        <li>
+                            <span class="mc-computers__icon">@UiHtml.Icon(DeviceService.PlatformIcon(c.Platform))</span>
+                            <span class="mc-computers__name"><strong>@c.Name</strong><span>@DeviceService.PlatformName(c.Platform) · @UiDates.Ago(c.LastSeen)</span></span>
+                            <span class="mc-computers__apps">
+                                @foreach (var a in c.Apps.Take(4))
+                                {
+                                    @AppBrands.Of(a).Image(22, decorative: false)
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+                @if (Model.Computers.Count > IndexModel.ComputersShown)
+                {
+                    <p class="mc-card__foot">+ @(Model.Computers.Count - IndexModel.ComputersShown) weitere</p>
+                }
+            }
+        </section>
+
+        <section class="mc-card mc-card--wide mc-card--connect" aria-labelledby="mc-connect">
+            <div class="mc-card__head"><h2 id="mc-connect">Gerät verbinden</h2></div>
+            <p class="mat-muted mc-card__text">Trag in der Thix-App unter <strong>Einstellungen › Cloud</strong> diese Adresse ein und wähle <strong>Im Browser anmelden</strong>:</p>
+            <div class="mc-connect">
+                <span class="mat-mono mc-connect__address">@Model.ServerAddress</span>
+                <a class="mat-btn mat-btn--primary" href="/Connect">@UiHtml.Icon("link")<span>Code eingeben</span></a>
+            </div>
+        </section>
+
+        @if (Model.SyncApps.Any())
+        {
+            <section class="mc-card mc-card--full" aria-labelledby="mc-more">
+                <div class="mc-card__head"><h2 id="mc-more">Weitere Apps mit deinen Daten</h2><span class="mc-card__more mc-card__more--plain">halten ihre Daten gleich, ohne eigene Seiten</span></div>
+                <ul class="mc-minis">
+                    @foreach (var app in Model.SyncApps)
+                    {
+                        <li>
+                            <a class="mc-mini" href="/Apps/Detail?id=@app.App.Id">
+                                @AppBrands.Of(app.App.Id).Image(52, "mc-mini__logo")
+                                <span class="mc-mini__name">@app.App.Name</span>
+                                <span class="mc-mini__facts">@UiHtml.Number(app.Usage.Items) @Entries(app.Usage.Items)</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
     </div>
-}
+</div>

@@ -1,0 +1,24 @@
+@model MyData
+@*
+    The bar of what the person keeps: the largest apps in their colours, the rest grey, with a legend below. Widths are SVG attributes (no inline styles
+    under the CSP), the colours come from data-app.
+*@
+@{
+    var segments = HomeUi.UsageSegments(Model);
+}
+@if (segments.Count > 0)
+{
+    <svg class="mc-usage__bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <rect class="mc-usage__track" width="100" height="10" />
+        @foreach (var s in segments)
+        {
+            <rect class="mc-usage__part" data-app="@(s.App is null ? null : AppBrands.Of(s.App.App.Id).DataApp)" x="@HomeUi.Coordinate(s.Start)" width="@HomeUi.Coordinate(s.Width)" height="10" />
+        }
+    </svg>
+    <ul class="mc-usage__legend">
+        @foreach (var s in segments)
+        {
+            <li data-app="@(s.App is null ? null : AppBrands.Of(s.App.App.Id).DataApp)"><span class="mc-usage__dot" aria-hidden="true"></span>@s.Name <span class="mat-muted">@Ui.Bytes(s.Bytes)</span></li>
+        }
+    </ul>
+}

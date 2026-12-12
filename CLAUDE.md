@@ -135,7 +135,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
                             UserService (setup, sign-in, administration), SessionService (+ MatIdentity sid / ID token), ExternalSignInService (MatIdentity),
                             AccountService, DeviceService (devices per app, the token), DeviceLinkService (the sign-in in the browser), AppService (which
-                            apps are on, usage, delete an app's data), SyncService (the general sync; ChangeAsync + ItemsAsync for a module's pages that merge), Revisions (+ RevisionSignals: streams per app and
+                            apps are on, usage, MyDataAsync: only the apps with data of the person's own – an administrator too –, the largest first, delete an app's data), SyncService (the general sync; ChangeAsync + ItemsAsync for a module's pages that merge), Revisions (+ RevisionSignals: streams per app and
                             account, advisory locks, long polls), SystemService (public address, numbers, housekeeping), Passwords, Actor/Outcome,
                             StoreTicketService (the ticket of MatLauncher for the store on thixapps.de: a compact JWS, ES256, iss = MAT_PUBLIC_URL else the
                             public address – never the request's –, https only (else 503), sub = <installation>:<user id>, 5 minutes; only a launcher
@@ -202,7 +202,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
-                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht, Apps und Daten (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
+                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
                             (System, Benutzer, Apps, Mail – the server of the mail of the apps, fixed while MatSMTP is bound, a test mail, numbers –, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)

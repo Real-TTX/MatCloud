@@ -17,6 +17,12 @@ public sealed record DeviceView(long Id, string App, string Name, string Platfor
     public string AppName => CloudApps.NameOf(App);
 }
 
+/// <summary>
+/// A computer or phone of the person: in MatCloud every app on it is a device of its own; the devices of one name and platform are one computer. Its
+/// apps, the one seen last first, and when one of them was last seen.
+/// </summary>
+public sealed record ComputerView(string Name, string Platform, IReadOnlyList<string> Apps, DateTime LastSeen);
+
 /// <summary>What a device sends about itself when it signs in.</summary>
 public sealed record DeviceFacts(string App, string DeviceName, string Platform, string AppVersion);
 
@@ -218,6 +224,22 @@ public static class DeviceService
         return (items, total);
     }
 
+    /// <summary>The computers of the actor's account (<see cref="ComputerView"/>), the one seen last first.</summary>
+    public static async Task<IReadOnlyList<ComputerView>> ComputersAsync(AppDbContext db, Actor actor, CancellationToken ct = default)
+    {
+        var devices = await db.Devices.AsNoTracking().Where(d => d.UserId == actor.UserId)
+            .Select(d => new { d.Name, d.Platform, d.App, d.LastSeenDate }).ToListAsync(ct);
+        return devices
+            .GroupBy(d => (Name: d.Name.Trim().ToUpperInvariant(), Platform: d.Platform.ToUpperInvariant()))
+            .Select(g =>
+            {
+                var latest = g.OrderByDescending(d => d.LastSeenDate).ToList();
+                return new ComputerView(latest[0].Name.Trim(), latest[0].Platform, latest.Select(d => d.App).Distinct().ToList(), latest[0].LastSeenDate);
+            })
+            .OrderByDescending(c => c.LastSeen).ThenBy(c => c.Name, StringComparer.CurrentCulture)
+            .ToList();
+    }
+
     /// <summary>Gives a device of the actor's account another name (shown in the list and as the source of what it writes from now on).</summary>
     public static async Task<Outcome> RenameAsync(AppDbContext db, Actor actor, long id, string name)
     {
@@ -293,6 +315,9 @@ public static class DeviceService
         "windows" => "Windows",
         "macos" or "osx" => "macOS",
         "linux" => "Linux",
+        "ios" => "iOS",
+        "ipados" => "iPadOS",
+        "android" => "Android",
         "" => "Unbekannt",
         _ => platform,
     };

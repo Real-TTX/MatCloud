@@ -345,7 +345,7 @@ async function signIn(page, who) {
     console.log('Overview, apps, settings of the clipboard, administration');
     await page.goto(base + '/');
     await shot(page, '32-overview');
-    check((await page.$$eval('.mc-app', (a) => a.length)) >= 2, 'the overview shows the apps');
+    check((await page.$$eval('.mc-tile', (a) => a.length)) >= 2, 'the overview shows a tile for every app with pages');
     await page.goto(base + '/Apps');
     await shot(page, '33-apps');
     await page.goto(base + '/Apps/Detail?id=note');

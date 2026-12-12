@@ -13,7 +13,21 @@ public sealed record AppView(string Id, string Name, string Description, bool Is
 }
 
 /// <summary>An app of the signed-in person: their devices of it and what it keeps.</summary>
-public sealed record MyAppView(AppView App, int Devices, AppUsage Usage);
+public sealed record MyAppView(AppView App, int Devices, AppUsage Usage)
+{
+    /// <summary>Whether the app keeps something of the person's own here (a device alone is no data).</summary>
+    public bool HasData => Usage.Items > 0 || Usage.Bytes > 0;
+}
+
+/// <summary>
+/// What the signed-in person keeps in the cloud: only the apps with data of their own (the largest first), the sums of them, their computers
+/// (<see cref="DeviceService.ComputersAsync"/>: one PC with three apps is one) and the latest change.
+/// </summary>
+public sealed record MyData(IReadOnlyList<MyAppView> Apps, long Items, long Bytes, int Devices, DateTime? LastChange)
+{
+    /// <summary>The share of an app in the bytes of all, 0..1 (0 when nothing is kept).</summary>
+    public double ShareOf(MyAppView app) => Bytes == 0 ? 0 : (double)app.Usage.Bytes / Bytes;
+}
 
 /// <summary>An app in the administration: on or off, and what all accounts keep in it.</summary>
 public sealed record AdminAppView(AppView App, int Devices, int Accounts, AppUsage Usage);
@@ -60,6 +74,26 @@ public static class AppService
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// What the person keeps (<see cref="MyData"/>): the apps that are on and keep something of their own – never what other accounts keep, an
+    /// administrator too sees only their own –, the largest first (then the most entries, then the name).
+    /// </summary>
+    public static async Task<MyData> MyDataAsync(AppDbContext db, Actor actor, CancellationToken ct = default)
+        => MyDataOf(await MineAsync(db, actor, ct), (await DeviceService.ComputersAsync(db, actor, ct)).Count);
+
+    /// <summary>
+    /// <see cref="MyData"/> of the apps <see cref="MineAsync(AppDbContext, Actor, CancellationToken)"/> read and the number of computers (a page that has
+    /// them already).
+    /// </summary>
+    public static MyData MyDataOf(IReadOnlyList<MyAppView> mine, int computers)
+    {
+        var apps = mine.Where(a => a.HasData)
+            .OrderByDescending(a => a.Usage.Bytes).ThenByDescending(a => a.Usage.Items).ThenBy(a => a.App.Name, StringComparer.CurrentCulture)
+            .ToList();
+        return new MyData(apps, apps.Sum(a => a.Usage.Items), apps.Sum(a => a.Usage.Bytes), computers,
+            apps.Max(a => a.Usage.LastChange));
     }
 
     /// <summary>One app of the signed-in person (missing for an unknown or switched-off app).</summary>

@@ -4,17 +4,56 @@ using MatCloud.Core.Web;
 namespace MatCloud.Pages;
 
 /// <summary>
-/// The overview: every app that is switched on as a card with the devices of the person and what it keeps; an app with a module opens its pages,
-/// an app of the general sync its page under Apps.
+/// The overview, in the manner of a cloud's start page: a greeting with what the person keeps, a large tile for every app with pages of its own (its
+/// icon and colour, how much it keeps, the latest change), the bar of what is kept, the computers, and the apps of the general sync in which the person
+/// has data. Nothing of other accounts: an administrator sees their own data here too.
 /// </summary>
 public sealed class IndexModel : AppPageModel
 {
+    /// <summary>How many computers the tile lists.</summary>
+    public const int ComputersShown = 3;
+
     public IReadOnlyList<MyAppView> Apps { get; private set; } = [];
 
-    public int Devices => Apps.Sum(a => a.Devices);
+    public MyData Data { get; private set; } = new([], 0, 0, 0, null);
+
+    public IReadOnlyList<ComputerView> Computers { get; private set; } = [];
+
+    /// <summary>The apps with pages of their own (switched on), in the order of the contract: a tile each, with data or not.</summary>
+    public IEnumerable<MyAppView> WebApps => Apps.Where(a => a.App.Home is not null);
+
+    /// <summary>The apps of the general sync without pages of their own, in which the person keeps something.</summary>
+    public IEnumerable<MyAppView> SyncApps => Data.Apps.Where(a => a.App.Home is null);
+
+    public int Devices => Data.Devices;
+
+    /// <summary>The first word of the person's name, for the greeting.</summary>
+    public string FirstName => FirstNameOf(Me.DisplayName);
+
+    /// <summary>"Alex" of "Alex Beispiel"; of a name that is an e-mail address the part before the @ ("Admin" of "admin@example.com").</summary>
+    public static string FirstNameOf(string displayName)
+    {
+        var first = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+        var at = first.IndexOf('@');
+        if (at > 0)
+        {
+            first = first[..at];
+            first = char.ToUpper(first[0], System.Globalization.CultureInfo.CurrentCulture) + first[1..];
+        }
+
+        return first;
+    }
+
+    public string DisplayName => Me.DisplayName;
 
     /// <summary>The address of this MatCloud as the browser reached it (what an app needs).</summary>
     public string ServerAddress => $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
 
-    public async Task OnGetAsync() => Apps = await AppService.MineAsync(Db, Actor, HttpContext.RequestAborted);
+    public async Task OnGetAsync()
+    {
+        var ct = HttpContext.RequestAborted;
+        Apps = await AppService.MineAsync(Db, Actor, ct);
+        Computers = await DeviceService.ComputersAsync(Db, Actor, ct);
+        Data = AppService.MyDataOf(Apps, Computers.Count);
+    }
 }
