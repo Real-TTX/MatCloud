@@ -23,7 +23,7 @@ public static partial class UserService
     public const int MaxFailedLogins = 10;
     public static readonly TimeSpan Lockout = TimeSpan.FromMinutes(5);
 
-    [GeneratedRegex("^[a-z0-9][a-z0-9._@-]{1,63}$")]
+    [GeneratedRegex("^[a-z0-9][a-z0-9._@+-]{1,63}$")]
     private static partial Regex UserNameRegex();
 
     public static string NormalizeUserName(string? userName) => (userName ?? string.Empty).Trim().ToLowerInvariant();
@@ -58,16 +58,70 @@ public static partial class UserService
     }
 
     /// <summary>
+    /// The registration of the welcome page (<c>/Account/Register</c>): anybody creates an account of their own with an e-mail address, while the
+    /// administration keeps it open (<see cref="SystemService.RegistrationOpenAsync"/>). The address is the user name (MatDesign LOGIN.md: an account is
+    /// an e-mail address); the account is a user, never an administrator, and signs in at once.
+    /// </summary>
+    public static async Task<Outcome<User>> RegisterAsync(AppDbContext db, string email, string displayName, string password, string repeat, CancellationToken ct = default)
+    {
+        if (!await SystemService.RegistrationOpenAsync(db, ct))
+        {
+            return Outcome<User>.Fail("Die Registrierung ist auf dieser MatCloud geschlossen. Konten legt die Administration an.");
+        }
+
+        var name = NormalizeUserName(email);
+        if (EmailProblem(name) is { } emailProblem)
+        {
+            return Outcome<User>.Fail(emailProblem, "Email");
+        }
+
+        if (Passwords.Problem(password, repeat) is { } passwordProblem)
+        {
+            return Outcome<User>.Fail(passwordProblem, "Password");
+        }
+
+        if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.UserName == name, ct))
+        {
+            return Outcome<User>.Fail("Mit dieser E-Mail-Adresse gibt es schon ein Konto. Bitte anmelden.", "Email");
+        }
+
+        var user = new User { UserName = name, DisplayName = CleanDisplayName(displayName, name), IsAdmin = false, IsActive = true, LastLoginDate = DateTime.UtcNow };
+        user.PasswordHash = Passwords.Hash(user, password);
+        db.Users.Add(user);
+        await db.SaveChangesAsync(ct);
+        return Outcome<User>.Success(user);
+    }
+
+    /// <summary>What is wrong with an e-mail address of the registration (already normalized), or null.</summary>
+    public static string? EmailProblem(string normalizedEmail)
+    {
+        if (normalizedEmail.Length == 0)
+        {
+            return "Bitte die E-Mail-Adresse eingeben.";
+        }
+
+        var at = normalizedEmail.IndexOf('@');
+        var valid = at > 0 && at == normalizedEmail.LastIndexOf('@') && normalizedEmail.IndexOf('.', at) > at + 1 && !normalizedEmail.EndsWith('.')
+                    && System.Net.Mail.MailAddress.TryCreate(normalizedEmail, out var address) && address.Address == normalizedEmail;
+        if (!valid)
+        {
+            return "Bitte eine gültige E-Mail-Adresse eingeben.";
+        }
+
+        return UserNameRegex().IsMatch(normalizedEmail) ? null : "Die E-Mail-Adresse darf höchstens 64 Zeichen haben: Buchstaben a-z, Ziffern und . _ - @ +.";
+    }
+
+    /// <summary>
     /// Checks a user name and a password (browser and desktop). Ten wrong passwords in a row lock the account for five minutes. An unknown name takes as long
     /// as a wrong password and gets the same answer.
     /// </summary>
     public static async Task<Outcome<User>> SignInAsync(AppDbContext db, string userName, string password, CancellationToken ct = default)
     {
-        const string wrong = "Benutzername oder Passwort ist falsch.";
+        const string wrong = "E-Mail/Benutzername oder Passwort ist falsch.";
         var name = NormalizeUserName(userName);
         if (name.Length == 0 || string.IsNullOrEmpty(password))
         {
-            return Outcome<User>.Fail("Bitte Benutzername und Passwort eingeben.");
+            return Outcome<User>.Fail("Bitte E-Mail oder Benutzername und Passwort eingeben.");
         }
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.UserName == name, ct);
@@ -289,7 +343,7 @@ public static partial class UserService
 
         return UserNameRegex().IsMatch(normalizedName)
             ? null
-            : "Der Benutzername hat 2 bis 64 Zeichen: Buchstaben a-z, Ziffern und . _ - @ (am Anfang ein Buchstabe oder eine Ziffer).";
+            : "Der Benutzername hat 2 bis 64 Zeichen: Buchstaben a-z, Ziffern und . _ - @ + (am Anfang ein Buchstabe oder eine Ziffer).";
     }
 
     private static string CleanDisplayName(string? displayName, string fallback)

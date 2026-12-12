@@ -44,6 +44,31 @@ public static class SystemService
         return Outcome.Success();
     }
 
+    /// <summary>The setting of the registration on the welcome page; absent: open.</summary>
+    public const string RegistrationKey = "Registration.Open";
+
+    /// <summary>True while anybody may create an account on the welcome page (the default; the administration can close it).</summary>
+    public static async Task<bool> RegistrationOpenAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        var value = await db.SystemSettings.AsNoTracking().Where(s => s.Key == RegistrationKey).Select(s => s.Value).FirstOrDefaultAsync(ct);
+        return value is null || !string.Equals(value, "false", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Opens or closes the registration on the welcome page.</summary>
+    public static async Task SetRegistrationOpenAsync(AppDbContext db, Actor actor, bool open, CancellationToken ct = default)
+    {
+        UserService.RequireAdmin(actor);
+        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == RegistrationKey, ct);
+        if (row is null)
+        {
+            row = new SystemSetting { Key = RegistrationKey };
+            db.SystemSettings.Add(row);
+        }
+
+        row.Value = open ? "true" : "false";
+        await db.SaveChangesAsync(ct);
+    }
+
     public static async Task<SystemSnapshot> SnapshotAsync(AppDbContext db, CancellationToken ct = default)
     {
         var today = DateTime.UtcNow.AddDays(-1);

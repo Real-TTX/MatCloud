@@ -131,6 +131,8 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Error");
     options.Conventions.AllowAnonymousToPage("/Account/Login");
     options.Conventions.AllowAnonymousToPage("/Account/Setup");
+    options.Conventions.AllowAnonymousToPage("/Account/Register");
+    options.Conventions.AllowAnonymousToPage("/Index");
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
     foreach (var module in CloudModules.All)
     {

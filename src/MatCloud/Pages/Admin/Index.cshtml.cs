@@ -14,6 +14,10 @@ public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
     [BindProperty]
     public string PublicUrl { get; set; } = string.Empty;
 
+    /// <summary>Anybody may create an account on the welcome page.</summary>
+    [BindProperty]
+    public bool RegistrationOpen { get; set; }
+
     public SystemSnapshot Snapshot { get; private set; } = null!;
 
     /// <summary>The public address set by <c>MAT_PUBLIC_URL</c> (then it is not edited here).</summary>
@@ -26,10 +30,18 @@ public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
         UserService.RequireAdmin(Actor);
         Snapshot = await SystemService.SnapshotAsync(Db, HttpContext.RequestAborted);
         PublicUrl = await SystemService.PublicUrlAsync(Db, HttpContext.RequestAborted) ?? string.Empty;
+        RegistrationOpen = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        await SystemService.SetRegistrationOpenAsync(Db, Actor, RegistrationOpen, HttpContext.RequestAborted);
+        if (FixedPublicUrl is not null)
+        {
+            Flash("Gespeichert.");
+            return RedirectToPage();
+        }
+
         var outcome = await SystemService.SetPublicUrlAsync(Db, Actor, PublicUrl, HttpContext.RequestAborted);
         if (!outcome.Ok)
         {
