@@ -638,7 +638,6 @@ a.mc-connect__tile:focus-visible { outline: none; box-shadow: var(--mat-focus-ri
 .mc-do-danger { color: var(--mat-danger-text); }
 .mc-do-star .mat-icon { width: 14px; height: 14px; color: var(--mat-warning); vertical-align: -2px; }
 .mc-do-empty-line { margin: var(--mat-space-2) 0; color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
-.mc-do-viewhint { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0 0 var(--mat-space-3); }
 
 /* views: groups (a section, a day) with a head and their rows */
 .mc-do-view { display: flex; flex-direction: column; gap: var(--mat-space-5); }
@@ -691,9 +690,9 @@ a.mc-connect__tile:focus-visible { outline: none; box-shadow: var(--mat-focus-ri
 .mc-do-due--week { color: var(--mat-info-text); }
 
 /* the round check in the colour of the priority (p1 danger, p2 warning, p3 info, p4 the muted text); the tick shows on hover and when done */
-.mc-do-check--p1 { --mc-do-prio: var(--mat-danger); }
-.mc-do-check--p2 { --mc-do-prio: var(--mat-warning); }
-.mc-do-check--p3 { --mc-do-prio: var(--mat-info); }
+.mc-do-check--p1, .mc-do-prio--p1 { --mc-do-prio: var(--mat-danger); }
+.mc-do-check--p2, .mc-do-prio--p2 { --mc-do-prio: var(--mat-warning); }
+.mc-do-check--p3, .mc-do-prio--p3 { --mc-do-prio: var(--mat-info); }
 .mc-do-check {
   position: relative; display: inline-grid; place-items: center; flex: none;
   width: 20px; height: 20px; padding: 0; border-radius: 50%;
@@ -740,6 +739,129 @@ a.mc-connect__tile:focus-visible { outline: none; box-shadow: var(--mat-focus-ri
 .mc-do-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; max-width: 100%; padding: 0 8px; border: 1px solid var(--mat-border); border-radius: 999px; font-size: var(--mat-fs-sm); background: var(--mat-surface-2); color: var(--mat-text); }
 .mc-do-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-do-chip .mat-icon { width: 14px; height: 14px; flex: none; }
+
+/* the head of a project: its colour, the switch of the view (icons and words; only icons on a phone), the edit button that keeps only its icon on a phone */
+.mc-do-title { display: flex; align-items: center; gap: var(--mat-space-2); }
+.mc-do-title > .mat-icon, .mc-do-title .mc-do-dot .mat-icon { width: 22px; height: 22px; }
+.mc-do-headactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2); }
+.mc-do-viewswitch { display: inline-flex; margin: 0; }
+@media (max-width: 599px) {
+  .mc-do-viewswitch .mat-seg__btn > span, .mc-do-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* the board (_DoBoard): columns side by side that scroll sideways; on a phone a column fills the screen and the board snaps from one to the next */
+.mc-do-board { display: flex; align-items: flex-start; gap: var(--mat-space-3); overflow-x: auto; padding: 0 0 var(--mat-space-3); scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.mc-do-board__col { flex: 0 0 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--mat-space-1); padding: var(--mat-space-2); border-radius: var(--mat-radius-lg); background: var(--mat-surface-2); scroll-snap-align: start; }
+.mc-do-board__col--new { background: none; padding: 0; }
+.mc-do-board__cards { display: flex; flex-direction: column; gap: var(--mat-space-2); min-width: 0; }
+.mc-do-board__head { display: flex; align-items: center; justify-content: space-between; gap: var(--mat-space-2); min-height: 32px; padding: 0 var(--mat-space-1); }
+.mc-do-board__title { margin: 0; font-size: var(--mat-fs-md); font-weight: 650; display: flex; align-items: center; gap: var(--mat-space-2); min-width: 0; overflow-wrap: anywhere; }
+.mc-do-board__newcol { display: flex; align-items: center; justify-content: center; gap: var(--mat-space-2); width: 100%; min-height: 48px; padding: var(--mat-space-2) var(--mat-space-3); border: 1px dashed var(--mat-border-strong); border-radius: var(--mat-radius-lg); background: none; color: var(--mat-text-muted); font: inherit; cursor: pointer; }
+.mc-do-board__newcol:hover { color: var(--mat-accent-text); border-color: var(--mat-accent); }
+.mc-do-board .mc-do-qa { margin-top: 0; }
+@media (max-width: 599px) {
+  .mc-do-board { scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--mat-space-3)); padding: 0 var(--mat-space-3) var(--mat-space-3); scroll-padding: 0 var(--mat-space-3); }
+  .mc-do-board__col { flex-basis: calc(100vw - 2 * var(--mat-space-3) - 24px); }
+}
+/* a card: a task with a line around it; the list of a column is the place a card is dropped, so it keeps some room when it is empty */
+.mc-do-cards { display: flex; flex-direction: column; gap: var(--mat-space-2); min-height: 48px; margin: 0; padding: 0; list-style: none; border: 0; background: transparent; }
+.mc-do-card { border: 1px solid var(--mat-border); border-radius: var(--mat-radius); background: var(--mat-surface); box-shadow: var(--mat-shadow-1); }
+.mc-do-card .mat-item__row { padding-right: var(--mat-space-1); }
+.mc-do-card[data-drag-task] { cursor: grab; }
+.mc-do-card__aside { align-self: flex-start; padding-top: var(--mat-space-1); }
+.mc-do-card__handle { width: 32px; height: 32px; }
+.mc-do-prio { color: var(--mc-do-prio); font-weight: 600; }
+.mc-do-card.is-drag-source, .mc-do-cal__task.is-drag-source { opacity: .35; }
+.mc-do-card.is-picked { outline: 2px solid var(--mat-accent); outline-offset: 1px; }
+.mc-do-drag-ghost { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; margin: 0; list-style: none; box-shadow: var(--mat-shadow-3); cursor: grabbing; opacity: .95; }
+.mc-do-drag-ghost.mc-do-cal__task { background: var(--mat-surface); }
+body[data-do-dragging] { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* the calendar (_DoCalendar): a bar (pages, the period, month or week), the quick add of a day, the grid of the days, the tasks without a date */
+.mc-do-view--calendar, .mc-do-view--board { gap: var(--mat-space-3); }
+.mc-do-cal { display: flex; flex-direction: column; gap: var(--mat-space-3); }
+.mc-do-cal__body { display: flex; flex-direction: column; gap: var(--mat-space-3); }
+.mc-do-cal__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2) var(--mat-space-3); }
+.mc-do-cal__nav { display: inline-flex; align-items: center; gap: var(--mat-space-1); }
+.mc-do-cal__title { margin: 0; font-size: var(--mat-fs-lg); font-weight: 650; flex: 1 1 auto; }
+.mc-do-cal__kw { font-size: var(--mat-fs-sm); font-weight: 400; color: var(--mat-text-muted); margin-left: var(--mat-space-1); }
+.mc-do-cal .mc-do-qa { margin-top: 0; }
+.mc-do-qa__due { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0; font-size: var(--mat-fs-sm); color: var(--mat-text-muted); }
+.mc-do-qa__due .mat-icon { width: 14px; height: 14px; flex: none; }
+.mc-do-cal__grid { display: flex; flex-direction: column; border: 1px solid var(--mat-border); border-radius: var(--mat-radius-lg); overflow: hidden; background: var(--mat-surface); }
+.mc-do-cal__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.mc-do-cal__row + .mc-do-cal__row { border-top: 1px solid var(--mat-border); }
+.mc-do-cal__row--head { background: var(--mat-surface-2); }
+.mc-do-cal__wd { padding: var(--mat-space-1) var(--mat-space-2); font-size: var(--mat-fs-xs); font-weight: 600; color: var(--mat-text-muted); text-transform: uppercase; letter-spacing: .02em; }
+.mc-do-cal__day { position: relative; min-height: 112px; min-width: 0; padding: 2px 4px 6px; display: flex; flex-direction: column; gap: 2px; cursor: copy; }
+.mc-do-cal__day + .mc-do-cal__day { border-left: 1px solid var(--mat-border); }
+.mc-do-cal__day.is-outside { background: var(--mat-surface-2); }
+.mc-do-cal__day.is-outside .mc-do-cal__dnum { color: var(--mat-text-muted); }
+.mc-do-cal__day.is-drop { background: var(--mat-accent-soft); box-shadow: inset 0 0 0 2px var(--mat-accent); }
+.mc-do-cal__dayhead { display: flex; align-items: center; justify-content: space-between; }
+.mc-do-cal__num { display: inline-flex; align-items: center; gap: var(--mat-space-1); min-height: 28px; padding: 0 6px; border-radius: var(--mat-radius); color: var(--mat-text); font-size: var(--mat-fs-sm); text-decoration: none; }
+.mc-do-cal__num:hover { background: var(--mat-surface-3); text-decoration: none; }
+.mc-do-cal__dnum { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; font-weight: 600; }
+.mc-do-cal__day.is-today .mc-do-cal__dnum { background: var(--mat-accent); color: var(--mat-on-accent); }
+.mc-do-cal__dow { color: var(--mat-text-muted); }
+.mc-do-cal__dots { display: none; }
+.mc-do-cal__add { opacity: 0; transition: opacity var(--mat-dur-fast) var(--mat-ease); }
+.mc-do-cal__day:hover .mc-do-cal__add, .mc-do-cal__day:focus-within .mc-do-cal__add { opacity: 1; }
+.mc-do-cal__tasks { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.mc-do-cal__task { display: flex; align-items: flex-start; gap: 4px; min-width: 0; padding: 1px 4px; border-radius: var(--mat-radius-sm); background: color-mix(in srgb, var(--mc-do-prio, var(--mat-text-muted)) 9%, var(--mat-surface)); border: 1px solid color-mix(in srgb, var(--mc-do-prio, var(--mat-text-muted)) 26%, transparent); cursor: grab; }
+.mc-do-cal__task.is-occurrence { opacity: .62; border-style: dashed; cursor: pointer; }
+.mc-do-cal__check { display: inline-flex; padding: 0; margin: 2px 0 0; }
+.mc-do-check--sm { width: 16px; height: 16px; }
+.mc-do-check--sm .mat-icon { width: 10px; height: 10px; }
+.mc-do-cal__mark { display: inline-flex; margin-top: 2px; color: var(--mc-do-prio, var(--mat-text-muted)); }
+.mc-do-cal__mark .mat-icon { width: 14px; height: 14px; }
+.mc-do-cal__link { display: flex; align-items: baseline; gap: 4px; min-width: 0; flex: 1; color: var(--mat-text); text-decoration: none; font-size: var(--mat-fs-xs); line-height: 1.5; }
+.mc-do-cal__link:hover { text-decoration: none; }
+.mc-do-cal__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-do-cal__time { flex: none; color: var(--mat-text-muted); font-variant-numeric: tabular-nums; }
+.mc-do-cal__daylists { display: none; }
+.mc-do-cal__undated { display: flex; flex-direction: column; gap: var(--mat-space-2); padding: var(--mat-space-2) var(--mat-space-3) var(--mat-space-3); border: 1px dashed var(--mat-border-strong); border-radius: var(--mat-radius-lg); }
+.mc-do-cal__undated.is-drop { background: var(--mat-accent-soft); border-color: var(--mat-accent); }
+.mc-do-cal__undated .mc-do-group__head { border-bottom: 0; margin: 0; padding: 0; }
+.mc-do-cal__undated .mc-do-empty-line { margin: 0; }
+.mc-do-cal__tasks--strip { flex-direction: row; flex-wrap: wrap; gap: var(--mat-space-1); }
+.mc-do-cal__tasks--strip:empty { display: none; }
+.mc-do-cal__tasks--strip .mc-do-cal__task { max-width: 260px; padding: 3px 8px; align-items: center; }
+.mc-do-cal__tasks--strip .mc-do-cal__check { margin-top: 0; }
+.mc-do-cal__tasks--strip .mc-do-cal__link { font-size: var(--mat-fs-sm); }
+/* the week: seven columns that grow with their tasks */
+.mc-do-cal--week .mc-do-cal__row--head { display: none; }
+.mc-do-cal--week .mc-do-cal__day { min-height: 280px; }
+.mc-do-cal--week .mc-do-cal__name { white-space: normal; overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .mc-do-cal__add { opacity: 1; }
+  .mc-do-cal__day { cursor: default; }
+  .mc-do-cal__task { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+}
+/* a phone (LIST-14): the month is a compact grid with dots and the chosen day is listed under it; the week is a row per day; nothing scrolls sideways */
+@media (max-width: 719px) {
+  .mc-do-cal__title { flex-basis: 100%; order: -1; }
+  .mc-do-cal--month .mc-do-cal__day { min-height: 0; padding: 2px; align-items: center; cursor: default; }
+  .mc-do-cal--month .mc-do-cal__day + .mc-do-cal__day { border-left: 0; }
+  .mc-do-cal--month .mc-do-cal__row + .mc-do-cal__row { border-top: 0; }
+  .mc-do-cal--month .mc-do-cal__grid .mc-do-cal__tasks, .mc-do-cal--month .mc-do-cal__grid .mc-do-cal__add { display: none; }
+  .mc-do-cal--month .mc-do-cal__dayhead { width: 100%; }
+  .mc-do-cal--month .mc-do-cal__num { flex-direction: column; justify-content: center; gap: 2px; width: 100%; min-height: 48px; padding: 4px 0; }
+  .mc-do-cal--month .mc-do-cal__day.is-selected .mc-do-cal__num { background: var(--mat-accent-soft); }
+  .mc-do-cal--month .mc-do-cal__dots { display: flex; gap: 3px; height: 5px; }
+  .mc-do-cal__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--mc-do-prio, var(--mat-text-muted)); }
+  .mc-do-cal--month .mc-do-cal__wd { text-align: center; padding: var(--mat-space-1) 0; }
+  .mc-do-cal__daylists { display: block; }
+  .mc-do-cal__daylist .mc-do-cal__tasks { gap: var(--mat-space-1); }
+  .mc-do-cal__daylist .mc-do-cal__task { padding: 8px 10px; min-height: 44px; align-items: center; }
+  .mc-do-cal__daylist .mc-do-cal__check { margin-top: 0; }
+  .mc-do-cal__daylist .mc-do-cal__link { font-size: var(--mat-fs-md); }
+  .mc-do-cal--week .mc-do-cal__row { grid-template-columns: 1fr; }
+  .mc-do-cal--week .mc-do-cal__day { min-height: 0; padding: var(--mat-space-2); }
+  .mc-do-cal--week .mc-do-cal__day + .mc-do-cal__day { border-left: 0; border-top: 1px solid var(--mat-border); }
+  .mc-do-cal--week .mc-do-cal__task { padding: 6px 8px; min-height: 40px; }
+  .mc-do-cal--week .mc-do-cal__link { font-size: var(--mat-fs-sm); }
+}
 
 /* the task page, the project form */
 .mc-do-taskhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-3); margin-bottom: var(--mat-space-4); }

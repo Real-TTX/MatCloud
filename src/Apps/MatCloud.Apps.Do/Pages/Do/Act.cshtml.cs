@@ -5,7 +5,7 @@ namespace MatCloud.Apps.Do.Pages.Do;
 
 /// <summary>
 /// The actions of the rows and of the quick add (posted from every page of MatDo, back to where they came from): add, check off, reopen, another day,
-/// delete. do.js sends the check-offs in the background (it then only needs the status); without the script every form works as it is.
+/// a day of the calendar, a card of the board, delete. do.js and do-views.js send them in the background (they then only need the status); without the script every form works as it is.
 /// </summary>
 public sealed class ActModel : DoPageModel
 {
@@ -40,6 +40,14 @@ public sealed class ActModel : DoPageModel
         };
         return Quiet(await DoBook.SetDueAsync(Db, Actor, id, due, DoClock.Now, HttpContext.RequestAborted));
     }
+
+    /// <summary>A task dropped on a day of the calendar (exactly that day, time and repetition stay) or on "Ohne Datum" (empty: the date goes).</summary>
+    public async Task<IActionResult> OnPostDayAsync(string? id, string? day)
+        => Quiet(await DoBook.SetDueAsync(Db, Actor, id, DoText.ParseIso(day), DoClock.Now, HttpContext.RequestAborted, exact: true));
+
+    /// <summary>A card of the board put down: its section (empty: none) and the order of its column (the ids of the cards, top first).</summary>
+    public async Task<IActionResult> OnPostMoveAsync(string? id, string? sectionId, string[]? order)
+        => Quiet(await DoBook.MoveTaskAsync(Db, Actor, id, sectionId, order, DoClock.Now, HttpContext.RequestAborted));
 
     public async Task<IActionResult> OnPostDeleteAsync(string? id)
     {

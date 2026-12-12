@@ -32,7 +32,7 @@
             <div class="mat-card__body mat-form">
                 <mc-field name="Name" label="Name" required value="@Model.Name" maxlength="60" msg-required="Bitte einen Namen eingeben." full autofocus="@isNew" />
                 <mc-field name="Color" label="Farbe" kind="select" value="@Model.Color" options="colors" />
-                <mc-field name="View" label="Ansicht in den Apps" kind="select" value="@Model.View" options="views" hint="Wie MatDo auf PC, Mac und iPhone das Projekt zeigt. Hier steht es immer als Liste." />
+                <mc-field name="View" label="Ansicht" kind="select" value="@Model.View" options="views" hint="Liste, Board oder Kalender – hier und in MatDo auf PC, Mac und iPhone gleich." />
                 <mc-field name="IsFavorite" label="Favorit (oben im Menü)" kind="switch" value="@Model.IsFavorite" />
                 @if (!isNew)
                 {

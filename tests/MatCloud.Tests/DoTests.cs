@@ -112,6 +112,56 @@ public sealed class DoTests
         Assert.Equal(CloudApps.Do, Menu.AreaOf("/Do/Task"));
     }
 
+    [Fact]
+    public void The_board_has_a_column_per_section_and_cards_of_the_top_tasks()
+    {
+        var list = Sample();
+        var board = DoViews.Board(list, list.Project("p1")!);
+        Assert.Equal([("none", "Ohne Abschnitt"), ("s1", "Garten")], board.Select(c => (c.Key, c.Name)));
+        Assert.Equal(["Zahnarzt", "Einkaufen"], board[0].Cards.Select(r => r.Task.Content));
+        Assert.Equal(1, board[0].Cards[1].SubTasks);
+        Assert.Equal(["Steuer"], board[1].Cards.Select(r => r.Task.Content));
+
+        var (dated, undated) = DoViews.Calendar(list, list.Project("p1")!);
+        Assert.Equal(["Zahnarzt", "Einkaufen", "Milch", "Steuer"], dated.Select(r => r.Task.Content));
+        Assert.Empty(undated);
+    }
+
+    [Fact]
+    public void The_calendar_places_the_tasks_like_MatDos_ProjectCalendar()
+    {
+        // December 2026: Tuesday the 1st to Thursday the 31st – the grid runs from Monday 30 November to Sunday 3 January
+        Assert.Equal((new DateOnly(2026, 11, 30), new DateOnly(2027, 1, 3)), DoCalendar.Range(DoCalendar.Month, Today));
+        Assert.Equal((new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)), DoCalendar.Range(DoCalendar.Week, Today));
+        Assert.Equal(new DateOnly(2027, 1, 1), DoCalendar.Step(DoCalendar.Month, Today, 1));
+        Assert.Equal(new DateOnly(2026, 12, 5), DoCalendar.Step(DoCalendar.Week, Today, -1));
+        Assert.Equal(50, DoCalendar.WeekNumber(Today));
+        Assert.Equal(DoCalendar.Month, DoCalendar.ModeOf("quatsch"));
+
+        // the later dates of a repeating task: by its rule, until its end, none for a rule that counts from the check-off
+        var from = new DateOnly(2026, 11, 30);
+        var to = new DateOnly(2027, 1, 3);
+        Assert.Equal([new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 28)], DoCalendar.Occurrences("w:1:1", new DateOnly(2026, 12, 14), from, to));
+        Assert.Equal([new DateOnly(2026, 12, 21)], DoCalendar.Occurrences(UntilRule, new DateOnly(2026, 12, 14), from, to));
+        Assert.Empty(DoCalendar.Occurrences(FromDoneRule, new DateOnly(2026, 12, 14), from, to));
+        Assert.Empty(DoCalendar.Occurrences(null, new DateOnly(2026, 12, 14), from, to));
+
+        var list = DoList.From([
+            Item(DoList.TaskCollection, "a", """{"id":"a","projectId":"inbox","content":"Müll","dueDate":"2026-12-14","recurrence":"w:1:1"}"""),
+            Item(DoList.TaskCollection, "b", """{"id":"b","projectId":"inbox","content":"Arzt","dueDate":"2026-12-14","dueTime":"08:30","priority":3}"""),
+            Item(DoList.TaskCollection, "c", """{"id":"c","projectId":"inbox","content":"Irgendwann"}"""),
+        ], 1);
+        var (dated, undated) = DoViews.Calendar(list, list.Inbox);
+        var days = DoCalendar.Days(DoCalendar.Month, Today, Today, dated);
+        Assert.Equal(35, days.Count);
+        Assert.False(days[0].InPeriod);
+        Assert.True(days.Single(d => d.Date == Today).IsToday);
+        // a task with a time comes first; the later Mondays show the repeating task as a date of it, not the task itself
+        Assert.Equal([("Arzt", false), ("Müll", false)], days.Single(d => d.Date == new DateOnly(2026, 12, 14)).Items.Select(i => (i.Row.Task.Content, i.Occurrence)));
+        Assert.Equal([("Müll", true)], days.Single(d => d.Date == new DateOnly(2026, 12, 28)).Items.Select(i => (i.Row.Task.Content, i.Occurrence)));
+        Assert.Equal(["Irgendwann"], undated.Select(r => r.Task.Content));
+    }
+
     // ---- against PostgreSQL ----
 
     [DbFact]
@@ -255,6 +305,53 @@ public sealed class DoTests
     }
 
     [DbFact]
+    public async Task A_card_moves_on_the_board_a_task_onto_a_day_and_the_view_is_the_projects()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var anna = await test.AddUserAsync("anna");
+        var browser = Browser(anna);
+        var pid = (await DoBook.SaveProjectAsync(test.NewContext(), browser, null, new ProjectFields("Umzug", "#246fe0", false, false, ProjectViews.List), null, 0, Now)).Value!.Id;
+        Assert.True((await DoBook.AddSectionAsync(test.NewContext(), browser, pid, "Erledigen", Now)).Ok);
+        var section = (await DoBook.LoadAsync(test.NewContext(), browser)).Project(pid)!.Sections.Single().Id;
+        var a = (await DoBook.QuickAddAsync(test.NewContext(), browser, "Kisten #Umzug", null, Today, Now)).Value!;
+        var b = (await DoBook.QuickAddAsync(test.NewContext(), browser, "Strom ummelden #Umzug /Erledigen", null, Today, Now)).Value!;
+        var child = (await DoBook.QuickAddAsync(test.NewContext(), browser, "Klebeband", new QuickAddDefaults(ParentId: a), Today, Now)).Value!;
+
+        // the card goes into the other column above the one there: its sub-task along, the column in its new order
+        Assert.True((await DoBook.MoveTaskAsync(test.NewContext(), browser, a, section, [a, b], Now)).Ok);
+        var list = await DoBook.LoadAsync(test.NewContext(), browser);
+        Assert.Equal((section, section), (list.Task(a)!.SectionId, list.Task(child)!.SectionId));
+        Assert.Equal((0, 1), (list.Task(a)!.SortOrder, list.Task(b)!.SortOrder));
+        Assert.Equal(["Kisten", "Strom ummelden"], DoViews.Board(list, list.Project(pid)!)[1].Cards.Select(r => r.Task.Content));
+
+        // a sub-task moved on its own leaves its parent; a section that is gone is refused; nothing changed writes nothing
+        Assert.True((await DoBook.MoveTaskAsync(test.NewContext(), browser, child, null, [child], Now)).Ok);
+        list = await DoBook.LoadAsync(test.NewContext(), browser);
+        Assert.Equal((null, null), (list.Task(child)!.ParentId, list.Task(child)!.SectionId));
+        Assert.False((await DoBook.MoveTaskAsync(test.NewContext(), browser, a, "gone", null, Now)).Ok);
+        var before = list.Latest;
+        Assert.True((await DoBook.MoveTaskAsync(test.NewContext(), browser, a, section, [a, b], Now)).Ok);
+        Assert.Equal(before, (await DoBook.LoadAsync(test.NewContext(), browser)).Latest);
+
+        // dropped on a day: exactly that day, time and rule stay (a repeating task moves only this date); on "Ohne Datum" all of it goes
+        var weekly = (await DoBook.QuickAddAsync(test.NewContext(), browser, "Gießen jeden Montag 18 Uhr #Umzug", null, Today, Now)).Value!;
+        Assert.True((await DoBook.SetDueAsync(test.NewContext(), browser, weekly, new DateOnly(2026, 12, 16), Now, exact: true)).Ok);
+        var moved = (await DoBook.LoadAsync(test.NewContext(), browser)).Task(weekly)!;
+        Assert.Equal((new DateOnly(2026, 12, 16), new TimeOnly(18, 0), "w:1:1"), (moved.DueDate, moved.DueTime, moved.Recurrence));
+        Assert.True((await DoBook.SetDueAsync(test.NewContext(), browser, weekly, null, Now, exact: true)).Ok);
+        moved = (await DoBook.LoadAsync(test.NewContext(), browser)).Task(weekly)!;
+        Assert.Equal(((DateOnly?)null, (TimeOnly?)null, (string?)null), (moved.DueDate, moved.DueTime, moved.Recurrence));
+
+        // the view is the project's (every device reads it); the inbox has one too; an unknown one is refused
+        Assert.True((await DoBook.SetViewAsync(test.NewContext(), browser, pid, ProjectViews.Calendar, Now)).Ok);
+        Assert.True((await DoBook.SetViewAsync(test.NewContext(), browser, DoList.InboxId, ProjectViews.Board, Now)).Ok);
+        Assert.False((await DoBook.SetViewAsync(test.NewContext(), browser, pid, "gantt", Now)).Ok);
+        var items = (await SyncService.ChangesAsync(test.NewContext(), Device(anna), CloudApps.Do, 0, 100)).Items;
+        Assert.Equal(ProjectViews.Calendar, Read<TaskProject>(items.Single(i => i.Key == pid)).View);
+        Assert.Equal(ProjectViews.Board, Read<TaskProject>(items.Single(i => i.Key == DoList.InboxId)).View);
+    }
+
+    [DbFact]
     public async Task Only_the_browser_of_the_account_reaches_the_pages_and_only_while_the_app_is_on()
     {
         await using var test = await TestDatabase.CreateAsync();
@@ -311,6 +408,34 @@ public sealed class DoTests
         Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(check)).StatusCode);
         Assert.Contains("Steuererklärung", WebUtility.HtmlDecode(await browser.GetStringAsync("/Do/Completed")));
 
+        // the view of the inbox: the board (a column, the handle of a card), the calendar (a month, a week, the quick add on a day without the script)
+        var inbox = await browser.GetStringAsync("/Do/Inbox");
+        Assert.Contains("aria-pressed=\"true\" aria-label=\"Liste\"", inbox);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync("/Do/Inbox?handler=View", Form(inbox, ("view", "board")))).StatusCode);
+        inbox = await browser.GetStringAsync("/Do/Inbox");
+        Assert.Contains("data-board-list", inbox);
+        Assert.Contains("Spalte hinzufügen", WebUtility.HtmlDecode(inbox));
+        Assert.Contains("do-views.js", inbox);
+        await browser.PostAsync("/Do/Act?handler=Add", Form(inbox, ("Text", "Fenster putzen"), ("ReturnUrl", "/Do/Inbox"), ("ProjectId", "inbox")));
+        inbox = await browser.GetStringAsync("/Do/Inbox");
+        var card = Regex.Match(inbox, "data-task=\"([0-9a-f-]{36})\"[^>]*data-drag-task=\"board\"").Groups[1].Value;
+        Assert.NotEmpty(card);
+        var move = new HttpRequestMessage(HttpMethod.Post, "/Do/Act?handler=Move") { Content = Form(inbox, ("id", card), ("sectionId", ""), ("order", card)) };
+        move.Headers.Add("X-Requested-With", "fetch");
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(move)).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.PostAsync("/Do/Inbox?handler=View", Form(inbox, ("view", "calendar")))).StatusCode);
+        var calendar = WebUtility.HtmlDecode(await browser.GetStringAsync("/Do/Inbox?cal=month&date=2026-12-01&add=2026-12-18"));
+        Assert.Contains("Dezember 2026", calendar);
+        Assert.Contains("data-day=\"2026-11-30\"", calendar);
+        Assert.Contains("Am Freitag, 18. Dezember", calendar);
+        Assert.Contains("Fenster putzen", calendar);
+        var day = new HttpRequestMessage(HttpMethod.Post, "/Do/Act?handler=Day") { Content = Form(inbox, ("id", card), ("day", "2026-12-18")) };
+        day.Headers.Add("X-Requested-With", "fetch");
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(day)).StatusCode);
+        var week = WebUtility.HtmlDecode(await browser.GetStringAsync("/Do/Inbox?cal=week&date=2026-12-18"));
+        Assert.Contains("KW 51", week);
+        Assert.Matches("data-day=\"2026-12-18\"[\\s\\S]*?Fenster putzen[\\s\\S]*?data-day=\"2026-12-19\"", week);
+
         foreach (var path in new[] { "/Do/Projects", "/Do/ProjectEdit", "/Do/Labels", "/Do/LabelEdit", "/Do/Search?q=x", "/Do/Add", "/Do/ProjectEdit?id=inbox" })
         {
             Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync(path)).StatusCode);
@@ -329,6 +454,12 @@ public sealed class DoTests
     }
 
     // ---- helpers ----
+
+    /// <summary>Every week on Monday, until 24 December 2026 (MatDo's form of an end date).</summary>
+    private const string UntilRule = "w:1:1;u=2026-12-24";
+
+    /// <summary>Every 3 days, counted from the check-off.</summary>
+    private const string FromDoneRule = "d:3;c";
 
     private static DoList Sample()
     {

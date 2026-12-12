@@ -5,7 +5,7 @@
    - The quick add ([data-do-quickadd]): while the line is typed, /live/do/parse says what MatDo's parser understood – the chips under the field and the
      marks in a mirror behind the text. Enter adds (Shift+Enter: a new line), Escape closes. After an add the same editor opens again for the next task.
    - Live: the page ([data-live], data-live-revision) waits on /live/do/revision?since=N; a newer revision loads the page again and replaces its parts
-     ([data-live-part="key"]) – never while the person is typing in a quick add or a dialog is open. Offline it waits for "online"; after a sign-out (401)
+     ([data-live-part="key"]) – never while the person is typing in a quick add, drags a task (do-views.js) or a dialog is open. Offline it waits for "online"; after a sign-out (401)
      it stops. */
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
   }
 
   function busy() {
-    return typing() || !!document.querySelector('dialog[open], .mat-menu:not([hidden])');
+    return typing() || document.body.hasAttribute('data-do-dragging') || !!document.querySelector('dialog[open], .mat-menu:not([hidden])');
   }
 
   function refresh() {
@@ -87,6 +87,9 @@
         .then(next);
     })();
   }
+
+  // the board and the calendar (do-views.js) load the parts again after a move
+  window.MatCloudDo = { refresh: function () { return refresh().catch(function () { /* the loop tries again */ }); } };
 
   // ---- the actions of a row ----
 

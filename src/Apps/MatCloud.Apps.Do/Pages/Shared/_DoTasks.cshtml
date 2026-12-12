@@ -3,8 +3,10 @@
     A list of tasks (MatDesign LIST-15: rows that are ticked off one by one), like MatDo's: the round check in the colour of the priority (a form: it works
     without the script; do.js sends it in the background and lets the row go), the task as a link to its page (title, the first line of the description,
     date or repetition, deadline, sub-tasks, comments, labels), the project at the right. A sub-task stands indented under its task (data-depth).
+    A column of the board (Model.Board) has cards: the priority written out, always the handle (do-views.js moves a card by it – with a mouse by the
+    whole card – into another column or another place), the list is there when it is empty too, so a card can be dropped into it.
 *@
-@if (Model.Rows.Count == 0)
+@if (Model.Rows.Count == 0 && !Model.Board)
 {
     if (Model.Empty is not null)
     {
@@ -13,13 +15,16 @@
 }
 else
 {
-    <ul class="mat-itemlist mat-itemlist--lines-inset mc-do-tasks" aria-label="@(Model.Label ?? "Aufgaben")">
+    <ul class="mat-itemlist @(Model.Board ? "mc-do-cards" : "mat-itemlist--lines-inset") mc-do-tasks" aria-label="@(Model.Label ?? "Aufgaben")"
+        @Html.Raw(Model.Board ? $"data-board-list data-section=\"{System.Net.WebUtility.HtmlEncode(Model.Section ?? "")}\"" : "")>
         @foreach (var r in Model.Rows)
         {
             var t = r.Task;
             var desc = t.Description?.Split('\n', 2)[0].Trim();
             var readOnly = DoList.IsReadOnly(t);
-            <li class="mat-item mat-item--top mc-do-task @(t.IsCompleted ? "is-done" : "")" data-task="@t.Id" data-depth="@Math.Min(r.Depth, 4)">
+            var card = Model.Board && !t.IsCompleted && !readOnly;
+            <li class="mat-item mat-item--top mc-do-task @(t.IsCompleted ? "is-done" : "") @(Model.Board ? "mc-do-card" : "")" data-task="@t.Id" data-depth="@Math.Min(r.Depth, 4)"
+                @Html.Raw(card ? "data-drag-task=\"board\"" : "")>
                 <div class="mat-item__row">
                     <form class="mc-do-task__check" method="post" action="/Do/Act?handler=@(t.IsCompleted ? "Reopen" : "Complete")" data-do-toggle>
                         @Html.AntiForgeryToken()
@@ -36,6 +41,10 @@ else
                                 <span class="mc-do-task__desc">@desc</span>
                             }
                             <span class="mc-do-task__meta">
+                                @if (Model.Board && t.Priority is >= 1 and <= 3)
+                                {
+                                    <span class="mc-do-meta mc-do-prio mc-do-prio--p@(t.Priority)" title="@DoText.Priority(t.Priority)">@Ui.Icon("flag")P@(t.Priority)</span>
+                                }
                                 @if (t.DueDate is { } due && (Model.ShowDate || t.DueTime is not null || t.Recurrence is not null))
                                 {
                                     <span class="mc-do-meta mc-do-due @(t.IsCompleted ? "" : DoText.DueClass(due, Model.Today))">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? DoText.Due(due, t.DueTime, Model.Today) : t.DueTime is { } tm ? DoText.Time(tm) : DoText.Repeat(t.Recurrence))</span>
@@ -67,7 +76,13 @@ else
                             <span class="mc-do-task__project"><span>@r.ProjectName</span><span class="mc-do-dot @(r.InInbox ? "" : DoText.ColorClass(r.Project.Color))" aria-hidden="true">@Ui.Icon(r.InInbox ? "inbox" : "hash")</span></span>
                         }
                     </a>
-                    @if (!t.IsCompleted && !readOnly && (t.DueDate is null || t.DueDate <= Model.Today))
+                    @if (card)
+                    {
+                        <div class="mat-item__aside mc-do-card__aside">
+                            <button type="button" class="mat-item__handle mc-do-card__handle" data-board-handle aria-label="Verschieben: @t.Content" aria-describedby="mc-do-board-help">@Ui.Icon("grip")</button>
+                        </div>
+                    }
+                    else if (!Model.Board && !t.IsCompleted && !readOnly && (t.DueDate is null || t.DueDate <= Model.Today))
                     {
                         <div class="mat-item__aside mc-do-task__aside">
                             <form method="post" action="/Do/Act?handler=Due" data-do-quiet>

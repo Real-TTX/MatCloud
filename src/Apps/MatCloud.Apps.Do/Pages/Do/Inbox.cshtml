@@ -3,11 +3,12 @@
 @{
     var name = DoList.NameOf(Model.Project);
     ViewData["Title"] = name;
-    ViewData["PageSub"] = Model.Open == 1 ? "1 offene Aufgabe" : $"{Model.Open} offene Aufgaben";
+    ViewData["OwnHead"] = true;
     ViewData["Crumbs"] = Model.Project.IsInbox
         ? new List<(string, string?)> { ("Aufgaben", "/Do"), ("Eingang", null) }
         : new List<(string, string?)> { ("Aufgaben", "/Do"), ("Projekte", "/Do/Projects"), (name, null) };
-    ViewData["Width"] = "narrow";
+    // the list reads best narrow; the board and the calendar need the width
+    ViewData["Width"] = Model.View == ProjectViews.List ? "narrow" : "wide";
 }
 
 @section TopActions {
@@ -18,4 +19,8 @@
 
 @section Scripts {
     <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+    @if (Model.View != ProjectViews.List)
+    {
+        <script src="~/_content/MatCloud.Apps.Do/js/do-views.js" asp-append-version="true"></script>
+    }
 }

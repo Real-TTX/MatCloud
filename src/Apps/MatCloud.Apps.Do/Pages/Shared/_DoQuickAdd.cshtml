@@ -23,6 +23,10 @@
             <textarea class="mc-do-qa__text" id="@id-text" name="Text" rows="1" maxlength="2000" required placeholder="@Model.Placeholder"
                       aria-label="Aufgabe" aria-describedby="@id-chips @id-hint" autocomplete="off" spellcheck="true" data-do-qa-input></textarea>
         </div>
+        @if (Model.ShowDue)
+        {
+            <p class="mc-do-qa__due" data-do-qa-due data-none="Ohne Datum – außer der Text nennt eins.">@Ui.Icon("calendar")<span data-do-qa-due-text>@(d.DueDate is { } on ? $"Am {DoText.Long(on)} – außer der Text nennt ein anderes Datum." : "Ohne Datum – außer der Text nennt eins.")</span></p>
+        }
         <div class="mc-do-qa__chips" id="@id-chips" aria-live="polite" data-do-qa-chips></div>
         <p class="mat-hint mc-do-qa__hint" id="@id-hint">Datum, Uhrzeit und Wiederholung in Worten, #Projekt, /Abschnitt, @@Label, p1–p4, {Frist}.</p>
         <div class="mat-btn-row mat-btn-row--plain mc-do-qa__foot">

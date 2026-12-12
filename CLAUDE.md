@@ -43,7 +43,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   MatDo's `TaskRules`, the quick add is MatDo's parser – both, and the records, are the NuGet package **MatDo.Domain** (MatDo `src/MatDo.Domain`, GitHub
   Packages; MatDesign `docs/DOMAIN-PACKAGES.md`), version `MatDoDomainVersion` in `Directory.Build.props`. Never copied here: a change of the domain is made
   in MatDo, published as a new version, then raised here. `nuget.config` reads `NUGET_AUTH_TOKEN` (CI: the workflow's token, in the image the build secret
-  `nuget_auth_token`; a computer: a token with read:packages, e.g. `gh auth token` after `gh auth refresh -s read:packages`). Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
+  `nuget_auth_token`; a computer: a token with read:packages, e.g. `gh auth token` after `gh auth refresh -s read:packages`). A project (the inbox too) shows itself in its view – list, board (a column per section, cards by drag and drop or the keyboard: `DoBook.MoveTaskAsync`) or calendar (month/week, `DoCalendar` = a port of MatDo's `ProjectCalendar`: change both; a dropped task: `SetDueAsync(exact: true)`) – switched at the top (`SetViewAsync`), the same on every device. Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
   `/Do/LabelEdit`, `/Do/Search`, `/Do/Completed`, `/Do/Task` (fields, sub-tasks, comments, history), `/Do/Add`, `/Do/Act` (the row actions); 404 while the
   app is off (the switcher leaves the menu out); browser only, never a device.
 - **Apps in the general sync** (everything else, ThixNote first): no code here. They keep items of their own choosing (collection + key + data) and
@@ -174,13 +174,15 @@ src/Apps/MatCloud.Apps.Contacts (Razor class library) the module ThixContacts: C
                             Groups, Group, Import, Duplicates, Merge; ContactsPages.cs), Pages/Shared (_ContactsMenu, _ContactsTopActions); wwwroot/js/contacts.js
 src/Apps/MatCloud.Apps.Do   (Razor class library) the module MatDo, no tables: DoModule (UsesGeneralSync); Business/ DoList (the cloud list read from the
                             items: projects, labels, tasks, settings, the inbox – stored or the new one stamped 1970 –, stamps, ItemOf/Hash), DoViews (Heute,
-                            Demnächst, project tree with sections, label, search, Erledigt, counts: pure), DoBook (RequireAsync: browser + app on; load,
-                            wait, preview, quick add, save task merged per field, complete/reopen, due, delete, comments, projects, sections, labels – every
+                            Demnächst, project tree with sections, board, calendar rows, label, search, Erledigt, counts: pure), DoCalendar (the month or week of a
+                            project's calendar, the later dates of a repeating task: a port of MatDo's ProjectCalendar), DoBook (RequireAsync: browser + app on; load,
+                            wait, preview, quick add, save task merged per field, complete/reopen, due (exact for the calendar), move a card, the view, delete, comments, projects, sections, labels – every
                             change through SyncService.ChangeAsync), DoText (German dates, the palette's colours as classes, views); the domain is the
                             package MatDo.Domain (parser, records, RecordFormat, TaskRules); Api/DoEndpoints (/live/do: revision, parse); Pages/Do (DoPages.cs: DoPageModel – 404 while the app
                             is off –, the models of the partials; Index = Heute, Inbox/Project, Upcoming, Projects, ProjectEdit, Labels, Label, LabelEdit,
-                            Search, Completed, Task, Add, Act), Pages/Shared (_DoMenu, _DoTopActions, _DoTasks, _DoQuickAdd, _DoProject); wwwroot/js/do.js
-                            (row actions in the background, the quick add's chips and marks from /live/do/parse, Enter/Escape, live parts)
+                            Search, Completed, Task, Add, Act), Pages/Do/_DoProject + _DoBoard + _DoCalendar (the views of a project), Pages/Shared (_DoMenu, _DoTopActions, _DoTasks, _DoQuickAdd); wwwroot/js/do.js
+                            (row actions in the background, the quick add's chips and marks from /live/do/parse, Enter/Escape, live parts), do-views.js (the board:
+                            cards by pointer and keyboard; the calendar: tasks onto a day, the quick add on a day, the phone's month)
 src/MatCloud                the host: Program (composition: modules, MatPlatform, MatIdentity, cookie, rate limit, body limit), Modules.cs (the list of
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security

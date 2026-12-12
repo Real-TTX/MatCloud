@@ -1,0 +1,33 @@
+@model MatCloud.Apps.Do.Pages.Do.ProjectModel
+@using MatCloud.Apps.Do.Pages.Do
+@*
+    The board of a project (its view "board", like MatDo's and Todoist's – ThixDo CONCEPT.md › Board): a column for the tasks without a section, then one
+    per section, side by side (on a phone one column fills the screen and the board snaps from column to column). A card is a top task (_DoTasks with
+    Board: the check, title, date, priority, labels, its sub-tasks counted). do-views.js moves a card by its handle (with a mouse by the whole card): into
+    another column = another section, its sub-tasks along (/Do/Act?handler=Move), within a column = the order. With the keyboard: Space or Enter on the
+    handle picks the card up, the arrow keys move it (left/right: the next column), Space or Enter puts it down, Escape takes it back. A new task in a
+    column is the column's quick add; a new column is a new section (the dialog of _DoProject).
+    The cards of a column are a live part: a change on a device shows here without a reload (not while a card is dragged or a quick add is typed in).
+*@
+@{
+    var p = Model.Project;
+}
+<p class="mat-sr-only" id="mc-do-board-help">Leertaste nimmt eine Karte auf, die Pfeiltasten verschieben sie (links und rechts: in die Nachbarspalte), Leertaste legt sie ab, Escape bricht ab.</p>
+<div class="mc-do-board" data-board aria-label="Board">
+    @foreach (var col in Model.Board)
+    {
+        var hid = "h-" + col.Key;
+        <section class="mc-do-board__col" aria-labelledby="@hid" data-board-col>
+            <div class="mc-do-board__cards" data-live-part="@col.Key">
+                <div class="mc-do-board__head">
+                    <h2 class="mc-do-board__title" id="@hid"><span data-board-name>@col.Name</span> <span class="mc-do-group__count" data-board-count>@col.Cards.Count</span></h2>
+                </div>
+                <partial name="_DoTasks" model="@(new DoTaskListModel(col.Cards, Model.Today, Model.ReturnUrl, ShowProject: false, Label: col.Name, Board: true, Section: col.Section?.Id))" />
+            </div>
+            <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-" + col.Key, Model.ReturnUrl, new QuickAddDefaults(ProjectId: p.Id, SectionId: col.Section?.Id), AddLabel: "Karte hinzufügen"))" />
+        </section>
+    }
+    <div class="mc-do-board__col mc-do-board__col--new">
+        <button type="button" class="mc-do-board__newcol" data-dialog-open="do-section">@Ui.Icon("plus")<span>Spalte hinzufügen …</span></button>
+    </div>
+</div>

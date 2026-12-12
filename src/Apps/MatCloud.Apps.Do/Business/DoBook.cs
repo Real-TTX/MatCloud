@@ -65,6 +65,9 @@ public static class DoBook
     public const int MaxNameLength = 60;
     public const int MaxCommentLength = 10_000;
 
+    /// <summary>At most this many ids in the order of a column of the board.</summary>
+    public const int MaxOrder = 2000;
+
     private const string ReadOnlyText = "Das hat eine neuere Version von MatDo geschrieben – hier kann es nur gelesen werden.";
 
     // ---- reading ----
@@ -359,8 +362,13 @@ public static class DoBook
             return Outcome<string>.Success(task.ParentId ?? string.Empty);
         });
 
-    /// <summary>Another date (null: none, also no time and no repetition); a repeating task keeps its rule from the new date (ThixDo's <c>SetDueAsync</c>).</summary>
-    public static Task<Outcome<string>> SetDueAsync(AppDbContext db, Actor actor, string? id, DateOnly? due, DateTimeOffset now, CancellationToken ct = default)
+    /// <summary>
+    /// Another date (null: none, also no time and no repetition); a repeating task keeps its rule from the new date (ThixDo's <c>SetDueAsync</c>). With
+    /// <paramref name="exact"/> (a task dropped on a day of the calendar) the task gets exactly that day and keeps its time and rule: a repeating task moves
+    /// only this date (MatDo's <c>SetDueAsync</c>, ThixDo CONCEPT.md › Calendar).
+    /// </summary>
+    public static Task<Outcome<string>> SetDueAsync(AppDbContext db, Actor actor, string? id, DateOnly? due, DateTimeOffset now, CancellationToken ct = default,
+        bool exact = false)
         => ChangeAsync(db, actor, now, ct, (list, writer) =>
         {
             if (Writable(list.Task(id)) is { Ok: false } bad)
@@ -368,8 +376,107 @@ public static class DoBook
                 return bad;
             }
 
-            writer.Put(WithDue(list.Task(id)!, due));
+            var task = list.Task(id)!;
+            var changed = exact && due is not null ? task with { DueDate = due } : WithDue(task, due);
+            if (changed != task)
+            {
+                writer.Put(changed);
+            }
+
             return Outcome<string>.Success(id!);
+        });
+
+    /// <summary>
+    /// A card of the board put down (ThixDo CONCEPT.md › Board): into a section of its project (null: none) with its sub-tasks – a sub-task moved on its
+    /// own leaves its parent –, then the order of that column (<paramref name="order"/>: the ids of its cards, top first; others are left alone).
+    /// </summary>
+    public static Task<Outcome<string>> MoveTaskAsync(AppDbContext db, Actor actor, string? id, string? sectionId, IReadOnlyList<string>? order, DateTimeOffset now,
+        CancellationToken ct = default)
+        => ChangeAsync(db, actor, now, ct, (list, writer) =>
+        {
+            if (Writable(list.Task(id)) is { Ok: false } bad)
+            {
+                return bad;
+            }
+
+            if (order is { Count: > MaxOrder })
+            {
+                return Outcome<string>.Fail("Zu viele Aufgaben auf einmal.");
+            }
+
+            var task = list.Task(id)!;
+            var project = list.ProjectOf(task);
+            sectionId = Blank(sectionId);
+            if (sectionId is not null && project.Sections.All(s => s.Id != sectionId))
+            {
+                return Outcome<string>.Fail("Den Abschnitt gibt es nicht mehr – er wurde auf einem anderen Gerät gelöscht.");
+            }
+
+            var changes = new Dictionary<string, TaskItem>(StringComparer.Ordinal);
+            TaskItem Current(TaskItem t) => changes.GetValueOrDefault(t.Id) ?? t;
+            if (task.SectionId != sectionId || task.ParentId is not null)
+            {
+                changes[task.Id] = task with { SectionId = sectionId, ParentId = null };
+                foreach (var child in TaskRules.DescendantsOf(task.Id, list.Tasks).Where(t => !DoList.IsReadOnly(t) && t.SectionId != sectionId))
+                {
+                    changes[child.Id] = child with { SectionId = sectionId };
+                }
+            }
+
+            var position = 0;
+            foreach (var other in (order ?? []).Select(list.Task).OfType<TaskItem>().Distinct())
+            {
+                var at = Current(other);
+                if (DoList.IsReadOnly(at) || at.IsCompleted || list.ProjectOf(at).Id != project.Id || at.SectionId != sectionId || at.ParentId is not null)
+                {
+                    continue;
+                }
+
+                if (at.SortOrder != position)
+                {
+                    changes[at.Id] = at with { SortOrder = position };
+                }
+
+                position++;
+            }
+
+            foreach (var changed in changes.Values)
+            {
+                writer.Put(changed);
+            }
+
+            return Outcome<string>.Success(task.Id);
+        });
+
+    /// <summary>
+    /// The view of a project (list, board, calendar): the project's own, so every device and member sees it (ThixDo CONCEPT.md); the inbox has one too.
+    /// A view this MatCloud does not know stays while the person keeps the list.
+    /// </summary>
+    public static Task<Outcome<string>> SetViewAsync(AppDbContext db, Actor actor, string? id, string? view, DateTimeOffset now, CancellationToken ct = default)
+        => ChangeAsync(db, actor, now, ct, (list, writer) =>
+        {
+            if (list.Project(id) is not { } project)
+            {
+                return Outcome<string>.Missing();
+            }
+
+            if (DoList.IsReadOnly(project))
+            {
+                return Outcome<string>.Fail(ReadOnlyText);
+            }
+
+            if (!ProjectViews.IsKnown(view))
+            {
+                return Outcome<string>.Fail("Diese Ansicht gibt es nicht.");
+            }
+
+            if (ProjectViews.Of(project.View) != view)
+            {
+                writer.Put(project with { View = view! });
+                writer.EnsureInbox(project);
+            }
+
+            return Outcome<string>.Success(project.Id);
         });
 
     /// <summary>Every overdue task onto today.</summary>

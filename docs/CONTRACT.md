@@ -168,10 +168,13 @@ the same items; nothing changed for the devices (no new route, no new field). Wh
   change wins); `contentHash` = SHA-256 hex of the compact text, as ThixDo computes it; `source` = `Web`.
 - every change is made under the lock of the account's stream from the records as they are then: the task page sends the fields it showed and merges per
   field (a field the person changed wins, every other field stays what a device wrote; CONCEPT.md › Conflicts); a check-off, a reopen, a new comment
-  start from the current record. The rules are ThixDo's own code (a copy: `TaskRules`, the parser).
+  start from the current record. The rules are MatDo's own code (the package MatDo.Domain: `TaskRules`, the parser).
 - the first task into the inbox of a list that has none writes the inbox `projects/inbox` stamped 1970-01-01, so the inbox of any device wins over it.
 - deleting is a tombstone (a task with its sub-tasks, a project with its tasks); a label deleted is taken out of its tasks.
 - a record of a higher `formatVersion` is shown, never written.
+- the board and the calendar change only what ThixDo changes for them: a card put down gets a `sectionId` (its sub-tasks too; a sub-task moved on its own
+  loses `parentId`) and the `sortOrder` of its column; a task dropped on a day gets exactly that `dueDate` (time and `recurrence` stay), on "Ohne Datum"
+  it loses `dueDate`, `dueTime` and `recurrence`; the switch of the view writes the project's `view` (the inbox's too).
 
 ## ThixClip (the module `clip`)
 

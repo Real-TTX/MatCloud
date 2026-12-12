@@ -20,6 +20,14 @@ public sealed record DoneEntry(TaskItem Task, TaskProject Project, TaskCompletio
     public bool CanReopen { get; init; }
 }
 
+/// <summary>A column of the board of a project: a section (null: the tasks without one, or in a section that is gone) and its cards – the top tasks, their sub-tasks counted on them.</summary>
+public sealed record BoardColumn(ProjectSection? Section, IReadOnlyList<TaskRow> Cards)
+{
+    public string Key => Section?.Id ?? "none";
+
+    public string Name => Section?.Name ?? "Ohne Abschnitt";
+}
+
 /// <summary>The numbers of the menu: open tasks in the inbox, due today (overdue among them), open per project.</summary>
 public sealed record DoCounts(int Inbox, int Today, int Overdue, int Upcoming, IReadOnlyDictionary<string, int> PerProject);
 
@@ -59,6 +67,17 @@ public static class DoViews
         }
 
         return groups;
+    }
+
+    /// <summary>The board of a project (ThixDo CONCEPT.md › Board): a column for the tasks without a section, then one per section; a card is a top task.</summary>
+    public static IReadOnlyList<BoardColumn> Board(DoList list, TaskProject project)
+        => [.. Project(list, project).Select(g => new BoardColumn(g.Section, [.. g.Rows.Where(r => r.Depth == 0)]))];
+
+    /// <summary>The open tasks of a project for its calendar: every task with its date (sub-tasks too), and those without a date that stand on their own.</summary>
+    public static (IReadOnlyList<TaskRow> Dated, IReadOnlyList<TaskRow> Undated) Calendar(DoList list, TaskProject project)
+    {
+        var rows = Project(list, project).SelectMany(g => g.Rows).ToList();
+        return (rows, [.. rows.Where(r => r.Task.DueDate is null && r.Depth == 0)]);
     }
 
     /// <summary>Heute: the overdue tasks (oldest first) and those of today (with a time first, then by priority and order).</summary>

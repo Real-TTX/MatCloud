@@ -1,0 +1,159 @@
+@model MatCloud.Apps.Do.Pages.Do.ProjectModel
+@using MatCloud.Apps.Do.Pages.Do
+@*
+    The calendar of a project (its view "calendar", like MatDo's – ThixDo CONCEPT.md › Calendar, MatDesign LIST-14): a month (the weeks that hold it,
+    Monday first) or a week, paged with Zurück, Heute and Weiter; the title names the period (and the calendar week). The tasks stand on their due day (time
+    first); the later dates of a repeating task are dimmed with the repeat icon (they open the task, they are not moved: DoCalendar). The tasks without a
+    date are a strip under it. do-views.js: a task dragged onto a day gets exactly that day (/Do/Act?handler=Day: time and repetition stay, so a repeating
+    task moves only this date), onto the strip it loses its date; a day's number opens the quick add of the calendar with that day (without the script:
+    the address with add=). On a phone the month is a compact grid with dots: a tap chooses the day, whose tasks and its "Hinzufügen" stand under the grid;
+    the week is a row per day. Everything is drawn here: the first frame is the finished calendar. The grid and the strip are a live part.
+*@
+@{
+    var c = Model.Calendar!;
+    var p = Model.Project;
+    var week = c.Mode == DoCalendar.Week;
+    var prev = DoCalendar.Step(c.Mode, c.Anchor, -1);
+    var next = DoCalendar.Step(c.Mode, c.Anchor, 1);
+    var heads = c.Days.Take(7).ToList();
+
+    async Task Item(CalendarItem item, bool drag)
+    {
+        var r = item.Row;
+        var t = r.Task;
+        var readOnly = DoList.IsReadOnly(t);
+        var label = (t.DueTime is { } tm ? DoText.Time(tm) + " · " : "") + t.Content;
+        <li class="mc-do-cal__task mc-do-task mc-do-prio--p@(t.Priority) @(item.Occurrence ? "is-occurrence" : "")" data-task="@(item.Occurrence ? null : t.Id)"
+            @Html.Raw(drag && !item.Occurrence && !readOnly ? "data-drag-task=\"calendar\"" : "")>
+            @if (item.Occurrence)
+            {
+                <span class="mc-do-cal__mark" aria-hidden="true">@Ui.Icon("repeat")</span>
+            }
+            else
+            {
+                <form class="mc-do-cal__check" method="post" action="/Do/Act?handler=Complete" data-do-toggle>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                    <button type="submit" class="mc-do-check mc-do-check--sm mc-do-check--p@(t.Priority)" disabled="@readOnly" aria-label="Erledigt: @t.Content" title="Erledigt">@Ui.Icon("check")</button>
+                </form>
+            }
+            <a class="mc-do-cal__link" href="/Do/Task?id=@t.Id" title="@label" aria-label="@(item.Occurrence ? $"{label} (wiederholt sich an diesem Tag)" : label)">
+                @if (t.DueTime is { } time)
+                {
+                    <span class="mc-do-cal__time">@DoText.Time(time)</span>
+                }
+                <span class="mc-do-cal__name">@t.Content</span>
+            </a>
+        </li>
+    }
+
+    async Task DayList(CalendarDay d, bool drag)
+    {
+        <ul class="mc-do-cal__tasks">
+            @foreach (var item in d.Items)
+            {
+                await Item(item, drag);
+            }
+        </ul>
+    }
+
+    string Count(int n) => n == 1 ? "1 Aufgabe" : $"{n} Aufgaben";
+}
+
+<p class="mat-sr-only" id="mc-do-cal-help">Eine Aufgabe auf einen Tag ziehen gibt ihr diesen Tag, auf „Ohne Datum“ nimmt das Datum weg. Die Zahl eines Tages legt dort eine Aufgabe an.</p>
+<section class="mc-do-cal mc-do-cal--@c.Mode" data-cal data-mode="@c.Mode" aria-label="Kalender" aria-describedby="mc-do-cal-help">
+    <div class="mc-do-cal__bar">
+        <div class="mc-do-cal__nav">
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, prev)" aria-label="@(week ? "Vorige Woche" : "Voriger Monat")" data-tip="@(week ? "Vorige Woche" : "Voriger Monat")">@Ui.Icon("chevron-left")</a>
+            <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.Url(null, null)">Heute</a>
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, next)" aria-label="@(week ? "Nächste Woche" : "Nächster Monat")" data-tip="@(week ? "Nächste Woche" : "Nächster Monat")">@Ui.Icon("chevron-right")</a>
+        </div>
+        <h2 class="mc-do-cal__title">@c.Title @if (week) { <span class="mc-do-cal__kw">KW @c.Week</span> }</h2>
+        <div class="mat-seg" role="group" aria-label="Zeitraum">
+            <a class="mat-seg__btn" href="@c.Url(DoCalendar.Month, c.Anchor)" aria-current="@(week ? null : "true")" aria-pressed="@(week ? "false" : "true")">Monat</a>
+            <a class="mat-seg__btn" href="@c.Url(DoCalendar.Week, c.Anchor)" aria-current="@(week ? "true" : null)" aria-pressed="@(week ? "true" : "false")">Woche</a>
+        </div>
+    </div>
+
+    <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-cal", Model.ReturnUrl, new QuickAddDefaults(ProjectId: p.Id, DueDate: c.AddOn), Open: c.AddOpen, ShowDue: true))" />
+
+    <div class="mc-do-cal__body" data-live-part="calendar">
+        <div class="mc-do-cal__grid" role="grid" aria-label="@c.Title">
+            <div class="mc-do-cal__row mc-do-cal__row--head" role="row">
+                @foreach (var h in heads)
+                {
+                    <div class="mc-do-cal__wd" role="columnheader">@DoText.WeekdayShort(h.Date)</div>
+                }
+            </div>
+            @for (var w = 0; w < c.Days.Count / 7; w++)
+            {
+                <div class="mc-do-cal__row" role="row">
+                    @foreach (var d in c.Days.Skip(w * 7).Take(7))
+                    {
+                        var iso = DoText.Iso(d.Date);
+                        var dayName = DoText.LongWithYear(d.Date);
+                        <div class="mc-do-cal__day @(d.IsToday ? "is-today" : "") @(d.InPeriod ? "" : "is-outside") @(d.Date == c.Selected ? "is-selected" : "") @(d.Date < Model.Today ? "is-past" : "")"
+                             role="gridcell" data-drop-day="@iso" data-day="@iso" data-day-name="@dayName" aria-selected="@(d.Date == c.Selected ? "true" : null)">
+                            <div class="mc-do-cal__dayhead">
+                                <a class="mc-do-cal__num" href="@c.AddUrl(d.Date)" data-cal-day="@iso" aria-current="@(d.IsToday ? "date" : null)"
+                                   aria-label="Aufgabe am @dayName anlegen@(d.Items.Count > 0 ? ", " + Count(d.Items.Count) : "")">
+                                    @if (week)
+                                    {
+                                        <span class="mc-do-cal__dow">@DoText.WeekdayShort(d.Date)</span>
+                                    }
+                                    <span class="mc-do-cal__dnum">@d.Date.Day</span>
+                                    <span class="mc-do-cal__dots" aria-hidden="true">@for (var i = 0; i < Math.Min(3, d.Items.Count); i++) { <i class="mc-do-cal__dot mc-do-prio--p@(d.Items[i].Row.Task.Priority)"></i> }</span>
+                                </a>
+                                <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm mc-do-cal__add" href="@c.AddUrl(d.Date)" data-cal-add="@iso" aria-label="Aufgabe am @dayName anlegen" tabindex="-1">@Ui.Icon("plus")</a>
+                            </div>
+                            @{ await DayList(d, drag: true); }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!week)
+        {
+            @* a phone: the chosen day's tasks under the compact month (do-views.js shows the one tapped; without the script the one of the address) *@
+            <div class="mc-do-cal__daylists">
+                @foreach (var d in c.Days.Where(x => x.InPeriod))
+                {
+                    var dayName = DoText.Long(d.Date);
+                    <section class="mc-do-cal__daylist" data-cal-list="@DoText.Iso(d.Date)" hidden="@(d.Date != c.Selected)" aria-label="@dayName">
+                        <div class="mc-do-group__head">
+                            <h3 class="mc-do-group__title">@dayName <span class="mc-do-group__count">@d.Items.Count</span></h3>
+                            <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.AddUrl(d.Date)" data-cal-add="@DoText.Iso(d.Date)" aria-label="Aufgabe am @dayName anlegen">@Ui.Icon("plus")<span>Hinzufügen</span></a>
+                        </div>
+                        @if (d.Items.Count == 0)
+                        {
+                            <p class="mc-do-empty-line">Nichts an diesem Tag.</p>
+                        }
+                        else
+                        {
+                            await DayList(d, drag: false);
+                        }
+                    </section>
+                }
+            </div>
+        }
+
+        <section class="mc-do-cal__undated" data-drop-day="" aria-labelledby="h-undated">
+            <div class="mc-do-group__head">
+                <h2 class="mc-do-group__title" id="h-undated">@Ui.Icon("calendar")Ohne Datum <span class="mc-do-group__count">@c.Undated.Count</span></h2>
+                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="@c.AddUrl(null)" data-cal-add="" aria-label="Aufgabe ohne Datum anlegen">@Ui.Icon("plus")<span>Hinzufügen</span></a>
+            </div>
+            @if (c.Undated.Count == 0)
+            {
+                <p class="mc-do-empty-line">Jede Aufgabe hat ein Datum. Zieh eine hierher, um es wegzunehmen.</p>
+            }
+            <ul class="mc-do-cal__tasks mc-do-cal__tasks--strip">
+                @foreach (var r in c.Undated)
+                {
+                    await Item(new CalendarItem(r, Model.Today, false), drag: true);
+                }
+            </ul>
+        </section>
+    </div>
+</section>

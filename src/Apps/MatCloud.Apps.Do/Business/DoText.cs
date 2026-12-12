@@ -26,6 +26,15 @@ public static class DoText
     /// <summary>"Montag, 14. Dezember"</summary>
     public static string Long(DateOnly date) => Dates.Long(date);
 
+    /// <summary>"Montag, 14. Dezember 2026" (a day of the calendar)</summary>
+    public static string LongWithYear(DateOnly date) => Dates.Long(date, true);
+
+    /// <summary>"Mo." (the head of a column of the calendar)</summary>
+    public static string WeekdayShort(DateOnly date) => Dates.WeekdayShort(date);
+
+    /// <summary>"Dezember 2026" (the title of a month of the calendar)</summary>
+    public static string MonthYear(DateOnly date) => Dates.MonthYear(date);
+
     /// <summary>The heading of a day of Demnächst: "Heute · Sa. 12. Dez.", "Morgen · So. 13. Dez.", "Montag, 14. Dezember".</summary>
     public static string DayHeading(DateOnly date, DateOnly today) => (date.DayNumber - today.DayNumber) switch
     {
