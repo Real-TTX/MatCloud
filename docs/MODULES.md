@@ -28,6 +28,13 @@ writes a second implementation of a product.
 - **Clip has moved** (12.12.2026): ThixClip `src/ThixClip.Web` + `src/ThixClip.CloudModule`, taken by `ThixClipModuleVersion`; the project
   `src/Apps/MatCloud.Apps.Clip` is gone. Its tables moved into the schema `clip` (its own `ClipDb`; the first migration of ThixClip.Web takes them over
   from `public`, MatCloud's migration `ClipMovesToThixClip` only lets them leave its model).
+- **Drive comes from MatDrive** (12.12.2026): MatDrive `src/MatDrive.Web` + `src/MatDrive.CloudModule`, taken by `MatDriveModuleVersion`; the API for the
+  apps (`/api/v1/drive`, `DriveContract`, the grant to write/calc/show/sync/pdf) is the same on the wire (`DriveApiTests`, unchanged). The project
+  `src/Apps/MatCloud.Apps.Drive` is **retired**, not yet deleted (`CloudModules.Retire` in `Modules.cs`): its tables stay in the model, read only, so that the
+  module moves their rows at its first start (MatDrive docs/CLOUD-MODULE.md section 5: the same ids, so the same ETags; the bytes in `<data>/drive/blobs`
+  hard-linked, never copied; once per account) and "delete my data" still clears them; its pages, its API and its worker are gone (Program removes its
+  application part). `DriveModuleTests`: an installation of before moves in and the apps see no difference. Deleting the project and its tables is a later
+  step.
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 

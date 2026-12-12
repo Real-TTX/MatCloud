@@ -133,6 +133,14 @@ builder.Services.AddRazorPages(options =>
     {
         module.ConfigurePages(options.Conventions);
     }
+}).ConfigureApplicationPartManager(parts =>
+{
+    // a retired module serves nothing: its pages and partials would stand over the module of its product (the same paths)
+    var retired = CloudModules.RetiredAssemblies;
+    foreach (var part in parts.ApplicationParts.Where(p => retired.Contains(p.Name)).ToList())
+    {
+        parts.ApplicationParts.Remove(part);
+    }
 }).AddMvcOptions(o =>
 {
     o.ModelBinderProviders.Insert(0, new EmptyStringBinderProvider());

@@ -148,7 +148,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.Source).HasMaxLength(100);
         });
 
-        foreach (var module in CloudModules.All.OfType<IBuiltInCloudModule>())
+        // the tables of MatCloud's own modules, and those of a retired one (read only until it is deleted: the module of its product moved them)
+        foreach (var module in CloudModules.All.OfType<IBuiltInCloudModule>().Concat(CloudModules.Retired))
         {
             module.ConfigureModel(b);
         }

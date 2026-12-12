@@ -54,6 +54,33 @@ public static class CloudModules
         _all = modules;
     }
 
+    private static IReadOnlyList<IBuiltInCloudModule> _retired = [];
+
+    /// <summary>
+    /// MatCloud's own modules that a module from their product replaced and that are not deleted yet (<see cref="Retire"/>): their tables stay in the
+    /// model, read only, so that the new module moves their data and nothing is dropped by a migration; nothing else of them runs.
+    /// </summary>
+    public static IReadOnlyList<IBuiltInCloudModule> Retired => _retired;
+
+    /// <summary>
+    /// Retires MatCloud's own modules: only their tables stay (<see cref="IBuiltInCloudModule.ConfigureModel"/>, read only); no services, routes,
+    /// housekeeping, menu or pages (the host leaves their assembly out of its application parts), and their app belongs to the installed module of its
+    /// product. Called after <see cref="Install"/>, with modules whose app has an installed module.
+    /// </summary>
+    public static void Retire(params IBuiltInCloudModule[] modules)
+    {
+        var orphans = modules.Where(m => Find(m.AppId) is null || ReferenceEquals(Find(m.AppId), m)).Select(m => m.AppId).ToList();
+        if (orphans.Count > 0)
+        {
+            throw new InvalidOperationException("A retired module needs the installed module of its product for its app: " + string.Join(", ", orphans));
+        }
+
+        _retired = modules;
+    }
+
+    /// <summary>The names of the assemblies of the retired modules (their pages, partials and scripts are not served).</summary>
+    public static IReadOnlySet<string> RetiredAssemblies => _retired.Select(m => m.GetType().Assembly.GetName().Name!).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>What is wrong with a module (empty: nothing), read from its assembly.</summary>
     public static IReadOnlyList<string> Problems(ICloudModule module)
     {
