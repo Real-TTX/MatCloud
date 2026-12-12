@@ -352,6 +352,35 @@ public sealed class StoreTicketTests
     }
 
     [DbFact]
+    public async Task SeveralInstancesOnOneDatabaseMakeOneActiveKeyAndPrepareOneKey()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+
+        // each instance of MatCloud has its own singleton (its own lock in the process) and the same Data Protection keys
+        var protection = new EphemeralDataProtectionProvider();
+        var instances = Enumerable.Range(0, 6).Select(_ => new StoreSigningKeys(protection, NullLogger<StoreSigningKeys>.Instance)).ToList();
+        for (var round = 0; round < 10; round++)
+        {
+            await test.NewContext().SystemSettings.Where(s => s.Key.StartsWith(StoreSigningKey.SettingPrefix)).ExecuteDeleteAsync();
+
+            var made = await Task.WhenAll(instances.Select(instance => Task.Run(() => instance.EnsureAsync(test.NewContext()))));
+            var stored = await StoreSigningKeys.ReadAsync(test.NewContext());
+            var active = Assert.Single(stored);
+            Assert.Equal(StoreKeyState.Active, active.State);
+            Assert.All(made, keys => Assert.Equal(active, Assert.Single(keys)));
+
+            // "Neuen Schlüssel vorbereiten" pressed on every instance at once: one prepared key, the others are refused
+            var outcomes = await Task.WhenAll(instances.Select(instance => Task.Run(() =>
+            {
+                var fresh = instance.Create(StoreKeyState.Next, DateTimeOffset.UtcNow);
+                return instance.ChangeAsync(test.NewContext(), all => StoreSigningKeys.Prepared(all, fresh));
+            })));
+            Assert.Single(outcomes, o => o.Ok);
+            Assert.Single(await StoreSigningKeys.ReadAsync(test.NewContext()), k => k.State == StoreKeyState.Next);
+        }
+    }
+
+    [DbFact]
     public async Task AKeyThatCannotBeReadIsKeptAndOnlyAnAdministratorMakesANewOne()
     {
         await using var test = await TestDatabase.CreateAsync();

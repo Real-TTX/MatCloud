@@ -143,7 +143,8 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             device; the JWKS; for /Admin/Store the keys, the entry for the store {issuer, keys} and the rotation, administrators only),
                             StoreSigningKeys (singleton like CalendarKeys: one SystemSetting per key "Store.SigningKey.<kid>" {state next|active|retired,
                             createdAt, retiredAt?, x, y, privateKey? (PKCS#8 under Data Protection, gone when retired)}, kid = RFC 7638 thumbprint, the
-                            installation id "Store.Installation"; an active key made at the first need under a lock; one that cannot be read is
+                            installation id "Store.Installation"; an active key made at the first need and every change of the administration under a lock in the process and in the
+                            database (pg_advisory_xact_lock, so several instances make one key); one that cannot be read is
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
                             See MatLauncher docs/PERSONAL-APPS.md §4 and §8.
