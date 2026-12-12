@@ -7,13 +7,17 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace MatCloud.Pages.Account;
 
 /// <summary>
-/// The registration of the welcome page: an account of one's own with an e-mail address (the user name), a name and a password; signed in at once and on
-/// to the overview. While the administration has closed it the page says so. With MatIdentity configured the accounts are made there: the page goes on to
-/// its sign-in. A hidden field that people leave empty (<see cref="Website"/>) turns away the simplest bots.
+/// The registration of the welcome page: an account of one's own with an e-mail address (the user name), a name and a password. The account waits for the
+/// confirmation of the address: the page goes on to <c>/Account/Confirm</c> ("look into your inbox"), the mail with the link goes through the spool.
+/// While the administration has closed it, or no mail server is set up, the page says so. With MatIdentity configured the accounts are made there: the
+/// page goes on to its sign-in. A hidden field that people leave empty (<see cref="Website"/>) turns away the simplest bots.
 /// </summary>
 [EnableRateLimiting("signin")]
-public sealed class RegisterModel(MatPlatformSettings platform) : AppPageModel
+public sealed class RegisterModel(MatPlatformSettings platform, MailSetup mail) : AppPageModel
 {
+    /// <summary>The address of the last registration, for the page that follows (TempData: never in the address bar).</summary>
+    public const string EmailKey = "Registration.Email";
+
     [BindProperty]
     public string Email { get; set; } = string.Empty;
 
@@ -32,6 +36,9 @@ public sealed class RegisterModel(MatPlatformSettings platform) : AppPageModel
 
     public bool Open { get; private set; }
 
+    /// <summary>Open, but no mail server: the link could not be sent.</summary>
+    public bool NoMail { get; private set; }
+
     public async Task<IActionResult> OnGetAsync()
     {
         if (User.Identity?.IsAuthenticated == true)
@@ -44,7 +51,7 @@ public sealed class RegisterModel(MatPlatformSettings platform) : AppPageModel
             return LocalRedirect("/Account/Login");
         }
 
-        Open = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
+        await PrepareAsync();
         return Page();
     }
 
@@ -55,22 +62,29 @@ public sealed class RegisterModel(MatPlatformSettings platform) : AppPageModel
             return LocalRedirect("/Account/Login");
         }
 
-        Open = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
+        await PrepareAsync();
         if (Website.Length > 0)
         {
             AddError(nameof(Email), "Das hat nicht geklappt. Bitte noch einmal versuchen.");
             return Page();
         }
 
-        var outcome = await UserService.RegisterAsync(Db, Email, DisplayName, Password, Repeat, HttpContext.RequestAborted);
+        var context = await RegistrationLinks.ContextAsync(HttpContext, Db);
+        var outcome = await RegistrationService.RegisterAsync(Db, context, Email, DisplayName, Password, Repeat, HttpContext.RequestAborted);
         if (!outcome.Ok)
         {
             AddError(outcome.Field ?? nameof(Email), outcome.Error);
             return Page();
         }
 
-        await CookieSignIn.SignInAsync(HttpContext, Db, outcome.Value!, remember: true);
-        Flash("Willkommen in der MatCloud! Dein Konto ist angelegt.");
-        return LocalRedirect("/");
+        TempData[EmailKey] = outcome.Value!.UserName;
+        return LocalRedirect("/Account/Confirm");
+    }
+
+    private async Task PrepareAsync()
+    {
+        var ct = HttpContext.RequestAborted;
+        Open = await SystemService.RegistrationOpenAsync(Db, ct);
+        NoMail = Open && await MailService.ServerAsync(Db, mail, ct) is null;
     }
 }

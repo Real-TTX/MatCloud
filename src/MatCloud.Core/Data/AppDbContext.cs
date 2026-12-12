@@ -40,6 +40,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<MailLimit> MailLimits => Set<MailLimit>();
 
+    public DbSet<SpooledMail> SpooledMails => Set<SpooledMail>();
+
     /// <summary>Who changes something outside of a request (tests, background work); a request names its person itself.</summary>
     public long? ActingUserId { get; set; }
 
@@ -104,6 +106,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.ToTable("AppSetting");
             e.HasIndex(x => x.App).IsUnique();
             e.Property(x => x.App).HasMaxLength(32);
+        });
+
+        b.Entity<SpooledMail>(e =>
+        {
+            e.ToTable("SpooledMail");
+            e.HasIndex(x => new { x.State, x.NextAttemptDate });
+            e.HasIndex(x => x.UserId);
+            e.Property(x => x.Purpose).HasMaxLength(32);
+            e.Property(x => x.Recipients).HasMaxLength(4000);
+            e.Property(x => x.Subject).HasMaxLength(300);
+            e.Property(x => x.SenderName).HasMaxLength(120);
+            e.Property(x => x.LastError).HasMaxLength(500);
         });
 
         b.Entity<SentMail>(e =>

@@ -102,7 +102,8 @@ public static class SystemService
             modules += await module.MaintainAsync(ModuleHost.ServicesFor(db), ct);
         }
 
-        var mails = await MailService.CleanUpAsync(db, ct);
+        var mails = await MailService.CleanUpAsync(db, ct) + await MailSpooler.CleanUpAsync(db, ct);
+        await UserService.RemoveUnconfirmedAsync(db, ct);
         return (sessions, links, tombstones, modules, mails);
     }
 }

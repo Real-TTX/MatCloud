@@ -2,9 +2,9 @@
 @model MatCloud.Pages.Admin.MailModel
 @using MatCloud.Core.Business
 @{
-    ViewData["Title"] = "Mail";
-    ViewData["PageSub"] = "Über diesen Mailserver senden die Apps ihre Mails, zum Beispiel Rechnungen aus MatBill.";
-    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Mail", null) };
+    ViewData["Title"] = "Mail (SMTP)";
+    ViewData["PageSub"] = "Über diesen Mailserver sendet die MatCloud ihre eigenen Mails (die Bestätigung der Registrierung) und die Apps ihre Mails, zum Beispiel Rechnungen aus MatBill.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Mail (SMTP)", null) };
     var server = Model.Server;
     var fixedServer = server is { Fixed: true };
     var c = Model.Counts;
@@ -67,6 +67,62 @@
     </div>
     <div class="mat-btn-row">
         <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("save")<span>Speichern</span></button>
+    </div>
+</form>
+
+@if (server is null)
+{
+    <div class="mat-alert mat-alert--warning" role="status">
+        @UiHtml.Icon("alert")
+        <div class="mat-alert__body">Noch kein Mailserver eingerichtet: Die MatCloud sendet keine Mails, die Registrierung mit Bestätigungslink ist darum aus, und die Mails im Spool warten.</div>
+    </div>
+}
+
+<form method="post" novalidate>
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("clock")Warteschlange</h2></div>
+        <div class="mat-card__body">
+            <p class="mat-muted">Die eigenen Mails der MatCloud gehen über diese Warteschlange: Ist der Mailserver nicht erreichbar, versucht sie es mit wachsenden Pausen bis zu 16 Stunden lang weiter. Wartend: <strong>@Model.Spool.Pending</strong> · fehlgeschlagen: <strong>@Model.Spool.Failed</strong> · gesendet in 24 Stunden: <strong>@Model.Spool.SentToday</strong></p>
+        </div>
+        @if (Model.Spooled.Count > 0)
+        {
+            <mat-table caption="Warteschlange">
+                <thead>
+                    <tr><th scope="col">An</th><th scope="col" class="mat-hide-sm">Betreff</th><th scope="col">Status</th><th scope="col" class="mat-num mat-hide-sm">Versuche</th><th scope="col">Zeit</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Spooled)
+                    {
+                        <tr>
+                            <td data-label="An" class="mat-table__primary mat-mono">@m.Recipients</td>
+                            <td data-label="Betreff" class="mat-hide-sm">@m.Subject</td>
+                            <td data-label="Status">
+                                @switch (m.State)
+                                {
+                                    case MatCloud.Core.Data.SpooledMailState.Sent:
+                                        <span class="mat-pill mat-pill--ok">Gesendet</span>
+                                        break;
+                                    case MatCloud.Core.Data.SpooledMailState.Failed:
+                                        <span class="mat-pill mat-pill--error" title="@m.LastError">Fehlgeschlagen</span>
+                                        break;
+                                    default:
+                                        <span class="mat-pill mat-pill--busy" title="@m.LastError">@(m.Attempts == 0 ? "Wartet" : "Neuer Versuch")</span>
+                                        break;
+                                }
+                            </td>
+                            <td data-label="Versuche" class="mat-num mat-mono mat-hide-sm">@m.Attempts</td>
+                            <td data-label="Zeit">@(m.SentDate is { } sent ? UiDates.Ago(sent) : m.State == MatCloud.Core.Data.SpooledMailState.Pending && m.Attempts > 0 ? "nächster Versuch " + UiDates.Ago(m.NextAttemptDate) : UiDates.Ago(m.CreateDate))</td>
+                        </tr>
+                    }
+                </tbody>
+            </mat-table>
+        }
+    </div>
+    <div class="mat-btn-row">
+        <button type="submit" class="mat-btn mat-btn--secondary" asp-page-handler="Retry" disabled="@(Model.Spool.Pending == 0 || server is null)">@UiHtml.Icon("refresh")<span>Wartende jetzt senden</span></button>
+        <span class="mat-btn-row__spacer"></span>
+        <button type="submit" class="mat-btn mat-btn--danger" asp-page-handler="ClearFailed" disabled="@(Model.Spool.Failed == 0)"
+                data-confirm="Die Einträge der fehlgeschlagenen Mails entfernen?" data-confirm-ok="Entfernen">@UiHtml.Icon("trash")<span>Fehlgeschlagene entfernen</span></button>
     </div>
 </form>
 

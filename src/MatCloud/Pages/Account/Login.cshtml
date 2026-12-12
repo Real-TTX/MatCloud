@@ -76,6 +76,14 @@
         }
     </form>
 
+    @if (Model.Unconfirmed)
+    {
+        <form method="post" asp-page="/Account/Confirm" asp-page-handler="Resend" class="mc-center">
+            <input type="hidden" name="Email" value="@Model.UserName" />
+            <button type="submit" class="mat-btn mat-btn--secondary">@UiHtml.Icon("mail")<span>Bestätigungsmail noch einmal senden</span></button>
+        </form>
+    }
+
     @if (Model.PendingLink is not null)
     {
         <form method="post" asp-page-handler="CancelLink" class="mc-center">

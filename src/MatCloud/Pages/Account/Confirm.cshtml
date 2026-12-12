@@ -1,0 +1,68 @@
+@page "/Account/Confirm"
+@model MatCloud.Pages.Account.ConfirmModel
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = Model.Invalid ? "Link ungültig" : "E-Mail bestätigen";
+}
+<link rel="stylesheet" href="~/css/welcome.css" asp-append-version="true" />
+
+<div class="mat-auth__card">
+    <div class="mat-auth__brand">
+        @if (Model.Invalid)
+        {
+            <a href="/" class="mc-auth-home" aria-label="Zur Startseite">@Ui.Logo("lg")</a>
+            <h1>Der Link geht nicht mehr</h1>
+            <p class="mat-muted">Er ist abgelaufen oder unvollständig. Registriere dich einfach noch einmal mit derselben Adresse – dann bekommst du einen neuen Link.</p>
+        }
+        else
+        {
+            <span class="mc-confirm-icon" aria-hidden="true">@UiHtml.Icon("mail")</span>
+            <h1>Prüfe dein Postfach</h1>
+            <p class="mat-muted">
+                @if (Model.Email.Length > 0)
+                {
+                    <span>Wir haben einen Link an <strong>@Model.Email</strong> geschickt.</span>
+                }
+                else
+                {
+                    <span>Wir haben dir einen Link geschickt.</span>
+                }
+                Öffne ihn, um deine E-Mail-Adresse zu bestätigen. Danach bist du sofort angemeldet.
+            </p>
+        }
+    </div>
+
+    @if (Model.Invalid)
+    {
+        <div class="mat-btn-row mat-btn-row--plain">
+            <a class="mat-btn mat-btn--primary mat-btn--block" href="/Account/Register">@UiHtml.Icon("user")<span>Neu registrieren</span></a>
+        </div>
+        <p class="mat-muted mc-center"><a href="/Account/Login?local=1">Zur Anmeldung</a></p>
+    }
+    else
+    {
+        @if (Model.Resent)
+        {
+            <div class="mat-alert mat-alert--success" role="status">
+                @UiHtml.Icon("check")
+                <div class="mat-alert__body">Falls zu dieser Adresse ein Konto auf die Bestätigung wartet, ist eine neue Mail unterwegs.</div>
+            </div>
+        }
+
+        <p class="mat-muted mc-center">Keine Mail da? Schau auch im Spam-Ordner nach. Der Link gilt 48 Stunden.</p>
+        <form class="mat-form" method="post" asp-page-handler="Resend" novalidate>
+            @if (Model.Email.Length > 0)
+            {
+                <input type="hidden" name="Email" value="@Model.Email" />
+            }
+            else
+            {
+                <mat-field name="Email" kind="email" label="E-Mail-Adresse" required autocomplete="email" maxlength="64" />
+            }
+            <div class="mat-btn-row mat-btn-row--plain">
+                <button type="submit" class="mat-btn mat-btn--secondary mat-btn--block">@UiHtml.Icon("refresh")<span>Mail noch einmal senden</span></button>
+            </div>
+        </form>
+        <p class="mat-muted mc-center"><a href="/Account/Login?local=1">Zur Anmeldung</a></p>
+    }
+</div>

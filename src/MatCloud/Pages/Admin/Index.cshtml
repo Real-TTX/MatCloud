@@ -39,7 +39,14 @@
                 <span>@(Model.IdentityEnabled ? "Über MatIdentity (lokal weiter mit ?local=1)" : "Eigene Konten der MatCloud")</span>
             </div>
             <mat-field name="RegistrationOpen" kind="check" label="Registrierung offen" value="@Model.RegistrationOpen.ToString()"
-                      hint="Auf der Startseite kann jede Person ein Konto mit ihrer E-Mail-Adresse anlegen. Aus: Konten legt nur die Administration an." />
+                      hint="Auf der Startseite kann jede Person ein Konto mit ihrer E-Mail-Adresse anlegen; es gilt erst, wenn sie den Link der Bestätigungsmail öffnet. Aus: Konten legt nur die Administration an." />
+            @if (!Model.MailReady)
+            {
+                <div class="mat-alert mat-alert--warning" role="status">
+                    @UiHtml.Icon("mail")
+                    <div class="mat-alert__body">Noch kein Mailserver eingerichtet: Ohne ihn kann niemand den Bestätigungslink bekommen, die Registrierung bleibt aus. <a href="/Admin/Mail">Mail (SMTP) einrichten</a></div>
+                </div>
+            }
         </div>
     </div>
     <div class="mat-btn-row">
