@@ -86,7 +86,7 @@ plain JavaScript, Docker-first.
   the real one). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
 - **Run it: always rebuild and redeploy the stack:** `./scripts/redeploy.ps1` (`-Clean` drops the volumes: an empty database, the setup assistant comes
   again). App http://localhost:4950, pgAdmin :4951, Postgres :4952. `dotnet run --project src/MatCloud` (Development) uses the Postgres of the local stack.
-- **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright with the installed Edge): setup, a second account,
+- **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright's own headless shell): setup, a second account,
   ThixClip devices over the API (push, pictures, merge, live list, OCR search, tombstones), ThixNote through the sign-in in the browser and the general
   sync, the overview, the apps, switching an app off (403) and on, removing a device (401), 390 px light and dark, offline, the forced password change.
   Screenshots in `tests/e2e/shots` – LOOK at them.
