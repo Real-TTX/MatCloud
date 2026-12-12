@@ -26,8 +26,10 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   (folder or search, list or tiles), `/Drive/Recent`, `/Drive/Starred`, `/Drive/Trash`, `/Drive/Item` (Allgemein), `/Drive/Item/Versions`.
 - The fifth is **ThixContacts** (`MatCloud.Apps.Contacts`, app `contacts`, contract 1.5.0): a web client of the general sync like ThixNote (collections
   `contacts` = `ContactData`, `contact-groups` = `ContactGroupData`, JSON of the contract), no tables; the pictures once per account and content in
-  `/data/contacts/photos/<user>/` (`ContactPhotoStore`, routes `/api/v1/contacts/photos`). vCard 2.1/3.0/4.0 and CSV by own code (`VCard`, `ContactCsv`;
-  ThixOffice.Pim implements the same rules, held together by the shared fixtures `tests/MatCloud.Tests/Fixtures/Contacts`). **Grants:** `mail` reads and
+  `/data/contacts/photos/<user>/` (`ContactPhotoStore`, routes `/api/v1/contacts/photos`). The rules – vCard 2.1/3.0/4.0, CSV, normalize, validate, duplicates and merge
+  (`VCard`, `ContactCsv`, `ContactRules`, `ContactDuplicates`, namespace `ThixContacts.Domain`) – are ThixContacts' **source package ThixContacts.Domain**
+  (ThixOffice `src/ThixContacts.Domain`, GitHub Packages, version `ThixContactsDomainVersion`; its files compile into the module against our
+  `MatCloud.Contract`, because the rules work on the contract's `ContactData`; MatDesign `docs/DOMAIN-PACKAGES.md`). Their tests and fixtures live there. **Grants:** `mail` reads and
   writes the contacts (`GuestApps`) and the calendar (`CalendarModule.GuestApps`) of its account; `calendar` only reads the contacts
   (`ICloudModule.ReadingGuestApps`, `Actor.MayRead`). A device names another app's general sync with `?app=<id>` (`SyncContract.AppParameter`). The
   grant reaches ONLY the general sync and the contact pictures (`ForApp(…, guests: true)`: GET for `calendar`, GET/POST for `mail`); ThixCalendar's own
@@ -168,8 +170,8 @@ src/Apps/MatCloud.Apps.Drive (Razor class library) the module ThixDrive: DriveMo
                             (_DriveMenu, _DriveList, _DriveActions, _DriveTopActions); wwwroot/js/drive.js (selection, uploads, live)
 src/Apps/MatCloud.Apps.Contacts (Razor class library) the module ThixContacts: ContactsModule (UsesGeneralSync, GuestApps mail, ReadingGuestApps calendar,
                             ContactPhotoStore + ContactPhotoWorker); Business/ ContactBook (list, get, save with the revision the page opened, delete, favourite,
-                            categorize, groups, duplicates, merge, import, export; RequireAsync first), ContactRules (normalize, validate, fold, sort keys, search),
-                            ContactDuplicates (find, merge), VCard, ContactCsv, ContactPhotos, ContactImports (CSV waiting for its mapping), ContactHousekeeping;
+                            categorize, groups, duplicates, merge, import, export; RequireAsync first), the rules from the package ThixContacts.Domain
+                            (ContactRules, ContactDuplicates, VCard, ContactCsv), ContactPhotos, ContactImports (CSV waiting for its mapping), ContactHousekeeping;
                             Api/ContactsEndpoints (/api/v1/contacts/photos, /live/contacts: revision, suggest, photo); Pages/Contacts (Index, Contact,
                             Groups, Group, Import, Duplicates, Merge; ContactsPages.cs), Pages/Shared (_ContactsMenu, _ContactsTopActions); wwwroot/js/contacts.js
 src/Apps/MatCloud.Apps.Do   (Razor class library) the module MatDo, no tables: DoModule (UsesGeneralSync); Business/ DoList (the cloud list read from the
