@@ -16,7 +16,7 @@ namespace MatCloud.Pages.Account;
 /// that account links it (<see cref="MatIdentityPendingLink"/>); Cancel deletes the pending link.
 /// </summary>
 [EnableRateLimiting("signin")]
-public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel> logger) : AppPageModel
+public sealed class LoginModel(MatPlatformSettings platform, MailSetup mail, ILogger<LoginModel> logger) : AppPageModel
 {
     [BindProperty]
     public string UserName { get; set; } = string.Empty;
@@ -35,6 +35,9 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
 
     /// <summary>Anybody may create an account (the link under the form).</summary>
     public bool RegistrationOpen { get; private set; }
+
+    /// <summary>The account's e-mail address is not confirmed yet: the page offers a new mail with the link.</summary>
+    public bool Unconfirmed { get; private set; }
 
     public bool SignedOut { get; private set; }
 
@@ -55,7 +58,7 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
     public async Task<IActionResult> OnGetAsync()
     {
         Prepare();
-        RegistrationOpen = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
+        RegistrationOpen = await RegistrationService.AvailableAsync(Db, mail, HttpContext.RequestAborted);
         if (User.Identity?.IsAuthenticated == true && PendingLink is null)
         {
             return Back(ReturnUrl, "/");
@@ -85,8 +88,9 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
         var outcome = await UserService.SignInAsync(Db, UserName, Password, HttpContext.RequestAborted);
         if (!outcome.Ok)
         {
-            RegistrationOpen = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
-            AddError(nameof(Password), outcome.Error);
+            RegistrationOpen = await RegistrationService.AvailableAsync(Db, mail, HttpContext.RequestAborted);
+            Unconfirmed = outcome.Field == "Unconfirmed";
+            AddError(Unconfirmed ? nameof(UserName) : nameof(Password), outcome.Error);
             return Page();
         }
 

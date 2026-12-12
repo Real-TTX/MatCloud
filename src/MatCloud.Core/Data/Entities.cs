@@ -48,6 +48,15 @@ public sealed class User : SoftEntity
     /// <summary>system, light or dark.</summary>
     public string Theme { get; set; } = "system";
 
+    /// <summary>
+    /// An account of the registration whose e-mail address is not confirmed yet: it cannot sign in (browser or device) until the link of the mail is
+    /// opened. False for every account an administrator, the setup or MatIdentity made.
+    /// </summary>
+    public bool EmailUnconfirmed { get; set; }
+
+    /// <summary>When the last mail with the link went out (a new one at most every minute).</summary>
+    public DateTime? ConfirmMailDate { get; set; }
+
     public int FailedLogins { get; set; }
 
     public DateTime? LockoutUntil { get; set; }
@@ -228,6 +237,54 @@ public sealed class SentMail : Entity
     public string? Error { get; set; }
 
     public DateTime SentDate { get; set; }
+}
+
+/// <summary>The state of a mail in the spool.</summary>
+public enum SpooledMailState
+{
+    /// <summary>Waiting for its (next) attempt at <see cref="SpooledMail.NextAttemptDate"/>.</summary>
+    Pending = 0,
+
+    /// <summary>The mail server took it.</summary>
+    Sent = 1,
+
+    /// <summary>Given up: the server refused it for good, or every attempt failed.</summary>
+    Failed = 2,
+}
+
+/// <summary>
+/// A mail of MatCloud itself (the link of the registration, …) in the spool: written at once, sent by the <c>MailSpoolWorker</c> in the background,
+/// tried again with growing pauses while the mail server is away. The message is kept as JSON of <see cref="MatCloud.Contract.Mail.MailMessage"/> (without
+/// attachments) until it is sent; then only its record stays (recipients, subject), and that goes after <c>MailSpooler.KeepDays</c>.
+/// </summary>
+public sealed class SpooledMail : Entity
+{
+    /// <summary>What it is for, for the administration and the tests ("confirm" = the link of the registration).</summary>
+    public string Purpose { get; set; } = string.Empty;
+
+    /// <summary>The account it is about, if any.</summary>
+    public long? UserId { get; set; }
+
+    public string Recipients { get; set; } = string.Empty;
+
+    public string Subject { get; set; } = string.Empty;
+
+    /// <summary>The name the mail comes from (the address is the server's sender).</summary>
+    public string SenderName { get; set; } = "MatCloud";
+
+    /// <summary>The message as JSON while it waits; empty once it is sent or given up.</summary>
+    public string Message { get; set; } = string.Empty;
+
+    public SpooledMailState State { get; set; }
+
+    public int Attempts { get; set; }
+
+    public DateTime NextAttemptDate { get; set; }
+
+    public DateTime? SentDate { get; set; }
+
+    /// <summary>The mail server's words of the last failed attempt.</summary>
+    public string? LastError { get; set; }
 }
 
 /// <summary>

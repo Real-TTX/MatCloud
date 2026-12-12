@@ -64,6 +64,12 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
     /// <summary>The accounts that sent mail in 30 days or have limits of their own.</summary>
     public IReadOnlyList<MailAccountRow> Accounts { get; private set; } = [];
 
+    /// <summary>The numbers of the spool of MatCloud's own mails.</summary>
+    public SpoolCounts Spool { get; private set; } = new(0, 0, 0);
+
+    /// <summary>The latest mails of the spool.</summary>
+    public IReadOnlyList<SpooledMailRow> Spooled { get; private set; } = [];
+
     public async Task OnGetAsync()
     {
         var settings = await MailService.SettingsAsync(Db, Actor, HttpContext.RequestAborted);
@@ -108,6 +114,7 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
         }
 
         Flash($"Die Testmail an {TestAddress.Trim()} ist unterwegs.");
+        MailSpooler.Wake(); // a server that works now: what waits goes out too
         return RedirectToPage();
     }
 
@@ -118,5 +125,23 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
         Server = await MailService.ServerAsync(Db, mail, HttpContext.RequestAborted);
         Counts = await MailService.CountsAsync(Db, Actor, HttpContext.RequestAborted);
         Accounts = await MailService.AccountsAsync(Db, Actor, HttpContext.RequestAborted);
+        Spool = await MailSpooler.CountsAsync(Db, Actor, HttpContext.RequestAborted);
+        Spooled = await MailSpooler.ListAsync(Db, Actor, 30, HttpContext.RequestAborted);
+    }
+
+    /// <summary>"Jetzt senden": every waiting mail of the spool is tried at once.</summary>
+    public async Task<IActionResult> OnPostRetryAsync()
+    {
+        var count = await MailSpooler.RetryNowAsync(Db, Actor, HttpContext.RequestAborted);
+        Flash(count == 0 ? "Keine Mail wartet auf einen späteren Versuch." : $"{count} wartende Mails werden jetzt gesendet.");
+        return RedirectToPage();
+    }
+
+    /// <summary>Removes the records of the failed mails of the spool.</summary>
+    public async Task<IActionResult> OnPostClearFailedAsync()
+    {
+        var count = await MailSpooler.ClearFailedAsync(Db, Actor, HttpContext.RequestAborted);
+        Flash($"{count} fehlgeschlagene Mails entfernt.");
+        return RedirectToPage();
     }
 }

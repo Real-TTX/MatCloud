@@ -10,7 +10,7 @@ namespace MatCloud.Pages;
 /// has data. Nothing of other accounts: an administrator sees their own data here too. A visitor who is not signed in gets the welcome page instead
 /// (<c>_Welcome</c>): what MatCloud is, the apps that are on, how to start, and the way to register or sign in.
 /// </summary>
-public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
+public sealed class IndexModel(MatPlatformSettings platform, MailSetup mail) : AppPageModel
 {
     /// <summary>False for a visitor: the page shows the welcome page.</summary>
     public bool SignedIn => Me.IsAuthenticated;
@@ -18,7 +18,7 @@ public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
     /// <summary>The apps that are on (the welcome page shows them).</summary>
     public IReadOnlyList<AppView> PublicApps { get; private set; } = [];
 
-    /// <summary>A visitor can create an account: on the welcome page (open registration) or at MatIdentity.</summary>
+    /// <summary>A visitor can create an account: on the welcome page (open registration and a mail server for the link) or at MatIdentity.</summary>
     public bool CanRegister { get; private set; }
 
     /// <summary>The welcome page's apps with pages of their own in the browser.</summary>
@@ -72,7 +72,7 @@ public sealed class IndexModel(MatPlatformSettings platform) : AppPageModel
         if (!SignedIn)
         {
             PublicApps = await AppService.EnabledAppsAsync(Db, ct);
-            CanRegister = platform.IdentityEnabled || await SystemService.RegistrationOpenAsync(Db, ct);
+            CanRegister = platform.IdentityEnabled || await RegistrationService.AvailableAsync(Db, mail, ct);
             return;
         }
 

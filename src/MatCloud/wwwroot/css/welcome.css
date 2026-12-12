@@ -111,6 +111,8 @@
 
 /* ---- registration ---- */
 .mc-auth-home { display: inline-flex; border-radius: 16px; }
+.mc-confirm-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--mat-accent-soft); color: var(--mat-accent-text); }
+.mc-confirm-icon .mat-icon { width: 1.6rem; height: 1.6rem; }
 .mc-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---- smaller screens ---- */

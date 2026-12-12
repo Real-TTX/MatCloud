@@ -39,6 +39,9 @@ public sealed class TestDatabase : IAsyncDisposable
 
     public AppDbContext Db { get; private set; } = null!;
 
+    /// <summary>Migrated only up to an older migration: the model of today has columns the tables do not have yet.</summary>
+    private bool _old;
+
     /// <param name="upTo">Migrate only up to this migration of MatCloud's (an installation of before); null: all of them.</param>
     public static async Task<TestDatabase> CreateAsync(string? upTo = null)
     {
@@ -53,6 +56,7 @@ public sealed class TestDatabase : IAsyncDisposable
 
         test.ConnectionString = new NpgsqlConnectionStringBuilder(Admin) { Database = test._name, Timeout = 30 }.ConnectionString;
         test.Db = test.NewContext();
+        test._old = upTo is not null;
         for (var attempt = 1; ; attempt++)
         {
             try
@@ -131,6 +135,24 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         var user = new User { UserName = name.ToLowerInvariant(), DisplayName = name, IsAdmin = admin };
         user.PasswordHash = Passwords.Hash(user, password);
+        if (_old)
+        {
+            // only the columns every installation has had
+            await using var connection = new NpgsqlConnection(ConnectionString);
+            await connection.OpenAsync();
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO "User" ("UserName", "DisplayName", "PasswordHash", "IsAdmin", "IsActive", "MustChangePassword", "Theme", "FailedLogins",
+                                    "CreateDate", "UpdateDate", "UpdateState")
+                VALUES (@name, @display, @hash, @admin, TRUE, FALSE, 'system', 0, now(), now(), 1) RETURNING "Id"
+                """, connection);
+            insert.Parameters.AddWithValue("name", user.UserName);
+            insert.Parameters.AddWithValue("display", user.DisplayName);
+            insert.Parameters.AddWithValue("hash", user.PasswordHash);
+            insert.Parameters.AddWithValue("admin", admin);
+            user.Id = Convert.ToInt64(await insert.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
+            return user;
+        }
+
         Db.Users.Add(user);
         await Db.SaveChangesAsync();
         return user;

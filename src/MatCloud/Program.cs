@@ -54,6 +54,10 @@ builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
 builder.Services.AddSingleton<MailSetup>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
+if (!string.Equals(Environment.GetEnvironmentVariable("MATCLOUD_MAIL_SPOOL"), "off", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<MailSpoolWorker>();
+}
 
 // The host services of the module SDK (MatCloud.Modules: accounts, app switch, device routes, signals, shell, general sync, the database of a module's
 // own DbContext, the folder of a module in the data volume), then every module's own services.
@@ -129,6 +133,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Account/Login");
     options.Conventions.AllowAnonymousToPage("/Account/Setup");
     options.Conventions.AllowAnonymousToPage("/Account/Register");
+    options.Conventions.AllowAnonymousToPage("/Account/Confirm");
     options.Conventions.AllowAnonymousToPage("/Index");
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
     foreach (var module in CloudModules.All)

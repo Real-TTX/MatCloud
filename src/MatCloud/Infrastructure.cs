@@ -248,6 +248,48 @@ public sealed class MaintenanceService(IServiceScopeFactory scopes, ILogger<Main
     }
 }
 
+/// <summary>
+/// Sends the mail spool (<see cref="MailSpooler"/>): woken by a new mail, else every 30 seconds, so a mail that waits for its next attempt goes out on
+/// time. A failure of a round is logged and the next round comes as usual.
+/// </summary>
+public sealed class MailSpoolWorker(IServiceScopeFactory scopes, MailSetup setup, ILogger<MailSpoolWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    int sent;
+                    do
+                    {
+                        sent = await MailSpooler.DeliverDueAsync(db, setup, ct: stoppingToken);
+                        if (sent > 0)
+                        {
+                            logger.LogInformation("Mail spool: {Count} mails sent.", sent);
+                        }
+                    }
+                    while (sent > 0);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The mail spool failed; it tries again later.");
+                }
+
+                await MailSpooler.WaitAsync(TimeSpan.FromSeconds(30), stoppingToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // the app stops
+        }
+    }
+}
+
 /// <summary>A text that is posted empty is an empty string, not <c>null</c>: the properties of the page models are not nullable.</summary>
 public sealed class EmptyStringBinderProvider : Microsoft.AspNetCore.Mvc.ModelBinding.IModelBinderProvider
 {

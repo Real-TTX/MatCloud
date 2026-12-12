@@ -13,11 +13,13 @@
         <p class="mat-muted">Ein Konto für alle Thix-Apps: Notizen, Kalender, Kontakte, Dateien und Einstellungen auf jedem Gerät gleich.</p>
     </div>
 
-    @if (!Model.Open)
+    @if (!Model.Open || Model.NoMail)
     {
         <div class="mat-alert mat-alert--info" role="status">
-            @UiHtml.Icon("lock")
-            <div class="mat-alert__body">Die Registrierung ist auf dieser MatCloud geschlossen. Konten legt die Administration an.</div>
+            @UiHtml.Icon(Model.NoMail ? "mail" : "lock")
+            <div class="mat-alert__body">@(Model.NoMail
+                ? "Die Registrierung ist gerade nicht möglich: Diese MatCloud kann noch keine Mails senden. Die Administration richtet das unter Administration › Mail (SMTP) ein."
+                : "Die Registrierung ist auf dieser MatCloud geschlossen. Konten legt die Administration an.")</div>
         </div>
         <div class="mat-btn-row mat-btn-row--plain">
             <a class="mat-btn mat-btn--primary mat-btn--block" href="/Account/Login">@UiHtml.Icon("login")<span>Zur Anmeldung</span></a>
@@ -28,7 +30,7 @@
         <form class="mat-form" method="post" novalidate id="register-form">
             <partial name="_MatFormSummary" model="ViewData.ModelState" />
             <mat-field name="Email" kind="email" label="E-Mail-Adresse" required autocomplete="email" value="@Model.Email" autofocus maxlength="64"
-                      hint="Damit meldest du dich im Browser und in den Apps an." msg-required="Bitte die E-Mail-Adresse eingeben." />
+                      hint="Wir schicken dir einen Link zur Bestätigung. Mit der Adresse meldest du dich danach im Browser und in den Apps an." msg-required="Bitte die E-Mail-Adresse eingeben." />
             <mat-field name="DisplayName" label="Name" optional autocomplete="name" value="@Model.DisplayName" maxlength="120" />
             <mat-field name="Password" kind="password" label="Passwort" required autocomplete="new-password" minlength="@Passwords.MinLength" hint="Mindestens @Passwords.MinLength Zeichen." msg-required="Bitte ein Passwort wählen." />
             <mat-field name="Repeat" kind="password" label="Passwort wiederholen" required autocomplete="new-password" msg-required="Bitte das Passwort wiederholen." />

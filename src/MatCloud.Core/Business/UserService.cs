@@ -57,41 +57,6 @@ public static partial class UserService
         return Outcome<User>.Success(user);
     }
 
-    /// <summary>
-    /// The registration of the welcome page (<c>/Account/Register</c>): anybody creates an account of their own with an e-mail address, while the
-    /// administration keeps it open (<see cref="SystemService.RegistrationOpenAsync"/>). The address is the user name (MatDesign LOGIN.md: an account is
-    /// an e-mail address); the account is a user, never an administrator, and signs in at once.
-    /// </summary>
-    public static async Task<Outcome<User>> RegisterAsync(AppDbContext db, string email, string displayName, string password, string repeat, CancellationToken ct = default)
-    {
-        if (!await SystemService.RegistrationOpenAsync(db, ct))
-        {
-            return Outcome<User>.Fail("Die Registrierung ist auf dieser MatCloud geschlossen. Konten legt die Administration an.");
-        }
-
-        var name = NormalizeUserName(email);
-        if (EmailProblem(name) is { } emailProblem)
-        {
-            return Outcome<User>.Fail(emailProblem, "Email");
-        }
-
-        if (Passwords.Problem(password, repeat) is { } passwordProblem)
-        {
-            return Outcome<User>.Fail(passwordProblem, "Password");
-        }
-
-        if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.UserName == name, ct))
-        {
-            return Outcome<User>.Fail("Mit dieser E-Mail-Adresse gibt es schon ein Konto. Bitte anmelden.", "Email");
-        }
-
-        var user = new User { UserName = name, DisplayName = CleanDisplayName(displayName, name), IsAdmin = false, IsActive = true, LastLoginDate = DateTime.UtcNow };
-        user.PasswordHash = Passwords.Hash(user, password);
-        db.Users.Add(user);
-        await db.SaveChangesAsync(ct);
-        return Outcome<User>.Success(user);
-    }
-
     /// <summary>What is wrong with an e-mail address of the registration (already normalized), or null.</summary>
     public static string? EmailProblem(string normalizedEmail)
     {
@@ -157,11 +122,26 @@ public static partial class UserService
             return Outcome<User>.Fail("Dieses Konto ist deaktiviert. Bitte an die Administration wenden.");
         }
 
+        if (user.EmailUnconfirmed)
+        {
+            return Outcome<User>.Fail(UnconfirmedMessage, "Unconfirmed");
+        }
+
         user.FailedLogins = 0;
         user.LockoutUntil = null;
         user.LastLoginDate = now;
         await db.SaveChangesAsync(ct);
         return Outcome<User>.Success(user);
+    }
+
+    /// <summary>The answer of the sign-in for an account whose e-mail address is not confirmed yet (field "Unconfirmed": the page offers a new mail).</summary>
+    public const string UnconfirmedMessage = "Bitte bestätige zuerst deine E-Mail-Adresse: Den Link findest du in der Mail, die wir dir geschickt haben.";
+
+    /// <summary>The housekeeping: accounts of the registration whose address was never confirmed go after <see cref="RegistrationService.UnconfirmedDays"/> days.</summary>
+    public static Task<int> RemoveUnconfirmedAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        var before = DateTime.UtcNow.AddDays(-RegistrationService.UnconfirmedDays);
+        return db.Users.IgnoreQueryFilters().Where(u => u.EmailUnconfirmed && u.CreateDate < before).ExecuteDeleteAsync(ct);
     }
 
     public static void RequireAdmin(Actor actor)
@@ -346,7 +326,7 @@ public static partial class UserService
             : "Der Benutzername hat 2 bis 64 Zeichen: Buchstaben a-z, Ziffern und . _ - @ + (am Anfang ein Buchstabe oder eine Ziffer).";
     }
 
-    private static string CleanDisplayName(string? displayName, string fallback)
+    internal static string CleanDisplayName(string? displayName, string fallback)
     {
         var name = (displayName ?? string.Empty).Trim();
         if (name.Length > 120)
