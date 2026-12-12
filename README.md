@@ -13,7 +13,7 @@ installed and connected by Mattiverse – or on its own with `docker compose up`
 
 </div>
 
-![The overview: every Thix app with its devices and what it keeps](docs/images/overview.png)
+![The overview: a greeting, a large tile per app in its colour, the bar of what is kept, the computers](docs/images/overview.png)
 
 ---
 
@@ -39,6 +39,8 @@ installed and connected by Mattiverse – or on its own with `docker compose up`
 
 | | |
 |---|---|
+| ![Apps und Daten: only the apps with your own data, the largest first](docs/images/apps.png) | ![The overview, dark](docs/images/overview-dark.png) |
+| ![The overview on a tablet](docs/images/overview-tablet.png) | ![The overview on a phone, dark](docs/images/overview-phone-dark.png) |
 | ![The clipboard history of ThixClip](docs/images/clipboard.png) | ![Connecting a device: compare the code, confirm](docs/images/connect.png) |
 | ![The notes of ThixNote as cards](docs/images/notes-list.png) | ![The Markdown editor: toolbar, the text and its preview side by side](docs/images/note-editor.png) |
 | ![A note of ThixNote, its Markdown drawn as a page](docs/images/notes.png) | ![Administration: the apps](docs/images/admin-apps.png) |
