@@ -152,7 +152,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             RegistrationService (the registration with the confirmation of the address, the mail with the link), MailSpooler (the spool of
                             MatCloud's own mails, table SpooledMail: EnqueueAsync writes and wakes, DeliverDueAsync sends what is due through the server in
                             force after claiming the row (several instances never send twice), pauses 1 min … 8 h then Failed, a 5xx refused recipient/sender
-                            fails at once, no server = the mails wait without an attempt; the text goes once sent; records 30 days; Administration › Mail (SMTP)
+                            fails at once, no server = the mails wait without an attempt; the text goes once sent; records 30 days; Administration › Warteschlange
                             › Warteschlange: counts, list, send waiting now, remove failed; the worker MailSpoolWorker every 30 s or when woken,
                             MATCLOUD_MAIL_SPOOL=off switches it off; the mails of the apps stay direct: a device learns at once whether its mail went out),
                             MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
