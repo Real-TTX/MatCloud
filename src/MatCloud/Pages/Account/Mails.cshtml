@@ -10,17 +10,17 @@
 <partial name="_AccountTabs" model="@("mails")" />
 
 <div class="mat-list">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
 
     @if (Model.Items.Count == 0)
     {
-        <partial name="_Empty" model="@(new EmptyStateModel("mail", Model.Toolbar.Total == 0 ? "Noch keine Mail" : "Nichts gefunden",
+        <partial name="_MatEmpty" model="@(new EmptyStateModel("mail", Model.Toolbar.Total == 0 ? "Noch keine Mail" : "Nichts gefunden",
             Model.Toolbar.Total == 0 ? "Eine App, die Mails über die MatCloud sendet (eine Rechnung aus MatBill), erscheint hier mit Empfänger, Betreff und Ergebnis." : "Keine Mail passt zur Suche oder zum Filter.",
             false, null, null, Model.Toolbar.UrlReset()))" />
     }
     else
     {
-        <mc-table caption="Gesendete Mails">
+        <mat-table caption="Gesendete Mails">
             <thead>
                 <tr><th scope="col">Gesendet</th><th scope="col">Betreff</th><th scope="col">An</th><th scope="col" class="mat-hide-sm">App</th><th scope="col" class="mat-hide-md">Gerät</th><th scope="col" class="mat-hide-md">Größe</th><th scope="col">Ergebnis</th></tr>
             </thead>
@@ -28,8 +28,8 @@
                 @foreach (var m in Model.Items)
                 {
                     <tr>
-                        <td data-label="Gesendet" class="mat-table__keep-label">@Dates.Stamp(m.SentDate)</td>
-                        <td data-label="Betreff" class="mat-table__primary"><div class="mat-table__name">@Ui.Icon(m.Attachments > 0 ? "paperclip" : "mail")<span>@m.Subject</span></div></td>
+                        <td data-label="Gesendet" class="mat-table__keep-label">@UiDates.Stamp(m.SentDate)</td>
+                        <td data-label="Betreff" class="mat-table__primary"><div class="mat-table__name">@UiHtml.Icon(m.Attachments > 0 ? "paperclip" : "mail")<span>@m.Subject</span></div></td>
                         <td data-label="An">@m.Recipients</td>
                         <td data-label="App" class="mat-hide-sm">@MatCloud.Contract.CloudApps.NameOf(m.App)</td>
                         <td data-label="Gerät" class="mat-hide-md">@m.DeviceName</td>
@@ -37,18 +37,18 @@
                         <td data-label="Ergebnis">
                             @if (m.Delivered)
                             {
-                                <span class="mat-pill mat-pill--ok">@Ui.Icon("check")Angenommen</span>
+                                <span class="mat-pill mat-pill--ok">@UiHtml.Icon("check")Angenommen</span>
                             }
                             else
                             {
-                                <span class="mat-pill mat-pill--error" title="@m.Error">@Ui.Icon("x")Abgelehnt</span>
+                                <span class="mat-pill mat-pill--error" title="@m.Error">@UiHtml.Icon("x")Abgelehnt</span>
                                 <span class="mat-hint">@m.Error</span>
                             }
                         </td>
                     </tr>
                 }
             </tbody>
-        </mc-table>
+        </mat-table>
     }
 </div>
 

@@ -15,9 +15,9 @@
     <div data-live-part="main">
         @if (Model.Total == 0)
         {
-            <partial name="_Empty" model="@(new EmptyStateModel("check-circle", "Noch nichts erledigt", "Was du abhakst – hier, in MatDo auf dem PC, Mac oder iPhone –, steht hier mit Tag und Uhrzeit.", false))" />
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("check-circle", "Noch nichts erledigt", "Was du abhakst – hier, in MatDo auf dem PC, Mac oder iPhone –, steht hier mit Tag und Uhrzeit.", false))" />
         }
-        @foreach (var day in Model.Entries.GroupBy(e => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(e.At, Dates.Zone).DateTime)))
+        @foreach (var day in Model.Entries.GroupBy(e => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(e.At, UiDates.Zone).DateTime)))
         {
             var hid = "h-" + DoText.Iso(day.Key);
             <section class="mc-do-group" aria-labelledby="@hid">
@@ -26,7 +26,7 @@
                     @foreach (var e in day)
                     {
                         var t = e.Task;
-                        var at = TimeZoneInfo.ConvertTime(e.At, Dates.Zone);
+                        var at = TimeZoneInfo.ConvertTime(e.At, UiDates.Zone);
                         <li class="mat-item mat-item--top mc-do-task is-done">
                             <div class="mat-item__row">
                                 @if (e.CanReopen && !DoList.IsReadOnly(t))
@@ -35,25 +35,25 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@t.Id" />
                                         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
-                                        <button type="submit" class="mc-do-check mc-do-check--p@(t.Priority) is-checked" aria-label="Wieder öffnen: @t.Content" title="Wieder öffnen">@Ui.Icon("check")</button>
+                                        <button type="submit" class="mc-do-check mc-do-check--p@(t.Priority) is-checked" aria-label="Wieder öffnen: @t.Content" title="Wieder öffnen">@UiHtml.Icon("check")</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <span class="mc-do-task__check"><span class="mc-do-check mc-do-check--p@(t.Priority) is-checked mc-do-check--fixed" aria-hidden="true">@Ui.Icon("check")</span></span>
+                                    <span class="mc-do-task__check"><span class="mc-do-check mc-do-check--p@(t.Priority) is-checked mc-do-check--fixed" aria-hidden="true">@UiHtml.Icon("check")</span></span>
                                 }
                                 <a class="mat-item__main mc-do-task__main" href="/Do/Task?id=@t.Id">
                                     <span class="mat-item__body">
                                         <span class="mc-do-task__title">@t.Content</span>
                                         <span class="mc-do-task__meta">
-                                            <span class="mc-do-meta">@Ui.Icon("check")@at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)@(e.Completion?.By is { Length: > 0 } by ? " · " + by : "")</span>
+                                            <span class="mc-do-meta">@UiHtml.Icon("check")@at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)@(e.Completion?.By is { Length: > 0 } by ? " · " + by : "")</span>
                                             @if (e.Completion?.DueDate is { } was)
                                             {
-                                                <span class="mc-do-meta">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")für @DoText.Short(was)</span>
+                                                <span class="mc-do-meta">@UiHtml.Icon(t.Recurrence is null ? "calendar" : "repeat")für @DoText.Short(was)</span>
                                             }
                                         </span>
                                     </span>
-                                    <span class="mc-do-task__project"><span>@DoList.NameOf(e.Project)</span><span class="mc-do-dot @(e.Project.IsInbox ? "" : DoText.ColorClass(e.Project.Color))" aria-hidden="true">@Ui.Icon(e.Project.IsInbox ? "inbox" : "hash")</span></span>
+                                    <span class="mc-do-task__project"><span>@DoList.NameOf(e.Project)</span><span class="mc-do-dot @(e.Project.IsInbox ? "" : DoText.ColorClass(e.Project.Color))" aria-hidden="true">@UiHtml.Icon(e.Project.IsInbox ? "inbox" : "hash")</span></span>
                                 </a>
                             </div>
                         </li>
@@ -64,7 +64,7 @@
     </div>
     @if (Model.Pager.Pages > 1)
     {
-        <partial name="_Pager" model="Model.Pager" />
+        <partial name="_MatPager" model="Model.Pager" />
     }
 </div>
 

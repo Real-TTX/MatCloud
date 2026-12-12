@@ -9,7 +9,7 @@
     var d = Model.Defaults;
 }
 <details class="mc-do-qa" id="@id" data-do-quickadd open="@Model.Open">
-    <summary class="mc-do-qa__add"><span class="mc-do-qa__plus" aria-hidden="true">@Ui.Icon("plus")</span><span>@Model.AddLabel</span></summary>
+    <summary class="mc-do-qa__add"><span class="mc-do-qa__plus" aria-hidden="true">@UiHtml.Icon("plus")</span><span>@Model.AddLabel</span></summary>
     <form class="mc-do-qa__form" method="post" action="/Do/Act?handler=Add" novalidate data-do-qa-form>
         @Html.AntiForgeryToken()
         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
@@ -25,12 +25,12 @@
         </div>
         @if (Model.ShowDue)
         {
-            <p class="mc-do-qa__due" data-do-qa-due data-none="Ohne Datum – außer der Text nennt eins.">@Ui.Icon("calendar")<span data-do-qa-due-text>@(d.DueDate is { } on ? $"Am {DoText.Long(on)} – außer der Text nennt ein anderes Datum." : "Ohne Datum – außer der Text nennt eins.")</span></p>
+            <p class="mc-do-qa__due" data-do-qa-due data-none="Ohne Datum – außer der Text nennt eins.">@UiHtml.Icon("calendar")<span data-do-qa-due-text>@(d.DueDate is { } on ? $"Am {DoText.Long(on)} – außer der Text nennt ein anderes Datum." : "Ohne Datum – außer der Text nennt eins.")</span></p>
         }
         <div class="mc-do-qa__chips" id="@id-chips" aria-live="polite" data-do-qa-chips></div>
         <p class="mat-hint mc-do-qa__hint" id="@id-hint">Datum, Uhrzeit und Wiederholung in Worten, #Projekt, /Abschnitt, @@Label, p1–p4, {Frist}.</p>
         <div class="mat-btn-row mat-btn-row--plain mc-do-qa__foot">
-            <button type="submit" class="mat-btn mat-btn--primary mat-btn--sm">@Ui.Icon("plus")<span>@Model.AddLabel</span></button>
+            <button type="submit" class="mat-btn mat-btn--primary mat-btn--sm">@UiHtml.Icon("plus")<span>@Model.AddLabel</span></button>
             <button type="button" class="mat-btn mat-btn--secondary mat-btn--sm" data-do-qa-cancel>Abbrechen</button>
         </div>
     </form>

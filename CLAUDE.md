@@ -152,12 +152,17 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
-  Web/                      CurrentUser, CookieSignIn, AppPageModel, Menu (menus of the platform and the modules), Ui (icons, logo, bytes), ListModels
-                            (toolbar, pager), Dates, Assets (sprites), AppInfo (version), AppBrands (name, word mark, logo, favicon, data-app of every
+  Web/                      CurrentUser, CookieSignIn, AppPageModel (MatUi's UiPageModel + Db, Me, Actor), Menu (menus of the platform and the modules),
+                            Ui (MatCloud's name, accent, logo, bytes), Assets (sprites), AppInfo (version), AppBrands (name, word mark, logo, favicon, data-app of every
                             Thix app: the pages of a module wear the brand of their app), AppManifests (/<Home>/manifest.webmanifest per module)
-  Controls/                 one code base per control: <mc-field>, <mc-buttons>, <mc-table>, <mc-tabs>/<mc-tab>
-  Pages/Shared/             the layout (menu switcher with one menu per module), _LayoutAuth, _Head, _Menu{Home,Account,Admin}, _Toolbar, _Pager,
-                            _FormSummary, _Empty – used by the host's and the modules' pages
+  Controls/                 <mc-tabs>/<mc-tab> (MatCloud's own; the form field, the button row and the table are MatUi's <mat-field>, <mat-buttons>,
+                            <mat-table>)
+  Pages/Shared/             the layout (menu switcher with one menu per module), _LayoutAuth, _Head (links /_content/MatUi/css/matui-razor.css after
+                            matui.css), _Menu{Home,Account,Admin} – used by the host's and the modules' pages
+  (package MatUi)           MatUi's Razor helpers (MatDesign docs/RAZOR.md, MatUiVersion in Directory.Build.props): <mat-field>, <mat-buttons>, <mat-table>,
+                            _MatToolbar, _MatPager, _MatEmpty, _MatFormSummary with ToolbarModel, FilterField, FilterOption, SortOption, ViewOption,
+                            PagerModel, EmptyStateModel, Choice, ListQuery; UiHtml (Icon, Initials, Number), UiDates, UiPageModel. Never copied here:
+                            a change is made in MatDesign and taken by raising MatUiVersion
   MatPlatform/              copy of MatDesign's MatPlatform 2.4.0 (never edit here)
 (package) ThixClip.CloudModule + ThixClip.Web  the module ThixClip, from ThixClip's repository (ThixClipModuleVersion, nothing of it here): the
                             pages /Clip, the device API /api/v1/clip, /live/clip, its own ClipDb in the schema "clip" (migrated after MatCloud's)
@@ -238,7 +243,8 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   checks `Actor.IsOwnApp`.
 - **The contract** (`src/MatCloud.Contract`) changes only backwards-compatibly (new optional fields) or raises `CloudContract.ProtocolVersion`; after
   a change the apps copy it again. A new app id goes into `CloudApps` first.
-- **UI rules (MatUi):** toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
+- **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `_MatToolbar`,
+  `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
   only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).

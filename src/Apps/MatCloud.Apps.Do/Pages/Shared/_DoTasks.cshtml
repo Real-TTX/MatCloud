@@ -31,7 +31,7 @@ else
                         <input type="hidden" name="id" value="@t.Id" />
                         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
                         <button type="submit" class="mc-do-check mc-do-check--p@(t.Priority) @(t.IsCompleted ? "is-checked" : "")" disabled="@readOnly"
-                                aria-label="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt"): @t.Content" title="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt")">@Ui.Icon("check")</button>
+                                aria-label="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt"): @t.Content" title="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt")">@UiHtml.Icon("check")</button>
                     </form>
                     <a class="mat-item__main mc-do-task__main" href="/Do/Task?id=@t.Id">
                         <span class="mat-item__body">
@@ -43,43 +43,43 @@ else
                             <span class="mc-do-task__meta">
                                 @if (Model.Board && t.Priority is >= 1 and <= 3)
                                 {
-                                    <span class="mc-do-meta mc-do-prio mc-do-prio--p@(t.Priority)" title="@DoText.Priority(t.Priority)">@Ui.Icon("flag")P@(t.Priority)</span>
+                                    <span class="mc-do-meta mc-do-prio mc-do-prio--p@(t.Priority)" title="@DoText.Priority(t.Priority)">@UiHtml.Icon("flag")P@(t.Priority)</span>
                                 }
                                 @if (t.DueDate is { } due && (Model.ShowDate || t.DueTime is not null || t.Recurrence is not null))
                                 {
-                                    <span class="mc-do-meta mc-do-due @(t.IsCompleted ? "" : DoText.DueClass(due, Model.Today))">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? DoText.Due(due, t.DueTime, Model.Today) : t.DueTime is { } tm ? DoText.Time(tm) : DoText.Repeat(t.Recurrence))</span>
+                                    <span class="mc-do-meta mc-do-due @(t.IsCompleted ? "" : DoText.DueClass(due, Model.Today))">@UiHtml.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? DoText.Due(due, t.DueTime, Model.Today) : t.DueTime is { } tm ? DoText.Time(tm) : DoText.Repeat(t.Recurrence))</span>
                                 }
                                 @if (t.DeadlineDate is { } dl)
                                 {
-                                    <span class="mc-do-meta @(dl < Model.Today && !t.IsCompleted ? "mc-do-due--overdue" : "")">@Ui.Icon("target")Frist @DoText.Relative(dl, Model.Today)</span>
+                                    <span class="mc-do-meta @(dl < Model.Today && !t.IsCompleted ? "mc-do-due--overdue" : "")">@UiHtml.Icon("target")Frist @DoText.Relative(dl, Model.Today)</span>
                                 }
                                 @if (r.SubTasks > 0)
                                 {
-                                    <span class="mc-do-meta" title="Unteraufgaben erledigt">@Ui.Icon("list-tree")@r.SubTasksDone/@r.SubTasks</span>
+                                    <span class="mc-do-meta" title="Unteraufgaben erledigt">@UiHtml.Icon("list-tree")@r.SubTasksDone/@r.SubTasks</span>
                                 }
                                 @if (t.Comments.Count > 0)
                                 {
-                                    <span class="mc-do-meta" title="Kommentare">@Ui.Icon("message-square")@t.Comments.Count</span>
+                                    <span class="mc-do-meta" title="Kommentare">@UiHtml.Icon("message-square")@t.Comments.Count</span>
                                 }
                                 @foreach (var l in r.Labels)
                                 {
-                                    <span class="mc-do-meta mc-do-label @DoText.ColorClass(l.Color)">@Ui.Icon("tag")@l.Name</span>
+                                    <span class="mc-do-meta mc-do-label @DoText.ColorClass(l.Color)">@UiHtml.Icon("tag")@l.Name</span>
                                 }
                                 @if (t.AssigneeName is not null)
                                 {
-                                    <span class="mc-do-meta">@Ui.Icon("user")@t.AssigneeName</span>
+                                    <span class="mc-do-meta">@UiHtml.Icon("user")@t.AssigneeName</span>
                                 }
                             </span>
                         </span>
                         @if (Model.ShowProject)
                         {
-                            <span class="mc-do-task__project"><span>@r.ProjectName</span><span class="mc-do-dot @(r.InInbox ? "" : DoText.ColorClass(r.Project.Color))" aria-hidden="true">@Ui.Icon(r.InInbox ? "inbox" : "hash")</span></span>
+                            <span class="mc-do-task__project"><span>@r.ProjectName</span><span class="mc-do-dot @(r.InInbox ? "" : DoText.ColorClass(r.Project.Color))" aria-hidden="true">@UiHtml.Icon(r.InInbox ? "inbox" : "hash")</span></span>
                         }
                     </a>
                     @if (card)
                     {
                         <div class="mat-item__aside mc-do-card__aside">
-                            <button type="button" class="mat-item__handle mc-do-card__handle" data-board-handle aria-label="Verschieben: @t.Content" aria-describedby="mc-do-board-help">@Ui.Icon("grip")</button>
+                            <button type="button" class="mat-item__handle mc-do-card__handle" data-board-handle aria-label="Verschieben: @t.Content" aria-describedby="mc-do-board-help">@UiHtml.Icon("grip")</button>
                         </div>
                     }
                     else if (!Model.Board && !t.IsCompleted && !readOnly && (t.DueDate is null || t.DueDate <= Model.Today))
@@ -90,7 +90,7 @@ else
                                 <input type="hidden" name="id" value="@t.Id" />
                                 <input type="hidden" name="day" value="tomorrow" />
                                 <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
-                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="Auf morgen: @t.Content" data-tip="Auf morgen">@Ui.Icon("sun")</button>
+                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="Auf morgen: @t.Content" data-tip="Auf morgen">@UiHtml.Icon("sun")</button>
                             </form>
                         </div>
                     }

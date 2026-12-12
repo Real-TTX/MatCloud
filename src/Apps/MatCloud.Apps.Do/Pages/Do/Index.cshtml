@@ -22,7 +22,7 @@
                 <div class="mc-do-group__head">
                     <h2 class="mc-do-group__title mc-do-due--overdue" id="h-overdue">Überfällig <span class="mc-do-group__count">@Model.Overdue.Count</span></h2>
                     <form method="post" asp-page-handler="Reschedule">
-                        <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@Ui.Icon("calendar-today")<span>Auf heute</span></button>
+                        <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@UiHtml.Icon("calendar-today")<span>Auf heute</span></button>
                     </form>
                 </div>
                 <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Overdue, Model.Today, Model.ReturnUrl, Label: "Überfällig"))" />
@@ -39,7 +39,7 @@
         @if (count == 0)
         {
             <div class="mat-empty">
-                <span class="mat-empty__icon">@Ui.Icon("check-circle")</span>
+                <span class="mat-empty__icon">@UiHtml.Icon("check-circle")</span>
                 <div class="mat-empty__title">Alles erledigt für heute</div>
                 <p>Neue Aufgaben schreibst du unten – oder in MatDo auf dem PC, Mac oder iPhone. Hier steht alles, was heute dran ist.</p>
             </div>

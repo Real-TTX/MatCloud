@@ -17,7 +17,7 @@
 }
 
 @section TopActions {
-    <a class="mat-btn mat-btn--secondary mat-btn--icon" href="/Note/Edit?key=@note.Key" aria-label="@(locked ? "Umbenennen" : "Bearbeiten")" data-tip="@(locked ? "Umbenennen" : "Bearbeiten (E)")" data-note-edit>@Ui.Icon("edit")</a>
+    <a class="mat-btn mat-btn--secondary mat-btn--icon" href="/Note/Edit?key=@note.Key" aria-label="@(locked ? "Umbenennen" : "Bearbeiten")" data-tip="@(locked ? "Umbenennen" : "Bearbeiten (E)")" data-note-edit>@UiHtml.Icon("edit")</a>
     <partial name="_NoteTopActions" />
 }
 
@@ -26,15 +26,15 @@
     <div class="mat-page__title">
         <h1>@note.Title</h1>
         <p class="mc-note-head__meta">
-            <span class="mat-pill mat-pill--plain mc-pill">@Ui.Icon(NoteService.KindIcon(note.Kind))@note.KindName</span>
+            <span class="mat-pill mat-pill--plain mc-pill">@UiHtml.Icon(NoteService.KindIcon(note.Kind))@note.KindName</span>
             @if (note.Folder.Length > 0)
             {
-                <a class="mat-pill mat-pill--plain mc-pill mc-pill--link" href="/Note?folder=@Uri.EscapeDataString(note.Folder)">@Ui.Icon("folder")@note.Folder</a>
+                <a class="mat-pill mat-pill--plain mc-pill mc-pill--link" href="/Note?folder=@Uri.EscapeDataString(note.Folder)">@UiHtml.Icon("folder")@note.Folder</a>
             }
-            <span class="mc-note-head__time">@Ui.Icon("clock")geändert @Dates.Stamp(note.UpdatedDate) @note.Where</span>
+            <span class="mc-note-head__time">@UiHtml.Icon("clock")geändert @UiDates.Stamp(note.UpdatedDate) @note.Where</span>
             @if (!locked)
             {
-                <span class="mc-note-head__time">@(note.Words == 1 ? "1 Wort" : $"{Ui.Number(note.Words)} Wörter")</span>
+                <span class="mc-note-head__time">@(note.Words == 1 ? "1 Wort" : $"{UiHtml.Number(note.Words)} Wörter")</span>
             }
         </p>
     </div>
@@ -46,7 +46,7 @@
     <div class="mc-protected" data-note-crypt data-bytes="@note.Bytes">
         <form class="mat-card mc-unlock" data-note-unlock novalidate>
             <div class="mat-card__body mc-unlock__body">
-                <span class="mc-unlock__icon">@Ui.Icon("lock")</span>
+                <span class="mc-unlock__icon">@UiHtml.Icon("lock")</span>
                 <h2 class="mc-unlock__title">Mit Kennwort geschützt</h2>
                 <p class="mat-muted">Die Notiz wird nur hier im Browser entsperrt – das Kennwort und der Text gehen nicht an den Server.</p>
                 <div class="mat-field mc-unlock__field">
@@ -55,7 +55,7 @@
                     <span class="mat-hint mc-crypt-error" data-note-error role="alert" hidden></span>
                 </div>
                 <div class="mat-btn-row mat-btn-row--plain mc-unlock__buttons">
-                    <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("key")<span>Entsperren</span></button>
+                    <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("key")<span>Entsperren</span></button>
                 </div>
             </div>
         </form>
@@ -65,7 +65,7 @@
             <input type="hidden" name="BaseHash" value="@note.Hash" />
             <section class="mc-editor is-plain" data-md-editor data-mode="text" aria-label="Text der geschützten Notiz">
                 <div class="mc-editor__bar mc-editor__bar--note">
-                    <span class="mc-editor__unlocked">@Ui.Icon("key")Entsperrt – nur in diesem Browser</span>
+                    <span class="mc-editor__unlocked">@UiHtml.Icon("key")Entsperrt – nur in diesem Browser</span>
                 </div>
                 <div class="mc-editor__panes">
                     <div class="mc-editor__write">
@@ -80,8 +80,8 @@
                 </div>
             </section>
             <div class="mat-btn-row">
-                <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("lock")<span>Verschlüsselt speichern</span></button>
-                <a class="mat-btn mat-btn--secondary" href="/Note/View?key=@note.Key">@Ui.Icon("x")<span>Sperren</span></a>
+                <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("lock")<span>Verschlüsselt speichern</span></button>
+                <a class="mat-btn mat-btn--secondary" href="/Note/View?key=@note.Key">@UiHtml.Icon("x")<span>Sperren</span></a>
             </div>
         </form>
     </div>
@@ -111,15 +111,15 @@ else
 }
 
 <form method="post" asp-page-handler="Delete" asp-route-key="@note.Key" data-note-actions>
-    <div class="mat-btn-row mc-btn-row">
-        <a class="mat-btn mat-btn--primary" href="/Note/Edit?key=@note.Key">@Ui.Icon("edit")<span>@(locked ? "Umbenennen" : "Bearbeiten")</span></a>
+    <div class="mat-btn-row mat-btn-row--form">
+        <a class="mat-btn mat-btn--primary" href="/Note/Edit?key=@note.Key">@UiHtml.Icon("edit")<span>@(locked ? "Umbenennen" : "Bearbeiten")</span></a>
         @if (!locked)
         {
-            <button type="button" class="mat-btn mat-btn--secondary mc-btn-collapse" data-copy="#note-source" aria-label="Text kopieren" data-tip="Text kopieren">@Ui.Icon("copy")<span>Kopieren</span></button>
+            <button type="button" class="mat-btn mat-btn--secondary mat-btn--collapse" data-copy="#note-source" aria-label="Text kopieren" data-tip="Text kopieren">@UiHtml.Icon("copy")<span>Kopieren</span></button>
         }
-        <a class="mat-btn mat-btn--secondary mc-btn-collapse" href="@(note.Folder.Length > 0 ? "/Note?folder=" + Uri.EscapeDataString(note.Folder) : "/Note")" aria-label="Zurück" data-tip="Zurück">@Ui.Icon("back")<span>Zurück</span></a>
+        <a class="mat-btn mat-btn--secondary mat-btn--collapse" href="@(note.Folder.Length > 0 ? "/Note?folder=" + Uri.EscapeDataString(note.Folder) : "/Note")" aria-label="Zurück" data-tip="Zurück">@UiHtml.Icon("back")<span>Zurück</span></a>
         <span class="mat-btn-row__spacer"></span>
-        <button type="submit" class="mat-btn mat-btn--danger mc-btn-collapse" aria-label="Löschen" data-tip="Löschen" data-confirm="Diese Notiz löschen? ThixNote legt sie auf deinen Geräten in den Papierkorb." data-confirm-ok="Löschen" data-confirm-danger>@Ui.Icon("trash")<span>Löschen</span></button>
+        <button type="submit" class="mat-btn mat-btn--danger mat-btn--collapse" aria-label="Löschen" data-tip="Löschen" data-confirm="Diese Notiz löschen? ThixNote legt sie auf deinen Geräten in den Papierkorb." data-confirm-ok="Löschen" data-confirm-danger>@UiHtml.Icon("trash")<span>Löschen</span></button>
     </div>
 </form>
 

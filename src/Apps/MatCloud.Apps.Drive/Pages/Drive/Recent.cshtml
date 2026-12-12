@@ -11,12 +11,12 @@
 }
 
 <div class="mat-list mc-drive" data-live data-live-revision="@Model.Revision">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
     <div class="mc-live-region" data-live-region>
         @if (Model.List.Items.Count == 0)
         {
             var first = Model.Toolbar.Total == 0;
-            <partial name="_Empty" model="@(new EmptyStateModel("clock", first ? "Noch nichts verwendet" : "Nichts gefunden",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("clock", first ? "Noch nichts verwendet" : "Nichts gefunden",
                 first ? "Sobald du eine Datei herunterlädst oder in ThixWrite, ThixCalc oder ThixShow öffnest oder speicherst, steht sie hier." : "Keine Datei passt zum Filter.",
                 first, null, null, first ? null : Model.Toolbar.UrlReset()))" />
         }

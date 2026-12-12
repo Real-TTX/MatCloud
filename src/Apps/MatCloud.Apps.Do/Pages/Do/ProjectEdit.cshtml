@@ -19,30 +19,30 @@
 
 @if (readOnly)
 {
-    <div class="mat-alert mat-alert--info" role="status">@Ui.Icon("info")<div>Dieses Projekt hat eine neuere Version von MatDo geschrieben – hier kann es nur gelesen werden.</div></div>
+    <div class="mat-alert mat-alert--info" role="status">@UiHtml.Icon("info")<div>Dieses Projekt hat eine neuere Version von MatDo geschrieben – hier kann es nur gelesen werden.</div></div>
 }
 
 @if (!inbox)
 {
     <form class="mat-form" method="post" asp-route-id="@Model.Project?.Id" novalidate>
-        <partial name="_FormSummary" model="ViewData.ModelState" />
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
         <input type="hidden" name="Shown" value="@Model.Shown" />
         <input type="hidden" name="ShownRevision" value="@Model.ShownRevision" />
         <div class="mat-card">
             <div class="mat-card__body mat-form">
-                <mc-field name="Name" label="Name" required value="@Model.Name" maxlength="60" msg-required="Bitte einen Namen eingeben." full autofocus="@isNew" />
-                <mc-field name="Color" label="Farbe" kind="select" value="@Model.Color" options="colors" />
-                <mc-field name="View" label="Ansicht" kind="select" value="@Model.View" options="views" hint="Liste, Board oder Kalender – hier und in MatDo auf PC, Mac und iPhone gleich." />
-                <mc-field name="IsFavorite" label="Favorit (oben im Menü)" kind="switch" value="@Model.IsFavorite" />
+                <mat-field name="Name" label="Name" required value="@Model.Name" maxlength="60" msg-required="Bitte einen Namen eingeben." full autofocus="@isNew" />
+                <mat-field name="Color" label="Farbe" kind="select" value="@Model.Color" options="colors" />
+                <mat-field name="View" label="Ansicht" kind="select" value="@Model.View" options="views" hint="Liste, Board oder Kalender – hier und in MatDo auf PC, Mac und iPhone gleich." />
+                <mat-field name="IsFavorite" label="Favorit (oben im Menü)" kind="switch" value="@Model.IsFavorite" />
                 @if (!isNew)
                 {
-                    <mc-field name="IsArchived" label="Archiviert (nicht mehr im Menü)" kind="switch" value="@Model.IsArchived" />
+                    <mat-field name="IsArchived" label="Archiviert (nicht mehr im Menü)" kind="switch" value="@Model.IsArchived" />
                 }
             </div>
         </div>
         @if (!readOnly)
         {
-            <mc-buttons save="@(isNew ? "Anlegen" : "Speichern")" back="@(isNew ? "/Do/Projects" : "/Do/Project?id=" + Model.Project!.Id)" delete-handler="@(isNew ? null : "Delete")"
+            <mat-buttons save="@(isNew ? "Anlegen" : "Speichern")" back="@(isNew ? "/Do/Projects" : "/Do/Project?id=" + Model.Project!.Id)" delete-handler="@(isNew ? null : "Delete")"
                         delete-confirm="Dieses Projekt mit allen seinen Aufgaben löschen? Das gilt auch auf deinen Geräten." />
         }
     </form>
@@ -70,11 +70,11 @@
                             <label class="mat-sr-only" for="s-@s.Id">Name des Abschnitts</label>
                             <input class="mat-input mc-do-section__name" id="s-@s.Id" name="SectionName" value="@s.Name" maxlength="60" required disabled="@readOnly" />
                             <span class="mc-do-section__tools">
-                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ umbenennen" data-tip="Umbenennen" disabled="@readOnly">@Ui.Icon("save")</button>
-                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=-1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach oben" data-tip="Nach oben" disabled="@(readOnly || i == 0)">@Ui.Icon("arrow-up")</button>
-                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach unten" data-tip="Nach unten" disabled="@(readOnly || i == sections.Count - 1)">@Ui.Icon("arrow-down")</button>
+                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ umbenennen" data-tip="Umbenennen" disabled="@readOnly">@UiHtml.Icon("save")</button>
+                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=-1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach oben" data-tip="Nach oben" disabled="@(readOnly || i == 0)">@UiHtml.Icon("arrow-up")</button>
+                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach unten" data-tip="Nach unten" disabled="@(readOnly || i == sections.Count - 1)">@UiHtml.Icon("arrow-down")</button>
                                 <button type="submit" formaction="?handler=DeleteSection&amp;id=@p.Id" formnovalidate class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm mc-do-danger" aria-label="„@s.Name“ löschen" data-tip="Löschen"
-                                        data-confirm="Den Abschnitt „@s.Name“ löschen? Seine Aufgaben bleiben im Projekt." disabled="@readOnly">@Ui.Icon("trash")</button>
+                                        data-confirm="Den Abschnitt „@s.Name“ löschen? Seine Aufgaben bleiben im Projekt." disabled="@readOnly">@UiHtml.Icon("trash")</button>
                             </span>
                         </form>
                     </li>
@@ -84,9 +84,9 @@
         @if (!readOnly)
         {
             <form class="mat-form mc-do-section-add" method="post" asp-page-handler="AddSection" asp-route-id="@p.Id" novalidate>
-                <mc-field name="SectionName" id="new-section" label="Neuer Abschnitt" required maxlength="60" msg-required="Bitte einen Namen eingeben." />
+                <mat-field name="SectionName" id="new-section" label="Neuer Abschnitt" required maxlength="60" msg-required="Bitte einen Namen eingeben." />
                 <div class="mat-actions">
-                    <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("plus")<span>Abschnitt hinzufügen</span></button>
+                    <button type="submit" class="mat-btn mat-btn--secondary">@UiHtml.Icon("plus")<span>Abschnitt hinzufügen</span></button>
                 </div>
             </form>
         }

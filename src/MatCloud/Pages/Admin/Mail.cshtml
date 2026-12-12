@@ -11,15 +11,15 @@
 }
 
 <div class="mat-stats">
-    <div class="mat-stat">@Ui.Icon("mail", "mat-stat__icon")<span class="mat-stat__label">Letzte 24 Stunden</span><span class="mat-stat__value">@c.Today</span></div>
-    <div class="mat-stat">@Ui.Icon("activity", "mat-stat__icon")<span class="mat-stat__label">Letzte 30 Tage</span><span class="mat-stat__value">@c.Month</span></div>
-    <div class="mat-stat @(c.Refused > 0 ? "mat-stat--danger" : "")">@Ui.Icon("x", "mat-stat__icon")<span class="mat-stat__label">Abgelehnt (30 Tage)</span><span class="mat-stat__value">@c.Refused</span></div>
+    <div class="mat-stat">@UiHtml.Icon("mail", "mat-stat__icon")<span class="mat-stat__label">Letzte 24 Stunden</span><span class="mat-stat__value">@c.Today</span></div>
+    <div class="mat-stat">@UiHtml.Icon("activity", "mat-stat__icon")<span class="mat-stat__label">Letzte 30 Tage</span><span class="mat-stat__value">@c.Month</span></div>
+    <div class="mat-stat @(c.Refused > 0 ? "mat-stat--danger" : "")">@UiHtml.Icon("x", "mat-stat__icon")<span class="mat-stat__label">Abgelehnt (30 Tage)</span><span class="mat-stat__value">@c.Refused</span></div>
 </div>
 
 <form class="mat-form" method="post" novalidate>
-    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("server")Mailserver</h2></div>
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("server")Mailserver</h2></div>
         <div class="mat-card__body mat-form">
             @if (fixedServer)
             {
@@ -35,50 +35,50 @@
             }
             else
             {
-                <mc-field name="Host" label="Server" value="@Model.Host" maxlength="200" placeholder="smtp.example.com" mono
+                <mat-field name="Host" label="Server" value="@Model.Host" maxlength="200" placeholder="smtp.example.com" mono
                           hint="Leer: diese MatCloud versendet keine Mails, die Apps bieten den Versand über die MatCloud dann nicht an." />
-                <mc-field name="Security" kind="select" label="Verschlüsselung" value="@Model.Security" options="MatCloud.Pages.Admin.MailModel.SecurityChoices" />
-                <mc-field name="Port" kind="number" label="Port" value="@Model.Port" optional hint="Leer: der übliche Port der Verschlüsselung (587, 465 oder 25)." />
-                <mc-field name="UserName" label="Benutzer" value="@Model.UserName" maxlength="200" optional autocomplete="off" />
-                <mc-field name="Password" kind="password" label="Passwort" maxlength="500" optional autocomplete="new-password"
+                <mat-field name="Security" kind="select" label="Verschlüsselung" value="@Model.Security" options="MatCloud.Pages.Admin.MailModel.SecurityChoices" />
+                <mat-field name="Port" kind="number" label="Port" value="@Model.Port" optional hint="Leer: der übliche Port der Verschlüsselung (587, 465 oder 25)." />
+                <mat-field name="UserName" label="Benutzer" value="@Model.UserName" maxlength="200" optional autocomplete="off" />
+                <mat-field name="Password" kind="password" label="Passwort" maxlength="500" optional autocomplete="new-password"
                           hint="@(Model.HasPassword ? "Ein Passwort ist gespeichert; leer lassen, um es zu behalten." : "Wird verschlüsselt gespeichert und nie wieder angezeigt.")" />
                 @if (Model.HasPassword)
                 {
-                    <mc-field name="ClearPassword" kind="check" label="Gespeichertes Passwort entfernen" value="false" />
+                    <mat-field name="ClearPassword" kind="check" label="Gespeichertes Passwort entfernen" value="false" />
                 }
-                <mc-field name="SenderAddress" kind="email" label="Absenderadresse" value="@Model.SenderAddress" maxlength="254" placeholder="cloud@example.com"
+                <mat-field name="SenderAddress" kind="email" label="Absenderadresse" value="@Model.SenderAddress" maxlength="254" placeholder="cloud@example.com"
                           hint="Von ihr gehen alle Mails aus, mit dem Namen, den die App angibt (die Firma); Antworten gehen an die Adresse, die die App nennt. Der Server muss für sie senden dürfen (SPF, DKIM)." />
             }
         </div>
     </div>
     <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("shield")Grenzen</h2></div>
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("shield")Grenzen</h2></div>
         <div class="mat-card__body mat-form">
-            <mc-field name="DailyLimit" kind="number" label="Pro Konto in 24 Stunden" value="@Model.DailyLimit" optional
-                      hint="@($"So viele Mails darf ein Konto in 24 Stunden senden (1 bis {Ui.Number(MailService.MaxDailyLimit)}). Leer: {MailService.DefaultDailyLimit}.")" />
-            <mc-field name="MonthlyLimit" kind="number" label="Pro Konto in 30 Tagen" value="@Model.MonthlyLimit" optional
+            <mat-field name="DailyLimit" kind="number" label="Pro Konto in 24 Stunden" value="@Model.DailyLimit" optional
+                      hint="@($"So viele Mails darf ein Konto in 24 Stunden senden (1 bis {UiHtml.Number(MailService.MaxDailyLimit)}). Leer: {MailService.DefaultDailyLimit}.")" />
+            <mat-field name="MonthlyLimit" kind="number" label="Pro Konto in 30 Tagen" value="@Model.MonthlyLimit" optional
                       hint="Leer: keine Grenze für 30 Tage." />
-            <mc-field name="CloudDailyLimit" kind="number" label="Alle Konten zusammen in 24 Stunden" value="@Model.CloudDailyLimit" optional
+            <mat-field name="CloudDailyLimit" kind="number" label="Alle Konten zusammen in 24 Stunden" value="@Model.CloudDailyLimit" optional
                       hint="Schützt das Postfach des Mailservers, wenn der Anbieter nur eine bestimmte Zahl Mails am Tag erlaubt. Leer: keine Grenze." />
-            <mc-field name="MaxRecipients" kind="number" label="Empfänger pro Mail" value="@Model.MaxRecipients" optional
+            <mat-field name="MaxRecipients" kind="number" label="Empfänger pro Mail" value="@Model.MaxRecipients" optional
                       hint="@($"An, Cc und Bcc zusammen (1 bis {MatCloud.Contract.Mail.MailContract.MaxRecipients}). Leer: {MatCloud.Contract.Mail.MailContract.MaxRecipients}.")" />
             <p class="mat-hint">Für einzelne Konten gelten eigene Grenzen oder eine Sperre: unter Administration › Benutzer beim Konto. Abgelehnte Mails zählen mit.</p>
         </div>
     </div>
     <div class="mat-btn-row">
-        <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("save")<span>Speichern</span></button>
+        <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("save")<span>Speichern</span></button>
     </div>
 </form>
 
 <div class="mat-card">
-    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("users")Konten</h2></div>
+    <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("users")Konten</h2></div>
     @if (Model.Accounts.Count == 0)
     {
         <div class="mat-card__body"><p class="mat-muted">In den letzten 30 Tagen hat kein Konto über die MatCloud gesendet, und kein Konto hat eigene Grenzen.</p></div>
     }
     else
     {
-        <mc-table caption="Konten">
+        <mat-table caption="Konten">
             <thead>
                 <tr><th scope="col">Konto</th><th scope="col" class="mat-num">24 Stunden</th><th scope="col" class="mat-num">30 Tage</th><th scope="col" class="mat-num mat-hide-sm">Abgelehnt</th><th scope="col">Grenzen</th></tr>
             </thead>
@@ -107,23 +107,23 @@
                     </tr>
                 }
             </tbody>
-        </mc-table>
+        </mat-table>
     }
 </div>
 
 <form class="mat-form" method="post" asp-page-handler="Test" novalidate>
     <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("mail")Testmail</h2></div>
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("mail")Testmail</h2></div>
         <div class="mat-card__body mat-form">
             @if (server is null)
             {
                 <p class="mat-muted">Erst einen Server und eine Absenderadresse speichern.</p>
             }
-            <mc-field name="TestAddress" kind="email" label="An" value="@Model.TestAddress" maxlength="254" placeholder="du@example.com" />
+            <mat-field name="TestAddress" kind="email" label="An" value="@Model.TestAddress" maxlength="254" placeholder="du@example.com" />
         </div>
     </div>
     <div class="mat-btn-row">
-        <button type="submit" class="mat-btn mat-btn--secondary" disabled="@(server is null)">@Ui.Icon("mail")<span>Testmail senden</span></button>
+        <button type="submit" class="mat-btn mat-btn--secondary" disabled="@(server is null)">@UiHtml.Icon("mail")<span>Testmail senden</span></button>
     </div>
 </form>
 

@@ -92,7 +92,8 @@ the scope its housekeeping, erasure and usage get.
 | `IModuleFiles` | singleton | `DirectoryOf(appId)`: the folder of the app in the host's data volume (`<data>/<app id>`, e.g. the contact pictures under `contacts/photos`), made at the first ask, in the volume's backup; only an app of the contract. Since 1.1 |
 | `IGeneralSync` | scoped | the general sync for a module's pages: `ItemsAsync`, `LatestAsync`, `WaitAsync`, `PushAsync`, `ChangeAsync` (under the stream's lock), `UsageAsync`, `TotalUsageAsync`, `DeleteAsync`; the same rules as a device's push (last writer wins, the module's review, revisions, the long polls woken); throws `NotAllowedException` |
 
-The look stays the host's: a module's pages wear MatUi and the host's layout, set `ViewData` by `AppPage` (`Title`, `PageSub`, `Crumbs`, `Width`,
+The look stays the host's: a module's pages wear MatUi (its Razor helpers come from the package `MatUi`, MatDesign `docs/RAZOR.md`; the host's
+layout links `/_content/MatUi/css/matui-razor.css`) and the host's layout, set `ViewData` by `AppPage` (`Title`, `PageSub`, `Crumbs`, `Width`,
 `PageClass`, `OwnHead`), and wear the brand of their app (`AppBrands`, below). Data Protection, `IHttpClientFactory`, `IConfiguration` and logging
 are ASP.NET Core's and come from the container as usual.
 
@@ -149,7 +150,8 @@ PRODUCT-MODULES.md section 6.
 A Razor class library under `src/Apps/MatCloud.Apps.<Name>` that references `MatCloud.Core` and implements `ICloudModule` – or `IBuiltInCloudModule`
 when it keeps tables in MatCloud's one model (Drive: `ConfigureModel`, extension members `db.<Things>`, the migrations in the host:
 `dotnet ef migrations add <Name> -p src/MatCloud -o Data/Migrations`). Its business layer is static and takes the `AppDbContext` and the `Actor`; its
-pages use `AppPageModel`, the controls of `MatCloud.Core` and `Pages/_ViewStart.cshtml` (`Layout = "_Layout"`); it is referenced in
+pages use `AppPageModel` (MatUi's `UiPageModel` plus `Db`, `Me`, `Actor`), MatUi's Razor helpers (package `MatUi`, MatDesign `docs/RAZOR.md`:
+`@using MatUi.Razor`, `@addTagHelper *, MatUi`) and `Pages/_ViewStart.cshtml` (`Layout = "_Layout"`); it is referenced in
 `src/MatCloud/MatCloud.csproj` and listed in `InstalledModules.Install()`. These (six at first; Calendar and Contacts have moved) stay as they are (Do, Drive and Note: fixes only) until each moves into
 its product's repository: the files move (their history stays in MatCloud's log), the namespace changes, the adapter replaces the references to
 `MatCloud.Core` with the SDK's host services and a `DbContext` of its own, MatCloud takes the package, and the project leaves `src/Apps` (and the list

@@ -124,12 +124,6 @@
 
 /* ---- Phones ------------------------------------------------------------------------------------------------------ */
 @media (max-width: 599px) {
-  .mc-btn-row { flex-wrap: nowrap; }
-  .mc-btn-row .mc-btn-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .mc-btn-row .mc-btn-collapse { padding-inline: var(--mat-space-3); }
-  /* a row with five buttons (a picture: save, back, copy, download, delete) shows icons only, the first one too, so that it stays one row */
-  .mc-btn-row:has(> :nth-child(6)) > .mat-btn--primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .mc-btn-row:has(> :nth-child(6)) > .mat-btn--primary { padding-inline: var(--mat-space-3); }
   .mat-page__head { flex-wrap: wrap; }
   .mat-topbar .mat-crumbs { display: none; }
   .mat-topbar .mat-topbar__actions { margin-left: auto; }
@@ -410,7 +404,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .mc-drive__upload-state { color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
 .mc-drive__upload.is-done .mc-drive__upload-state { color: var(--mat-success); }
 .mc-drive__upload.is-error .mc-drive__upload-state { color: var(--mat-danger); grid-column: 1 / -1; }
-.mc-views { display: inline-flex; gap: 2px; }
 /* A form around one button (a POST action) is not a box of its own: its button takes the place and the order of a button of the row. */
 .mc-inline-form { display: contents; }
 .mat-actions > .mc-inline-form > .mat-btn { order: 1; }

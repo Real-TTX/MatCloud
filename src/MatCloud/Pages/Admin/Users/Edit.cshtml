@@ -8,18 +8,18 @@
 }
 
 <form class="mat-form" method="post" novalidate>
-    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
         <div class="mat-card__body mat-form">
-            <mc-field name="UserName" label="Benutzername" required value="@Model.UserName" maxlength="64" autocomplete="off"
+            <mat-field name="UserName" label="Benutzername" required value="@Model.UserName" maxlength="64" autocomplete="off"
                       hint="Zum Anmelden im Browser und in der App: a–z, Ziffern und . _ - @@" msg-required="Bitte einen Benutzernamen eingeben." />
-            <mc-field name="DisplayName" label="Anzeigename" optional value="@Model.DisplayName" maxlength="120" />
+            <mat-field name="DisplayName" label="Anzeigename" optional value="@Model.DisplayName" maxlength="120" />
             @if (!Model.IsSelf)
             {
-                <mc-field name="Role" kind="radios" label="Rolle" value="@Model.Role" options="EditModel.Roles" />
-                <mc-field name="IsActive" kind="switch" label="Darf sich anmelden" value="@Model.IsActive.ToString()" />
+                <mat-field name="Role" kind="radios" label="Rolle" value="@Model.Role" options="EditModel.Roles" />
+                <mat-field name="IsActive" kind="switch" label="Darf sich anmelden" value="@Model.IsActive.ToString()" />
             }
-            <mc-field name="Password" kind="password" label="@(Model.IsNew ? "Passwort" : "Neues Passwort")" required="@Model.IsNew" optional="@(!Model.IsNew)" autocomplete="new-password" minlength="@Passwords.MinLength"
+            <mat-field name="Password" kind="password" label="@(Model.IsNew ? "Passwort" : "Neues Passwort")" required="@Model.IsNew" optional="@(!Model.IsNew)" autocomplete="new-password" minlength="@Passwords.MinLength"
                       hint="@(Model.IsNew ? $"Mindestens {Passwords.MinLength} Zeichen. Bei der ersten Anmeldung wählt die Person ein eigenes." : "Leer lassen, um es nicht zu ändern. Ein neues Passwort meldet die Browser ab; die Person wählt danach ein eigenes.")"
                       msg-required="Bitte ein Passwort vergeben." />
             @if (Model.IsSelf)
@@ -33,17 +33,17 @@
     @if (Model.Mail is { } mail)
     {
         <div class="mat-card">
-            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("mail")Mail über die MatCloud</h2></div>
+            <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("mail")Mail über die MatCloud</h2></div>
             <div class="mat-card__body mat-form">
-                <mc-field name="MailAllowed" kind="switch" label="Darf Mails über die MatCloud senden" value="@Model.MailAllowed.ToString()"
+                <mat-field name="MailAllowed" kind="switch" label="Darf Mails über die MatCloud senden" value="@Model.MailAllowed.ToString()"
                           hint="Aus: die Apps dieses Kontos bieten den Versand über die MatCloud nicht mehr an." />
-                <mc-field name="MailDailyLimit" kind="number" label="In 24 Stunden" value="@Model.MailDailyLimit" optional
+                <mat-field name="MailDailyLimit" kind="number" label="In 24 Stunden" value="@Model.MailDailyLimit" optional
                           hint="@($"Leer: der Standard ({mail.DefaultDailyLimit}). Gesendet: {mail.SentToday}.")" />
-                <mc-field name="MailMonthlyLimit" kind="number" label="In 30 Tagen" value="@Model.MailMonthlyLimit" optional
+                <mat-field name="MailMonthlyLimit" kind="number" label="In 30 Tagen" value="@Model.MailMonthlyLimit" optional
                           hint="@($"Leer: der Standard ({(mail.DefaultMonthlyLimit is { } m ? m.ToString() : "keine Grenze")}). Gesendet: {mail.SentMonth}.")" />
             </div>
         </div>
     }
-    <mc-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="/Admin/Users" delete-handler="@(Model.IsNew || Model.IsSelf ? null : "Delete")"
+    <mat-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="/Admin/Users" delete-handler="@(Model.IsNew || Model.IsSelf ? null : "Delete")"
                 delete-confirm="@($"{Model.DisplayName} löschen? Alle Einträge und Geräte dieses Kontos werden endgültig entfernt.")" />
 </form>

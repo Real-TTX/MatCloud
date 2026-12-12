@@ -27,6 +27,8 @@
   <ItemGroup>
     <!-- the module SDK (ICloudModule, Actor, Outcome, AppUsage, the host services) -->
     <Using Include="MatCloud.Modules" />
+    <!-- MatUi's Razor helpers (UiHtml, UiDates, the list models; MatDesign docs/RAZOR.md) -->
+    <Using Include="MatUi.Razor" />
   </ItemGroup>
 
 </Project>

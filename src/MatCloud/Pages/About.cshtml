@@ -15,15 +15,15 @@
             </div>
         </div>
         <dl class="mc-facts">
-            <dt>@Ui.Icon("tag")Version</dt><dd class="mat-mono">@AppInfo.VersionText</dd>
-            <dt>@Ui.Icon("network")Protokoll</dt><dd class="mat-mono">v@(CloudContract.ProtocolVersion)</dd>
-            <dt>@Ui.Icon("grid")Module</dt><dd>@string.Join(", ", CloudModules.All.Select(m => CloudApps.NameOf(m.AppId)))</dd>
+            <dt>@UiHtml.Icon("tag")Version</dt><dd class="mat-mono">@AppInfo.VersionText</dd>
+            <dt>@UiHtml.Icon("network")Protokoll</dt><dd class="mat-mono">v@(CloudContract.ProtocolVersion)</dd>
+            <dt>@UiHtml.Icon("grid")Module</dt><dd>@string.Join(", ", CloudModules.All.Select(m => CloudApps.NameOf(m.AppId)))</dd>
         </dl>
     </div>
 </div>
 
 <div class="mat-card">
-    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("download")Die Thix-Apps</h2></div>
+    <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("download")Die Thix-Apps</h2></div>
     <div class="mat-card__body">
         <p>Jede Thix-App verbindest du in ihren Einstellungen unter „Cloud“ mit der Adresse dieser Seite: im Browser bestätigen (auch mit MatIdentity) oder mit Benutzername und Passwort.
            Danach sind ihre Daten auf allen Geräten gleich. ThixClip hat hier zusätzlich eigene Seiten: den Verlauf der Zwischenablage.</p>
@@ -33,7 +33,7 @@
                 <li><strong>@app.Name</strong> <span class="mat-muted">· @app.Description</span></li>
             }
         </ul>
-        <p><a href="https://github.com/Real-TTX" target="_blank" rel="noopener">@Ui.Icon("external") Downloads und Versionen auf GitHub</a></p>
+        <p><a href="https://github.com/Real-TTX" target="_blank" rel="noopener">@UiHtml.Icon("external") Downloads und Versionen auf GitHub</a></p>
     </div>
 </div>
 

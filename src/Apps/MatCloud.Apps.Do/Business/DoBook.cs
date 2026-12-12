@@ -42,7 +42,7 @@ public sealed record Saved(string Id, bool Merged = false);
 /// <summary>The day and the moment of the person (the server's zone, as every page of MatCloud): the dates of tasks are floating.</summary>
 public static class DoClock
 {
-    public static DateTimeOffset Now => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, MatCloud.Core.Web.Dates.Zone);
+    public static DateTimeOffset Now => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, UiDates.Zone);
 
     public static DateOnly Today => DateOnly.FromDateTime(Now.DateTime);
 }

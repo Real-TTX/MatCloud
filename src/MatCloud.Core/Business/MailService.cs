@@ -367,17 +367,17 @@ public static class MailService
         var limit = input.DailyLimit ?? DefaultDailyLimit;
         if (limit is < 1 or > MaxDailyLimit)
         {
-            return Outcome.Fail($"Ein Tageslimit von 1 bis {Web.Ui.Number(MaxDailyLimit)}.", "DailyLimit");
+            return Outcome.Fail($"Ein Tageslimit von 1 bis {UiHtml.Number(MaxDailyLimit)}.", "DailyLimit");
         }
 
         if (input.MonthlyLimit is < 1 or > MaxMonthlyLimit)
         {
-            return Outcome.Fail($"Ein Limit für 30 Tage von 1 bis {Web.Ui.Number(MaxMonthlyLimit)}, oder leer.", "MonthlyLimit");
+            return Outcome.Fail($"Ein Limit für 30 Tage von 1 bis {UiHtml.Number(MaxMonthlyLimit)}, oder leer.", "MonthlyLimit");
         }
 
         if (input.CloudDailyLimit is < 1 or > MaxCloudDailyLimit)
         {
-            return Outcome.Fail($"Ein Tageslimit der ganzen Cloud von 1 bis {Web.Ui.Number(MaxCloudDailyLimit)}, oder leer.", "CloudDailyLimit");
+            return Outcome.Fail($"Ein Tageslimit der ganzen Cloud von 1 bis {UiHtml.Number(MaxCloudDailyLimit)}, oder leer.", "CloudDailyLimit");
         }
 
         var recipients = input.MaxRecipients ?? MailContract.MaxRecipients;
@@ -482,12 +482,12 @@ public static class MailService
 
         if (input.DailyLimit is < 0 or > MaxDailyLimit)
         {
-            return Outcome.Fail($"Ein Tageslimit von 0 bis {Web.Ui.Number(MaxDailyLimit)}, oder leer für den Standard.", "MailDailyLimit");
+            return Outcome.Fail($"Ein Tageslimit von 0 bis {UiHtml.Number(MaxDailyLimit)}, oder leer für den Standard.", "MailDailyLimit");
         }
 
         if (input.MonthlyLimit is < 0 or > MaxMonthlyLimit)
         {
-            return Outcome.Fail($"Ein Limit für 30 Tage von 0 bis {Web.Ui.Number(MaxMonthlyLimit)}, oder leer für den Standard.", "MailMonthlyLimit");
+            return Outcome.Fail($"Ein Limit für 30 Tage von 0 bis {UiHtml.Number(MaxMonthlyLimit)}, oder leer für den Standard.", "MailMonthlyLimit");
         }
 
         var row = await db.MailLimits.FirstOrDefaultAsync(l => l.UserId == userId, ct);

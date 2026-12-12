@@ -18,7 +18,7 @@
     </div>
     <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-label", Model.ReturnUrl, new QuickAddDefaults(LabelId: Model.Label.Id)))" />
     <div class="mat-actions">
-        <a class="mat-btn mat-btn--secondary" href="/Do/LabelEdit?id=@Model.Label.Id">@Ui.Icon("edit")<span>Label bearbeiten</span></a>
+        <a class="mat-btn mat-btn--secondary" href="/Do/LabelEdit?id=@Model.Label.Id">@UiHtml.Icon("edit")<span>Label bearbeiten</span></a>
     </div>
 </div>
 

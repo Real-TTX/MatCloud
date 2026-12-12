@@ -23,11 +23,11 @@
                 </div>
                 <div class="mc-app__facts">
                     <span class="mat-pill @(app.App.HasModule ? "mat-pill--accent" : "mat-pill--plain")">@app.App.KindText</span>
-                    <span>@Ui.Icon("monitor")@(app.Devices == 1 ? "1 Gerät" : $"{app.Devices} Geräte")</span>
-                    <span>@Ui.Icon("database")@Ui.Number(app.Usage.Items) · @Ui.Bytes(app.Usage.Bytes)</span>
+                    <span>@UiHtml.Icon("monitor")@(app.Devices == 1 ? "1 Gerät" : $"{app.Devices} Geräte")</span>
+                    <span>@UiHtml.Icon("database")@UiHtml.Number(app.Usage.Items) · @Ui.Bytes(app.Usage.Bytes)</span>
                     @if (app.Usage.LastChange is { } last)
                     {
-                        <span>@Ui.Icon("clock")@Dates.Ago(last)</span>
+                        <span>@UiHtml.Icon("clock")@UiDates.Ago(last)</span>
                     }
                 </div>
             </div>
@@ -38,7 +38,7 @@
 @if (Model.Devices == 0)
 {
     <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("link")So verbindest du ein Gerät</h2></div>
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("link")So verbindest du ein Gerät</h2></div>
         <div class="mat-card__body">
             <ol class="mc-steps">
                 <li>Öffne in der Thix-App (ThixClip, ThixNote …) <strong>Einstellungen › Cloud</strong>.</li>

@@ -17,7 +17,7 @@
 
 @* The list reloads itself when a device changes a note (note-live.js waits on /live/note/revision). *@
 <div class="mat-list" data-live data-live-revision="@Model.Result.Latest">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
 
     <div class="mc-live-region" data-live-region>
         @if (subfolders.Count > 0)
@@ -26,7 +26,7 @@
             <nav class="mc-subfolders" aria-label="Ordner in @Model.Folder">
                 @foreach (var f in subfolders)
                 {
-                    <a class="mc-subfolder" href="/Note?folder=@Uri.EscapeDataString(f)">@Ui.Icon("folder")<span>@f[(f.LastIndexOf('/') + 1)..]</span></a>
+                    <a class="mc-subfolder" href="/Note?folder=@Uri.EscapeDataString(f)">@UiHtml.Icon("folder")<span>@f[(f.LastIndexOf('/') + 1)..]</span></a>
                 }
             </nav>
         }
@@ -34,7 +34,7 @@
         @if (Model.Result.Items.Count == 0)
         {
             var first = Model.Result.Total == 0;
-            <partial name="_Empty" model="@(new EmptyStateModel("file-text", first ? "Noch keine Notiz" : "Nichts gefunden",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("file-text", first ? "Noch keine Notiz" : "Nichts gefunden",
                 first ? "Verbinde ThixNote in den Einstellungen unter „Cloud“ mit dieser MatCloud, dann stehen deine Notizen hier. Oder schreib hier die erste."
                       : "Keine Notiz passt zur Suche oder zum Ordner.",
                 first, newHref, "Neue Notiz", Model.Toolbar.UrlReset()))" />
@@ -50,11 +50,11 @@
                         <a class="mc-note-card__link" href="/Note/View?key=@n.Key">
                             <span class="mc-note-card__head">
                                 <span class="mc-note-card__title">@n.Title</span>
-                                <span class="mc-note-card__kind" title="@n.KindName">@Ui.Icon(NoteService.KindIcon(n.Kind))<span class="mat-sr-only">@n.KindName</span></span>
+                                <span class="mc-note-card__kind" title="@n.KindName">@UiHtml.Icon(NoteService.KindIcon(n.Kind))<span class="mat-sr-only">@n.KindName</span></span>
                             </span>
                             @if (n.Kind == NoteKind.Protected)
                             {
-                                <span class="mc-note-card__locked">@Ui.Icon("lock")<span>Mit Kennwort geschützt – entsperren im Browser</span></span>
+                                <span class="mc-note-card__locked">@UiHtml.Icon("lock")<span>Mit Kennwort geschützt – entsperren im Browser</span></span>
                             }
                             else if (excerpt.Count > 0)
                             {
@@ -67,9 +67,9 @@
                             <span class="mc-note-card__foot">
                                 @if (n.Folder.Length > 0)
                                 {
-                                    <span class="mc-note-card__folder">@Ui.Icon("folder")<span>@n.Folder</span></span>
+                                    <span class="mc-note-card__folder">@UiHtml.Icon("folder")<span>@n.Folder</span></span>
                                 }
-                                <span class="mc-note-card__time" title="@Dates.Stamp(n.UpdatedDate) @n.Where">@Dates.Short(n.UpdatedDate)</span>
+                                <span class="mc-note-card__time" title="@UiDates.Stamp(n.UpdatedDate) @n.Where">@UiDates.Short(n.UpdatedDate)</span>
                             </span>
                         </a>
                     </li>
@@ -79,24 +79,24 @@
     </div>
 
     <div class="mat-actions">
-        <a class="mat-btn mat-btn--primary" href="@newHref">@Ui.Icon("plus")<span>Neue Notiz</span></a>
-        <button type="button" class="mat-btn mat-btn--secondary" data-dialog-open="note-folder">@Ui.Icon("folder")<span>Neuer Ordner …</span></button>
+        <a class="mat-btn mat-btn--primary" href="@newHref">@UiHtml.Icon("plus")<span>Neue Notiz</span></a>
+        <button type="button" class="mat-btn mat-btn--secondary" data-dialog-open="note-folder">@UiHtml.Icon("folder")<span>Neuer Ordner …</span></button>
     </div>
 
     <dialog class="mat-dialog mat-dialog--sm" id="note-folder" aria-labelledby="note-folder-title">
         <form method="post" asp-page-handler="Folder" class="mat-dialog__form">
             <div class="mat-dialog__head">
-                @Ui.Icon("folder")
+                @UiHtml.Icon("folder")
                 <h2 class="mat-dialog__title" id="note-folder-title">Neuer Ordner</h2>
-                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="Schließen">@Ui.Icon("x")</button>
+                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="Schließen">@UiHtml.Icon("x")</button>
             </div>
             <div class="mat-dialog__body mat-form">
-                <mc-field name="NewFolder" label="Name" required value="@(Model.Folder is null ? "" : Model.Folder + "/")" maxlength="500"
+                <mat-field name="NewFolder" label="Name" required value="@(Model.Folder is null ? "" : Model.Folder + "/")" maxlength="500"
                           hint="Ein Ordner in einem Ordner: mit / getrennt (Arbeit/Projekte)." msg-required="Bitte einen Namen eingeben." />
             </div>
             <div class="mat-dialog__foot">
                 <div class="mat-btn-row mat-btn-row--plain">
-                    <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("plus")<span>Anlegen</span></button>
+                    <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("plus")<span>Anlegen</span></button>
                     <button type="button" class="mat-btn mat-btn--secondary" data-dialog-close>Abbrechen</button>
                 </div>
             </div>

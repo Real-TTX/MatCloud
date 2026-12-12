@@ -63,7 +63,7 @@ public sealed class UnitTests
     [Fact]
     public void NumbersAndSizesAreGerman()
     {
-        Assert.Equal("12.345", Ui.Number(12345));
+        Assert.Equal("12.345", UiHtml.Number(12345));
         Assert.Equal("1,5 MB", Ui.Bytes(1536 * 1024));
         Assert.Equal("2,0 GB", Ui.Bytes(2L * 1024 * 1024 * 1024));
         Assert.Equal("512 B", Ui.Bytes(512));

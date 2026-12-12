@@ -18,7 +18,7 @@
             <li class="mat-item">
                 <div class="mat-item__row">
                     <a class="mat-item__main" href="/Do/Inbox">
-                        <span class="mat-item__lead mc-do-dot" aria-hidden="true">@Ui.Icon("inbox")</span>
+                        <span class="mat-item__lead mc-do-dot" aria-hidden="true">@UiHtml.Icon("inbox")</span>
                         <span class="mat-item__body"><span class="mat-item__title">Eingang</span><span class="mat-item__text">@Open(counts.Inbox)</span></span>
                     </a>
                 </div>
@@ -28,20 +28,20 @@
                 <li class="mat-item">
                     <div class="mat-item__row">
                         <a class="mat-item__main" href="/Do/Project?id=@p.Id">
-                            <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("hash")</span>
+                            <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@UiHtml.Icon("hash")</span>
                             <span class="mat-item__body">
-                                <span class="mat-item__title">@p.Name @if (p.IsFavorite) { <span class="mc-do-star" title="Favorit">@Ui.Icon("star")<span class="mat-sr-only">Favorit</span></span> }</span>
+                                <span class="mat-item__title">@p.Name @if (p.IsFavorite) { <span class="mc-do-star" title="Favorit">@UiHtml.Icon("star")<span class="mat-sr-only">Favorit</span></span> }</span>
                                 <span class="mat-item__text">@Open(counts.PerProject.GetValueOrDefault(p.Id)) · @(p.Sections.Count == 1 ? "1 Abschnitt" : $"{p.Sections.Count} Abschnitte") · @DoText.ViewName(p.View)</span>
                             </span>
                         </a>
-                        <div class="mat-item__aside"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Do/ProjectEdit?id=@p.Id" aria-label="„@p.Name“ bearbeiten" data-tip="Bearbeiten">@Ui.Icon("edit")</a></div>
+                        <div class="mat-item__aside"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Do/ProjectEdit?id=@p.Id" aria-label="„@p.Name“ bearbeiten" data-tip="Bearbeiten">@UiHtml.Icon("edit")</a></div>
                     </div>
                 </li>
             }
         </ul>
         @if (Model.List.ActiveProjects.Count == 0)
         {
-            <partial name="_Empty" model="@(new EmptyStateModel("folder-plus", "Noch kein Projekt", "Projekte ordnen deine Aufgaben: Arbeit, Haus und Garten, Urlaub … Sie gelten in MatDo auf allen Geräten.", true, "/Do/ProjectEdit", "Neues Projekt"))" />
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("folder-plus", "Noch kein Projekt", "Projekte ordnen deine Aufgaben: Arbeit, Haus und Garten, Urlaub … Sie gelten in MatDo auf allen Geräten.", true, "/Do/ProjectEdit", "Neues Projekt"))" />
         }
 
         @if (Model.List.ArchivedProjects.Count > 0)
@@ -53,7 +53,7 @@
                     <li class="mat-item">
                         <div class="mat-item__row">
                             <a class="mat-item__main" href="/Do/ProjectEdit?id=@p.Id">
-                                <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("archive")</span>
+                                <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@UiHtml.Icon("archive")</span>
                                 <span class="mat-item__body"><span class="mat-item__title">@p.Name</span><span class="mat-item__text">@Open(counts.PerProject.GetValueOrDefault(p.Id))</span></span>
                             </a>
                         </div>
@@ -64,7 +64,7 @@
     </div>
 
     <div class="mat-actions">
-        <a class="mat-btn mat-btn--primary" href="/Do/ProjectEdit">@Ui.Icon("plus")<span>Neues Projekt</span></a>
+        <a class="mat-btn mat-btn--primary" href="/Do/ProjectEdit">@UiHtml.Icon("plus")<span>Neues Projekt</span></a>
     </div>
 </div>
 

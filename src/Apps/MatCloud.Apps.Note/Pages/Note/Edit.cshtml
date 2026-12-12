@@ -4,7 +4,7 @@
     var note = Model.Note;
     var title = Model.IsNew ? "Neue Notiz" : note!.Kind == NoteKind.Protected ? $"{note.Title} umbenennen" : note.Title;
     ViewData["Title"] = title;
-    ViewData["PageSub"] = Model.IsNew ? "Sie steht sofort auch in ThixNote auf deinen Geräten." : $"{note!.KindName} · geändert {Dates.Stamp(note.UpdatedDate)} {note.Where}";
+    ViewData["PageSub"] = Model.IsNew ? "Sie steht sofort auch in ThixNote auf deinen Geräten." : $"{note!.KindName} · geändert {UiDates.Stamp(note.UpdatedDate)} {note.Where}";
     var crumbs = new List<(string, string?)> { ("Notizen", "/Note") };
     if (!Model.IsNew)
     {
@@ -37,25 +37,25 @@
 <form class="mat-form mc-note-form" method="post" novalidate data-note-form>
     <input type="hidden" name="Key" value="@Model.Key" />
     <input type="hidden" name="BaseHash" value="@Model.BaseHash" />
-    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
 
     @* what the note is called and where it lives: title (the file name), folder, kind (only for a new note) *@
     <div class="mat-card mc-note-props">
         <div class="mat-card__body mc-note-props__body">
             <div class="mc-note-props__title">
-                <mc-field name="Title" label="Titel" required value="@Model.Title" maxlength="200" autofocus="@Model.IsNew" placeholder="Wie heißt die Notiz?"
+                <mat-field name="Title" label="Titel" required value="@Model.Title" maxlength="200" autofocus="@Model.IsNew" placeholder="Wie heißt die Notiz?"
                           hint="Der Dateiname in ThixNote – ohne \ / : * ? < > | und Anführungszeichen." msg-required="Bitte einen Titel eingeben." />
             </div>
             <div class="mc-note-props__folder">
-                <mc-field name="Folder" kind="select" label="Ordner" value="@Model.Folder" options="folders" />
+                <mat-field name="Folder" kind="select" label="Ordner" value="@Model.Folder" options="folders" />
             </div>
             @if (Model.IsNew)
             {
                 <fieldset class="mat-field mc-note-props__kind">
                     <legend class="mat-label">Art</legend>
                     <div class="mat-seg" role="radiogroup" aria-label="Art">
-                        <label class="mat-seg__btn mc-seg-radio"><input type="radio" name="Kind" value="Markdown" checked="@(Model.Kind == NoteKind.Markdown)" data-note-kind />@Ui.Icon("file-text")<span>Markdown</span></label>
-                        <label class="mat-seg__btn mc-seg-radio"><input type="radio" name="Kind" value="Text" checked="@(Model.Kind == NoteKind.Text)" data-note-kind />@Ui.Icon("file")<span>Text</span></label>
+                        <label class="mat-seg__btn mc-seg-radio"><input type="radio" name="Kind" value="Markdown" checked="@(Model.Kind == NoteKind.Markdown)" data-note-kind />@UiHtml.Icon("file-text")<span>Markdown</span></label>
+                        <label class="mat-seg__btn mc-seg-radio"><input type="radio" name="Kind" value="Text" checked="@(Model.Kind == NoteKind.Text)" data-note-kind />@UiHtml.Icon("file")<span>Text</span></label>
                     </div>
                 </fieldset>
             }
@@ -71,7 +71,7 @@
         @if (Model.IsConflict)
         {
             <div class="mat-alert mat-alert--warn" role="status">
-                @Ui.Icon("alert")
+                @UiHtml.Icon("alert")
                 <div class="mat-alert__body">
                     <strong>Auf einem Gerät geändert</strong>
                     Während du geschrieben hast, hat ein Gerät diese Notiz geändert. Speichern ersetzt diese Änderung durch deinen Text –
@@ -85,26 +85,26 @@
         <section class="mc-editor@(markdown ? "" : " is-plain")" data-md-editor data-mode="@(markdown ? "markdown" : "text")" aria-label="Text der Notiz">
             <div class="mc-editor__bar" role="toolbar" aria-label="Formatieren" aria-controls="Text">
                 <div class="mc-editor__tools" data-md-tools>
-                    <button type="button" class="mc-tool" data-md="heading" aria-label="Überschrift" data-tip="Überschrift (Strg+Umschalt+1 … 3)">@Ui.Icon("heading")</button>
-                    <button type="button" class="mc-tool" data-md="bold" aria-label="Fett" data-tip="Fett (Strg+B)">@Ui.Icon("bold")</button>
-                    <button type="button" class="mc-tool" data-md="italic" aria-label="Kursiv" data-tip="Kursiv (Strg+I)">@Ui.Icon("italic")</button>
-                    <button type="button" class="mc-tool" data-md="strike" aria-label="Durchgestrichen" data-tip="Durchgestrichen (Strg+Umschalt+X)">@Ui.Icon("strikethrough")</button>
+                    <button type="button" class="mc-tool" data-md="heading" aria-label="Überschrift" data-tip="Überschrift (Strg+Umschalt+1 … 3)">@UiHtml.Icon("heading")</button>
+                    <button type="button" class="mc-tool" data-md="bold" aria-label="Fett" data-tip="Fett (Strg+B)">@UiHtml.Icon("bold")</button>
+                    <button type="button" class="mc-tool" data-md="italic" aria-label="Kursiv" data-tip="Kursiv (Strg+I)">@UiHtml.Icon("italic")</button>
+                    <button type="button" class="mc-tool" data-md="strike" aria-label="Durchgestrichen" data-tip="Durchgestrichen (Strg+Umschalt+X)">@UiHtml.Icon("strikethrough")</button>
                     <span class="mc-tool-sep" aria-hidden="true"></span>
-                    <button type="button" class="mc-tool" data-md="ul" aria-label="Liste" data-tip="Liste (Strg+Umschalt+8)">@Ui.Icon("list")</button>
-                    <button type="button" class="mc-tool" data-md="ol" aria-label="Nummerierte Liste" data-tip="Nummerierte Liste (Strg+Umschalt+7)">@Ui.Icon("list-ordered")</button>
-                    <button type="button" class="mc-tool" data-md="task" aria-label="Aufgabe" data-tip="Aufgabe (Strg+Umschalt+9)">@Ui.Icon("list-checks")</button>
-                    <button type="button" class="mc-tool" data-md="quote" aria-label="Zitat" data-tip="Zitat">@Ui.Icon("quote")</button>
+                    <button type="button" class="mc-tool" data-md="ul" aria-label="Liste" data-tip="Liste (Strg+Umschalt+8)">@UiHtml.Icon("list")</button>
+                    <button type="button" class="mc-tool" data-md="ol" aria-label="Nummerierte Liste" data-tip="Nummerierte Liste (Strg+Umschalt+7)">@UiHtml.Icon("list-ordered")</button>
+                    <button type="button" class="mc-tool" data-md="task" aria-label="Aufgabe" data-tip="Aufgabe (Strg+Umschalt+9)">@UiHtml.Icon("list-checks")</button>
+                    <button type="button" class="mc-tool" data-md="quote" aria-label="Zitat" data-tip="Zitat">@UiHtml.Icon("quote")</button>
                     <span class="mc-tool-sep" aria-hidden="true"></span>
-                    <button type="button" class="mc-tool" data-md="link" aria-label="Link" data-tip="Link (Strg+K)">@Ui.Icon("link")</button>
-                    <button type="button" class="mc-tool" data-md="code" aria-label="Code" data-tip="Code (Strg+E)">@Ui.Icon("code")</button>
-                    <button type="button" class="mc-tool mc-tool--wide" data-md="codeblock" aria-label="Codeblock" data-tip="Codeblock">@Ui.Icon("code-block")</button>
-                    <button type="button" class="mc-tool mc-tool--wide" data-md="table" aria-label="Tabelle" data-tip="Tabelle">@Ui.Icon("table")</button>
-                    <button type="button" class="mc-tool mc-tool--wide" data-md="rule" aria-label="Trennlinie" data-tip="Trennlinie">@Ui.Icon("separator")</button>
+                    <button type="button" class="mc-tool" data-md="link" aria-label="Link" data-tip="Link (Strg+K)">@UiHtml.Icon("link")</button>
+                    <button type="button" class="mc-tool" data-md="code" aria-label="Code" data-tip="Code (Strg+E)">@UiHtml.Icon("code")</button>
+                    <button type="button" class="mc-tool mc-tool--wide" data-md="codeblock" aria-label="Codeblock" data-tip="Codeblock">@UiHtml.Icon("code-block")</button>
+                    <button type="button" class="mc-tool mc-tool--wide" data-md="table" aria-label="Tabelle" data-tip="Tabelle">@UiHtml.Icon("table")</button>
+                    <button type="button" class="mc-tool mc-tool--wide" data-md="rule" aria-label="Trennlinie" data-tip="Trennlinie">@UiHtml.Icon("separator")</button>
                 </div>
                 <div class="mat-seg mc-editor__modes" role="group" aria-label="Ansicht" data-md-modes>
-                    <button type="button" class="mat-seg__btn" data-md-mode="write" aria-pressed="true">@Ui.Icon("edit")<span>Schreiben</span></button>
-                    <button type="button" class="mat-seg__btn mc-editor__split" data-md-mode="split" aria-pressed="false">@Ui.Icon("columns")<span>Geteilt</span></button>
-                    <button type="button" class="mat-seg__btn" data-md-mode="preview" aria-pressed="false">@Ui.Icon("eye")<span>Vorschau</span></button>
+                    <button type="button" class="mat-seg__btn" data-md-mode="write" aria-pressed="true">@UiHtml.Icon("edit")<span>Schreiben</span></button>
+                    <button type="button" class="mat-seg__btn mc-editor__split" data-md-mode="split" aria-pressed="false">@UiHtml.Icon("columns")<span>Geteilt</span></button>
+                    <button type="button" class="mat-seg__btn" data-md-mode="preview" aria-pressed="false">@UiHtml.Icon("eye")<span>Vorschau</span></button>
                 </div>
             </div>
 
@@ -135,12 +135,12 @@
     else
     {
         <div class="mat-alert mat-alert--info" role="status">
-            @Ui.Icon("lock")
+            @UiHtml.Icon("lock")
             <div class="mat-alert__body">Eine geschützte Notiz: hier änderst du nur Titel und Ordner. Den Text öffnest du auf ihrer Seite mit dem Kennwort.</div>
         </div>
     }
 
-    <mc-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="@back" />
+    <mat-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="@back" />
 </form>
 
 @section Scripts {

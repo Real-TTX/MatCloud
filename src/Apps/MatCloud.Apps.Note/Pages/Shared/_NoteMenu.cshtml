@@ -17,12 +17,12 @@
 }
 <nav class="mat-nav__scroll" aria-label="Notizen" data-nav-panel="@CloudApps.Note" hidden="@(!Model)">
     <ul class="mat-nav__list">
-        <li><a class="mat-nav__item mat-nav__item--primary" href="/Note/Edit">@Ui.Icon("plus")<span>Neue Notiz</span></a></li>
-        <li><a class="@Cls(all)" href="/Note" aria-current="@Cur(all)">@Ui.Icon("file-text")<span>Alle Notizen</span></a></li>
+        <li><a class="mat-nav__item mat-nav__item--primary" href="/Note/Edit">@UiHtml.Icon("plus")<span>Neue Notiz</span></a></li>
+        <li><a class="@Cls(all)" href="/Note" aria-current="@Cur(all)">@UiHtml.Icon("file-text")<span>Alle Notizen</span></a></li>
         @foreach (var f in folders)
         {
             var active = onList && string.Equals(folder, f, StringComparison.OrdinalIgnoreCase);
-            <li><a class="@Cls(active)" href="/Note?folder=@Uri.EscapeDataString(f)" aria-current="@Cur(active)">@Ui.Icon("folder")<span>@f</span></a></li>
+            <li><a class="@Cls(active)" href="/Note?folder=@Uri.EscapeDataString(f)" aria-current="@Cur(active)">@UiHtml.Icon("folder")<span>@f</span></a></li>
         }
     </ul>
 </nav>

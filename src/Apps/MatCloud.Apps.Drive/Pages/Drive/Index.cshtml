@@ -23,13 +23,13 @@
 
 @* The list reloads itself when a device or another tab changes the Drive (drive.js waits on /live/drive/revision); files dropped on it are uploaded here. *@
 <div class="mat-list mc-drive" data-live data-live-revision="@Model.Revision" data-drop-target="@(Model.Searching ? null : "")">
-    <partial name="_Toolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
 
     <div class="mc-live-region" data-live-region>
         @if (Model.List.Items.Count == 0)
         {
             var first = Model.Toolbar.Total == 0 && !Model.Searching;
-            <partial name="_Empty" model="@(new EmptyStateModel(first ? "folder" : "search", first ? (Model.Folder is null ? "Noch keine Dateien" : "Dieser Ordner ist leer") : "Nichts gefunden",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel(first ? "folder" : "search", first ? (Model.Folder is null ? "Noch keine Dateien" : "Dieser Ordner ist leer") : "Nichts gefunden",
                 first ? "Lade Dateien hoch (auch per Ziehen und Ablegen) oder lege einen Ordner an. Was ThixWrite, ThixCalc und ThixShow hier speichern, erscheint ebenfalls."
                       : "Kein Element passt zur Suche oder zum Filter.",
                 first, null, null, first ? null : Model.Toolbar.UrlReset()))" />
@@ -41,7 +41,7 @@
 
         @if (Model.Pager is not null)
         {
-            <partial name="_Pager" model="Model.Pager" />
+            <partial name="_MatPager" model="Model.Pager" />
         }
     </div>
 

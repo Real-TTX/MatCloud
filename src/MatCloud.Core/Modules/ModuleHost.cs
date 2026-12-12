@@ -151,7 +151,7 @@ public static class ModuleHost
 
         public string Language => "de";
 
-        public TimeZoneInfo TimeZone => Dates.Zone;
+        public TimeZoneInfo TimeZone => UiDates.Zone;
 
         public async Task<string?> PublicUrlAsync(HttpContext? http, CancellationToken ct = default)
         {

@@ -4,9 +4,9 @@
 }
 @if (onFolderPage)
 {
-    <button type="button" class="mat-btn mat-btn--primary mat-btn--icon" data-dialog-open="drive-upload" aria-label="Hochladen" data-tip="Hochladen">@Ui.Icon("upload")</button>
+    <button type="button" class="mat-btn mat-btn--primary mat-btn--icon" data-dialog-open="drive-upload" aria-label="Hochladen" data-tip="Hochladen">@UiHtml.Icon("upload")</button>
 }
 else
 {
-    <a class="mat-btn mat-btn--primary mat-btn--icon" href="/Drive?upload=1" aria-label="Hochladen" data-tip="Hochladen">@Ui.Icon("upload")</a>
+    <a class="mat-btn mat-btn--primary mat-btn--icon" href="/Drive?upload=1" aria-label="Hochladen" data-tip="Hochladen">@UiHtml.Icon("upload")</a>
 }

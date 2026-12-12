@@ -13,7 +13,7 @@
 
 - **MatCloud.Contract** – what the apps copy: routes, DTOs, limits, `MatCloudClient`. No server logic.
 - **MatCloud.Core** – the platform: accounts (local and MatIdentity), sessions, devices per app, the sign-in in the browser, which apps are on, the general
-  sync, the device API, the host side of the module SDK (`CloudModules`, `ModuleHost`), the shared web parts (layout, menus, controls), MatPlatform.
+  sync, the device API, the host side of the module SDK (`CloudModules`, `ModuleHost`), the shared web parts (layout, menus; the controls are MatUi's Razor helpers from the package `MatUi`), MatPlatform.
 - **MatCloud.Modules** – the module SDK: the thin, versioned contract between the host and a module (`ICloudModule`, `Actor`, the host services),
   published as a package; the only thing of MatCloud a product's repository compiles its module against (docs/MODULES.md).
 - **Modules** – an app with its own tables, API and pages (ThixClip), or pages on the items of the general sync (ThixNote, `UsesGeneralSync`). Every

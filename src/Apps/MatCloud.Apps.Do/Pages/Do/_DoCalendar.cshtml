@@ -27,7 +27,7 @@
             @Html.Raw(drag && !item.Occurrence && !readOnly ? "data-drag-task=\"calendar\"" : "")>
             @if (item.Occurrence)
             {
-                <span class="mc-do-cal__mark" aria-hidden="true">@Ui.Icon("repeat")</span>
+                <span class="mc-do-cal__mark" aria-hidden="true">@UiHtml.Icon("repeat")</span>
             }
             else
             {
@@ -35,7 +35,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@t.Id" />
                     <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
-                    <button type="submit" class="mc-do-check mc-do-check--sm mc-do-check--p@(t.Priority)" disabled="@readOnly" aria-label="Erledigt: @t.Content" title="Erledigt">@Ui.Icon("check")</button>
+                    <button type="submit" class="mc-do-check mc-do-check--sm mc-do-check--p@(t.Priority)" disabled="@readOnly" aria-label="Erledigt: @t.Content" title="Erledigt">@UiHtml.Icon("check")</button>
                 </form>
             }
             <a class="mc-do-cal__link" href="/Do/Task?id=@t.Id" title="@label" aria-label="@(item.Occurrence ? $"{label} (wiederholt sich an diesem Tag)" : label)">
@@ -65,9 +65,9 @@
 <section class="mc-do-cal mc-do-cal--@c.Mode" data-cal data-mode="@c.Mode" aria-label="Kalender" aria-describedby="mc-do-cal-help">
     <div class="mc-do-cal__bar">
         <div class="mc-do-cal__nav">
-            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, prev)" aria-label="@(week ? "Vorige Woche" : "Voriger Monat")" data-tip="@(week ? "Vorige Woche" : "Voriger Monat")">@Ui.Icon("chevron-left")</a>
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, prev)" aria-label="@(week ? "Vorige Woche" : "Voriger Monat")" data-tip="@(week ? "Vorige Woche" : "Voriger Monat")">@UiHtml.Icon("chevron-left")</a>
             <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.Url(null, null)">Heute</a>
-            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, next)" aria-label="@(week ? "Nächste Woche" : "Nächster Monat")" data-tip="@(week ? "Nächste Woche" : "Nächster Monat")">@Ui.Icon("chevron-right")</a>
+            <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="@c.Url(null, next)" aria-label="@(week ? "Nächste Woche" : "Nächster Monat")" data-tip="@(week ? "Nächste Woche" : "Nächster Monat")">@UiHtml.Icon("chevron-right")</a>
         </div>
         <h2 class="mc-do-cal__title">@c.Title @if (week) { <span class="mc-do-cal__kw">KW @c.Week</span> }</h2>
         <div class="mat-seg" role="group" aria-label="Zeitraum">
@@ -105,7 +105,7 @@
                                     <span class="mc-do-cal__dnum">@d.Date.Day</span>
                                     <span class="mc-do-cal__dots" aria-hidden="true">@for (var i = 0; i < Math.Min(3, d.Items.Count); i++) { <i class="mc-do-cal__dot mc-do-prio--p@(d.Items[i].Row.Task.Priority)"></i> }</span>
                                 </a>
-                                <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm mc-do-cal__add" href="@c.AddUrl(d.Date)" data-cal-add="@iso" aria-label="Aufgabe am @dayName anlegen" tabindex="-1">@Ui.Icon("plus")</a>
+                                <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm mc-do-cal__add" href="@c.AddUrl(d.Date)" data-cal-add="@iso" aria-label="Aufgabe am @dayName anlegen" tabindex="-1">@UiHtml.Icon("plus")</a>
                             </div>
                             @{ await DayList(d, drag: true); }
                         </div>
@@ -124,7 +124,7 @@
                     <section class="mc-do-cal__daylist" data-cal-list="@DoText.Iso(d.Date)" hidden="@(d.Date != c.Selected)" aria-label="@dayName">
                         <div class="mc-do-group__head">
                             <h3 class="mc-do-group__title">@dayName <span class="mc-do-group__count">@d.Items.Count</span></h3>
-                            <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.AddUrl(d.Date)" data-cal-add="@DoText.Iso(d.Date)" aria-label="Aufgabe am @dayName anlegen">@Ui.Icon("plus")<span>Hinzufügen</span></a>
+                            <a class="mat-btn mat-btn--secondary mat-btn--sm" href="@c.AddUrl(d.Date)" data-cal-add="@DoText.Iso(d.Date)" aria-label="Aufgabe am @dayName anlegen">@UiHtml.Icon("plus")<span>Hinzufügen</span></a>
                         </div>
                         @if (d.Items.Count == 0)
                         {
@@ -141,8 +141,8 @@
 
         <section class="mc-do-cal__undated" data-drop-day="" aria-labelledby="h-undated">
             <div class="mc-do-group__head">
-                <h2 class="mc-do-group__title" id="h-undated">@Ui.Icon("calendar")Ohne Datum <span class="mc-do-group__count">@c.Undated.Count</span></h2>
-                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="@c.AddUrl(null)" data-cal-add="" aria-label="Aufgabe ohne Datum anlegen">@Ui.Icon("plus")<span>Hinzufügen</span></a>
+                <h2 class="mc-do-group__title" id="h-undated">@UiHtml.Icon("calendar")Ohne Datum <span class="mc-do-group__count">@c.Undated.Count</span></h2>
+                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="@c.AddUrl(null)" data-cal-add="" aria-label="Aufgabe ohne Datum anlegen">@UiHtml.Icon("plus")<span>Hinzufügen</span></a>
             </div>
             @if (c.Undated.Count == 0)
             {
