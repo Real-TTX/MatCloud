@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MatCloud.Contract;
+using MatCloud.Contract.Backups;
 using MatCloud.Contract.Mail;
 using MatCloud.Contract.Store;
 using MatCloud.Core.Business;
@@ -58,6 +59,39 @@ public static class DeviceEndpoints
         {
             var result = await MailService.SendAsync(db, ActorOf(http), mail, message, http.RequestAborted);
             return result.Ok ? Json(result.Sent) : Error(result.Status, result.Error!, result.Field);
+        });
+
+        // Backups to the cloud (contract 1.29.0): a service for every app, no module, no grant; a device reaches only the backups of its own app.
+        device.MapGet(BackupContract.List, (HttpContext http, BackupStore store) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            var actor = ActorOf(http);
+            return Json(BackupService.List(store, actor, actor.App!));
+        });
+        device.MapPut(BackupContract.List + "/{name}", async (HttpContext http, BackupStore store, string name, int? keep, bool? encrypted) =>
+        {
+            var feature = http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+            if (feature is { IsReadOnly: false })
+            {
+                feature.MaxRequestBodySize = BackupContract.MaxBackupBytes + 64 * 1024;
+            }
+
+            var result = await BackupService.UploadAsync(store, ActorOf(http), name, keep, encrypted ?? false, http.Request.ContentLength, http.Request.Body, http.RequestAborted);
+            return result.Ok ? Results.Json(result.Backup, CloudContract.Json, statusCode: StatusCodes.Status201Created) : Error(result.Status, result.Error!, result.Field);
+        });
+        device.MapGet(BackupContract.List + "/{id}", (HttpContext http, BackupStore store, string id) =>
+        {
+            var actor = ActorOf(http);
+            return BackupService.Find(store, actor, actor.App!, id) is { } found
+                ? Results.File(found.Path, "application/octet-stream", found.Info.Name, enableRangeProcessing: true)
+                : Error(StatusCodes.Status404NotFound, "Diese Sicherung gibt es nicht (mehr).");
+        });
+        device.MapDelete(BackupContract.List + "/{id}", async (HttpContext http, BackupStore store, string id) =>
+        {
+            var actor = ActorOf(http);
+            return await BackupService.DeleteAsync(store, actor, actor.App!, id, http.RequestAborted)
+                ? Results.NoContent()
+                : Error(StatusCodes.Status404NotFound, "Diese Sicherung gibt es nicht (mehr).");
         });
 
         // The general sync: only the apps without a module of their own (a module has its own routes).

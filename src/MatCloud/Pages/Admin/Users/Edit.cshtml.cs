@@ -6,7 +6,7 @@ using MatCloud.Core.Web;
 namespace MatCloud.Pages.Admin.Users;
 
 /// <summary>An account: create, change, delete (administrators only; the business layer checks it again).</summary>
-public sealed class EditModel : AppPageModel
+public sealed class EditModel(BackupStore backups) : AppPageModel
 {
     public static readonly IReadOnlyList<Choice> Roles = [new("user", "Benutzer"), new("admin", "Administrator", "Verwaltet die Konten dieser Cloud")];
 
@@ -124,7 +124,8 @@ public sealed class EditModel : AppPageModel
             return RedirectToPage(new { id = Id });
         }
 
-        Flash("Benutzer gelöscht – mit allen Einträgen und Geräten.");
+        BackupService.DeleteAll(backups, Id.Value, null);
+        Flash("Benutzer gelöscht – mit allen Einträgen, Sicherungen und Geräten.");
         return Redirect("/Admin/Users");
     }
 }

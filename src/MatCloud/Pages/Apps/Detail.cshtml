@@ -55,6 +55,40 @@
     </div>
 }
 
+@if (Model.Backups.Items.Count > 0)
+{
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("archive")Sicherungen</h2></div>
+        <div class="mat-card__body">
+            <mat-table caption="Sicherungen">
+                <thead><tr><th scope="col">Name</th><th scope="col">Erstellt</th><th scope="col" class="mat-hide-sm">Gerät</th><th scope="col" class="mat-num">Größe</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.Backups.Items)
+                    {
+                        <tr>
+                            <td data-label="Name" class="mat-table__primary"><div class="mat-table__name">@UiHtml.Icon(b.Encrypted ? "lock" : "archive")<span>@b.Name</span></div></td>
+                            <td data-label="Erstellt">@UiDates.Stamp(b.CreatedAt.UtcDateTime)</td>
+                            <td data-label="Gerät" class="mat-hide-sm">@b.DeviceName</td>
+                            <td data-label="Größe" class="mat-num mat-mono">@Ui.Bytes(b.Size)</td>
+                            <td class="mat-table__cell-actions">
+                                <form method="post" asp-page-handler="DeleteBackup" asp-route-id="@app.App.Id" class="mat-table__actions">
+                                    <a class="mat-btn mat-btn--secondary mat-btn--sm" href="/Apps/Detail?id=@app.App.Id&amp;handler=Backup&amp;backup=@b.Id">@UiHtml.Icon("download")<span>Herunterladen</span></a>
+                                    <input type="hidden" name="backup" value="@b.Id" />
+                                    <button type="submit" class="mat-btn mat-btn--danger mat-btn--sm" data-confirm="Die Sicherung „@b.Name“ löschen? Das lässt sich nicht rückgängig machen." data-confirm-ok="Löschen">@UiHtml.Icon("trash")<span>Löschen</span></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </mat-table>
+            <p class="mat-hint">
+                @app.App.Name behält je Gerät die letzten @Model.Backups.Keep Sicherungen. Belegt (alle Apps): @Ui.Bytes(Model.Backups.UsedBytes)@(Model.Backups.QuotaBytes is { } quota ? $" von {Ui.Bytes(quota)}" : "").
+                Verschlüsselte Sicherungen (Schloss) kann nur die App mit ihrem Passwort öffnen.
+            </p>
+        </div>
+    </div>
+}
+
 <div class="mat-card">
     <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("monitor")Geräte</h2></div>
     <div class="mat-card__body">

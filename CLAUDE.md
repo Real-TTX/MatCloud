@@ -114,13 +114,14 @@ plain JavaScript, Docker-first.
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.28.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.29.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
                             audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
                             Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
-                            MailSent; MatCloudClient.Mail.cs: mail for every app),
+                            MailSent; MatCloudClient.Mail.cs: mail for every app), Backups/ (contract 1.29.0: BackupContract – GET /api/v1/backups, PUT /{name}?keep=&encrypted=,
+                            GET/DELETE /{id}, keep 10, 2 GB –, BackupInfo, BackupList; MatCloudClient.Backups.cs: backups for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
                             new <Version>, tag MatCloud.Modules/v<x>): ICloudModule (1.2: Stylesheets/Scripts in the head of its pages, _Head), AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
@@ -156,7 +157,9 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             MATCLOUD_MAIL_SPOOL=off switches it off; the mails of the apps stay direct: a device learns at once whether its mail went out),
                             MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
                             Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
-                            the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
+                            the test mail, numbers for the administration, 90 days), BackupService + BackupStore (backups for every app: files in <data>/backups/<user>/<app>/<id>.bin + .json, no table;
+                            a device only its own app, every device of it; the last keep per app and device; MATCLOUD_BACKUP_QUOTA_GB per account (default 10); removed with the app's data
+                            (Apps/Detail) and the account (Admin/Users/Edit)), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
                             MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes

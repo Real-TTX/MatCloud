@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today MatLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**, the display name MatLauncher of `launcher` (ThixLauncher was renamed on 12.12.2026, the id stays) with **1.28.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today MatLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**, the display name MatLauncher of `launcher` (ThixLauncher was renamed on 12.12.2026, the id stays) with **1.28.0**, backups for every app (`Backups/`) with **1.29.0**.
 
 ## Rules
 
@@ -115,6 +115,30 @@ a document of MatPaper) without SMTP settings of its own. No grant, no code per 
 - **The client:** `MatCloudClient.GetMailStatusAsync`, `SendMailAsync` (a refusal is a `CloudException` with the German message and the field).
 - **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (MatBill → MatBill), else MatCloud when `available`, else its own
   SMTP, else the mail program; the app says where a mail goes.
+
+## Backups (contract 1.29.0) – every app
+
+A service of the platform like mail: every signed-in device of every app keeps backups of its data in its account, without a module and without code
+per app here (`Backups/BackupContract.cs`, `MatCloudClient.Backups.cs`). A device reaches only the backups of **its own app** in its account (no grant
+widens it), but those of **every device** of that app: a new computer restores what the old one backed up.
+
+| Route | What |
+|---|---|
+| `GET /api/v1/backups` | `BackupList { items [BackupInfo], usedBytes, quotaBytes?, keep }`, the newest first. `BackupInfo { id, name, size, createdAt, deviceName, encrypted, sha256, ownDevice }` |
+| `PUT /api/v1/backups/{name}?keep=&encrypted=` | the bytes (`application/octet-stream`, streamed, up to 2 GB in one request) → **201** `BackupInfo`; `sha256` (lower-case hex) is of the bytes as they arrived |
+| `GET /api/v1/backups/{id}` | the bytes (404 unknown, or of another app or account) |
+| `DELETE /api/v1/backups/{id}` | 204 |
+
+- **Keeping:** after an upload only the last `keep` (1–10, default 10) of this app **and device** stay; the oldest go. The space of an account (all apps)
+  is `MATCLOUD_BACKUP_QUOTA_GB` (default 10, 0 = none): an upload that does not fit, counting what it pushes out as free, is **507**.
+- **Answers:** 400 with `field` `name` (empty, longer than 150, `/ \ : * ? " < > |` or control characters) or `keep`, 400 when fewer bytes came than
+  announced, 413 above 2 GB, 507 the space is full; 401/403 as every route (an app switched off backs nothing up).
+- **Encryption** is the app's: it may encrypt before the upload and says so (`encrypted=true`); the cloud stores the bytes as they come and never sees a password.
+- **Where:** files in the volume, `<data>/backups/<user id>/<app>/<id>.bin` with `<id>.json` (name, device, size, SHA-256) – no table, no migration.
+  **Apps und Daten › the app › Sicherungen** lists them for the account (download, delete); deleting the app's data or the account removes them. An
+  administrator sees no backups of other accounts.
+- **The client:** `ListBackupsAsync`, `UploadBackupAsync(name, stream, ct, keep, encrypted)`, `DownloadBackupAsync(id, destination, ct)`,
+  `DeleteBackupAsync(id, ct)`; a refusal is a `CloudException`.
 
 ## The general sync (every app without a module)
 
