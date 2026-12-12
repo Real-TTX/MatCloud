@@ -5,8 +5,9 @@
     (app contacts, collections "contacts" and "contact-groups"); this module is a web client of the same items (UsesGeneralSync): its pages list, search,
     edit, group, merge, import (vCard 3.0/4.0, CSV) and export them, and the devices see every change. The pictures of contacts are kept once per content
     in the data volume (/data/contacts). ThixMail reads and writes the contacts of its account, ThixCalendar reads them (the grants of the module).
-    vCard and CSV are read and written by own code (no dependency); ThixOffice.Pim implements the same rules, the fixtures in
-    tests/MatCloud.Tests/Fixtures/Contacts hold both to the same results.
+    The rules of contacts (normalize, validate, duplicates and merge, vCard 2.1/3.0/4.0, CSV) are ThixContacts' source package ThixContacts.Domain
+    (ThixOffice src/ThixContacts.Domain, NuGet from GitHub Packages, MatDesign docs/DOMAIN-PACKAGES.md): its files compile in here, against this
+    repository's MatCloud.Contract (ContactData). Version ThixContactsDomainVersion in Directory.Build.props; its tests and fixtures live with it.
   -->
   <PropertyGroup>
     <RootNamespace>MatCloud.Apps.Contacts</RootNamespace>
@@ -21,6 +22,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\MatCloud.Core\MatCloud.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ThixContacts.Domain" Version="$(ThixContactsDomainVersion)" PrivateAssets="all" />
+    <Using Include="ThixContacts.Domain" />
   </ItemGroup>
 
   <ItemGroup>

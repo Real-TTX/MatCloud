@@ -8,6 +8,7 @@ using MatCloud.Contract.Contacts;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
+using ThixContacts.Domain;
 
 namespace MatCloud.Tests;
 
