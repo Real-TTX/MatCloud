@@ -64,7 +64,7 @@
     _MatFormSummary with their models, UiHtml, UiDates, UiPageModel). Never a copy here: raise the version to take a new one.
   -->
   <PropertyGroup>
-    <MatUiVersion>0.17.0</MatUiVersion>
+    <MatUiVersion>0.18.1</MatUiVersion>
   </PropertyGroup>
 
   <!--

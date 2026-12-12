@@ -74,8 +74,8 @@ consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.s
 the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI language German; code, comments and identifiers English.
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.17.0** (the NuGet package `MatUi`,
-`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.18.1** (the NuGet package `MatUi`,
+`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy; `Program` pins its texts to German: `UiTexts.Language = "de"`), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
 plain JavaScript, Docker-first.
 
 ## Build / run / test
