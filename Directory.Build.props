@@ -72,7 +72,7 @@
     module is fixed in its product's repository; MatCloud takes it by raising the version here.
   -->
   <PropertyGroup>
-    <ThixContactsModuleVersion>1.0.3</ThixContactsModuleVersion>
+    <ThixContactsModuleVersion>1.0.4</ThixContactsModuleVersion>
     <!-- ThixCalendar (Real-TTX/ThixCalendar): ThixCalendar.Web + ThixCalendar.CloudModule, tag ThixCalendar.Module/v<version> -->
     <ThixCalendarModuleVersion>1.1.0</ThixCalendarModuleVersion>
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
