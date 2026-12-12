@@ -3,7 +3,8 @@
   <!--
     MatCloud.Core: what every part of MatCloud stands on and what the app modules (src/Apps) build on.
     The database (AppDbContext with the accounts, sessions, devices and the general sync; a module adds its tables through ICloudModule),
-    the business layer of the accounts, devices and the general sync, the device API, the module contract (Modules/), the web helpers,
+    the business layer of the accounts, devices and the general sync, the device API, the host side of the module SDK (Modules/: CloudModules,
+    ModuleHost; the SDK itself is MatCloud.Modules), the web helpers,
     the controls (tag helpers) and the shared pages (layout, menu, toolbar, pager), and the copy of MatPlatform (never edited here).
   -->
   <PropertyGroup>
@@ -28,6 +29,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MatCloud.Contract\MatCloud.Contract.csproj" />
+    <!-- the module SDK: the contract between the host and a module (ICloudModule, Actor, the host services); Core implements the host services -->
+    <ProjectReference Include="..\MatCloud.Modules\MatCloud.Modules.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="MatCloud.Modules" />
   </ItemGroup>
 
   <ItemGroup>

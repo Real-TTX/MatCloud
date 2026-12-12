@@ -92,7 +92,7 @@ and `db-data` (the database).
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – platform, modules, accounts, data and sync
 - [docs/CONTRACT.md](docs/CONTRACT.md) – the protocol for the apps (sign-in, general sync, ThixClip) and how an app copies the contract
-- [docs/MODULES.md](docs/MODULES.md) – how an app gets a module of its own
+- [docs/MODULES.md](docs/MODULES.md) – the module SDK `MatCloud.Modules` and how a product delivers its module
 - [CLAUDE.md](CLAUDE.md) – build, test, conventions
 
 ```

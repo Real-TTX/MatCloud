@@ -74,7 +74,7 @@ public static class SystemService
         var modules = 0;
         foreach (var module in CloudModules.All)
         {
-            modules += await module.MaintainAsync(db, ct);
+            modules += await module.MaintainAsync(ModuleHost.ServicesFor(db), ct);
         }
 
         var mails = await MailService.CleanUpAsync(db, ct);

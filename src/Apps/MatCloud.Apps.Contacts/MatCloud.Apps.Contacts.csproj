@@ -33,4 +33,9 @@
     <InternalsVisibleTo Include="MatCloud.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the module SDK (ICloudModule, Actor, Outcome, AppUsage, the host services) -->
+    <Using Include="MatCloud.Modules" />
+  </ItemGroup>
+
 </Project>

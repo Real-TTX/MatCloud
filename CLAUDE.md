@@ -47,9 +47,17 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   in MatDo, published as a new version, then raised here. `nuget.config` reads `NUGET_AUTH_TOKEN` (CI: the workflow's token, in the image the build secret
   `nuget_auth_token`; a computer: a token with read:packages, e.g. `gh auth token` after `gh auth refresh -s read:packages`). A project (the inbox too) shows itself in its view – list, board (a column per section, cards by drag and drop or the keyboard: `DoBook.MoveTaskAsync`) or calendar (month/week, the calendar is `ProjectCalendar` of MatDo.Domain 1.1 (no port here any more); a dropped task: `SetDueAsync(exact: true)`) – switched at the top (`SetViewAsync`), the same on every device. Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
   `/Do/LabelEdit`, `/Do/Search`, `/Do/Completed`, `/Do/Task` (fields, sub-tasks, comments, history), `/Do/Add`, `/Do/Act` (the row actions); 404 while the
-  app is off (the switcher leaves the menu out); browser only, never a device.
+  app is off (the switcher leaves the menu out); browser only, never a device. **Feature stop since 12.12.2026: fixes of faults and security only;
+  features go into MatDo** (it replaces this module, PRODUCT-MODULES.md).
 - **Apps in the general sync** (everything else, ThixNote first): no code here. They keep items of their own choosing (collection + key + data) and
   MatCloud keeps them in step (last writer wins, tombstones, revisions, long poll).
+
+**Every module comes from its product's repository (decided 12.12.2026, MatDesign `docs/PRODUCT-MODULES.md`; docs/MODULES.md).** A product builds
+its web side and an adapter against the module SDK **`MatCloud.Modules`** (`src/MatCloud.Modules`, published to GitHub Packages); MatCloud takes them
+as packages by version (`<Product>ModuleVersion`) and never writes a second implementation of a product. **New module code is never written into
+`src/Apps`**; the six modules there move out one at a time until it is empty. **Feature stop: `MatCloud.Apps.Do` gets only fixes of faults and
+security – a feature for `/Do` goes into MatDo**, which will deliver the module `do` itself. The same stop holds for Drive and Note once their core
+product is decided. A fault of a product's module is fixed in the product's repository, never here.
 
 MatCloud is an app of the **Mat family** (MatDesign docs/PLATFORM.md, contract 2, MatPlatform 2.4): `/api` describes it to a broker (Mattiverse), it
 consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.smtp` (the mail of the apps through **MatSMTP**, optional), contributes the launcher MatCloud and two admin widgets, and works without any of
@@ -73,8 +81,9 @@ plain JavaScript, Docker-first.
   sync, the overview, the apps, switching an app off (403) and on, removing a device (401), 390 px light and dark, offline, the forced password change.
   Screenshots in `tests/e2e/shots` – LOOK at them.
 - **Migrations:** `dotnet ef migrations add <Name> -p src/MatCloud -o Data/Migrations` (local tool in `dotnet-tools.json`, `dotnet tool restore` once).
-  One migration history for the platform and every module: the migrations live in the host (`AppDatabase.MigrationsAssembly`), the design-time factory
-  installs the modules first. Applied at start-up.
+  One migration history for the platform and MatCloud's own modules: the migrations live in the host (`AppDatabase.MigrationsAssembly`), the design-time factory
+  installs the modules first. Applied at start-up; then the own `DbContext` of every module from a product (`ICloudModule.DbContexts`: its own schema,
+  its own history, its migrations made in the product's repository; `ModuleHost.MigrateModulesAsync`).
 - **Icons:** `node tools/render-icons.js` (after `npm install` in tests/e2e) renders `branding/matcloud.svg` and `branding/matcloud-maskable.svg` into
   `branding/png` and `src/MatCloud/wwwroot/img` (logo, favicon, PWA icons).
 - **The contract for the apps** is `src/MatCloud.Contract`; the apps COPY it with `node tools/contract-copy.js <folder of the app's project>`
@@ -102,10 +111,17 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
                             MailSent; MatCloudClient.Mail.cs: mail for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
+src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
+                            new <Version>, tag MatCloud.Modules/v<x>): ICloudModule, AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
+                            NotAllowedException, SyncEntry/SyncWrite, AppPage (ViewData keys), the host services ICloudAccounts, ICloudAppSwitch, IDeviceRoutes,
+                            IRevisionSignals, IModuleShell, IModuleDatabase, IGeneralSync. .NET and ASP.NET Core only: no implementation, entity, page or product
 src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
-  Modules/                  ICloudModule (what a module is), CloudModules (the installed ones), AppUsage
+  Modules/                  CloudModules (the installed ones; Install refuses a module of another SDK major or one from outside this repository that
+                            references MatCloud.Core/Contract; DeviceActor with the grants; UsesGeneralSync/KeepsInGeneralSync with SyncCollections),
+                            IBuiltInCloudModule (ConfigureModel: tables in the one model, MatCloud's own modules only), ModuleHost (AddModuleHost: the host
+                            services of the SDK; ServicesFor(db), services.Db(); MigrateModulesAsync + SchemaProblem), SyncEntries (SyncItemDto <-> SyncEntry)
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
                             UserService (setup, sign-in, administration), SessionService (+ MatIdentity sid / ID token), ExternalSignInService (MatIdentity),
                             AccountService, DeviceService (devices per app, the token), DeviceLinkService (the sign-in in the browser), AppService (which
@@ -195,7 +211,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
 tools/                      contract-copy.js, render-icons.js
-docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.md (the protocol for the apps), MODULES.md (how to write a module)
+docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.md (the protocol for the apps), MODULES.md (the module SDK, how a product builds its module, the rules)
 ```
 
 ## Conventions
@@ -218,8 +234,11 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   it only after the ThixNote release with the marker is on the devices** (an older ThixNote cannot unprotect and pushes again every round; docs/CONTRACT.md);
   the pages report a push the cloud did not take as not saved. Clips:
   deleting wins, the same content is merged. Never log clipboard contents, note contents, the texts of mails, passwords or tokens (store tickets and signing keys included).
-- **Modules:** everything of an app lives in its project under `src/Apps` (tables, business, routes, pages, scripts, its menu partial); the platform
-  knows no module by name (only `Modules.cs` lists them). Device routes go through `DeviceEndpoints.ForApp`. See docs/MODULES.md.
+- **Modules:** a module is an `ICloudModule` of the SDK `MatCloud.Modules`. A module from a product comes as a package (adapter + web library) and
+  compiles against the SDK only; MatCloud's own six under `src/Apps` keep everything of their app in their project (tables, business, routes, pages,
+  scripts, menu partial) until they move – **no new module code in `src/Apps`, `MatCloud.Apps.Do` fixes only**. The platform knows no module by name
+  (only `Modules.cs` lists them). Device routes go through `ForApp` (`IDeviceRoutes` / `DeviceEndpoints.ForApp`). `ModuleRuleTests` holds the rules
+  (PRODUCT-MODULES.md 1a, rules 1–4). A change of `src/MatCloud.Modules` needs a new `<Version>` (a changed member: a new major). See docs/MODULES.md.
   **One device token = one app**: the only way another app reaches a module's data is the module's explicit grant (`GuestApps`: the Drive for
   write/calc/show/sync/pdf, the contacts and the calendar for mail; `ReadingGuestApps`: the contacts for calendar, GET only), checked in the general sync, in
   `ForApp` and in the business layer (`Actor.MayUse`); never loosen the rule globally. A grant reaches a module's own routes only where the group is
@@ -243,6 +262,8 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   nightly `nightly-43-20261117` (dev), local `local-20261117` (everything else).
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other names, no
   "generated with" lines.**
+- `.github/workflows/modules.yml`: the module SDK `MatCloud.Modules` – the rules of the SDK (`ModuleRuleTests`), pack, publish a new `<Version>` to
+  GitHub Packages and tag `MatCloud.Modules/v<version>` (a changed SDK without a new version fails).
 - `.github/workflows/cloud.yml`: tests (with a Postgres service) and the multi-arch image `ghcr.io/real-ttx/matcloud` (`:latest`/`:release`/`:<version>`
   from main, `:nightly`/`:<version>` from dev). Compose files: `docker-compose.yml` (release), `docker-compose.dev.yml` (nightly + pgAdmin),
   `docker-compose.local.yml` (build + pgAdmin + Postgres on 4952), no variables, one stack each (services `web`, `db`, volumes `web-data`, `db-data`).

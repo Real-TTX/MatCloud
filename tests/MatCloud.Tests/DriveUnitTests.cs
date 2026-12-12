@@ -74,7 +74,7 @@ public sealed class DriveUnitTests
         Assert.Equal([CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf], DriveContract.GuestApps);
         foreach (var app in CloudApps.All.Select(a => a.Id))
         {
-            var device = new Actor(1, false, 2, "PC", app);
+            var device = CloudModules.DeviceActor(1, false, 2, "PC", app);
             Assert.Equal(app is CloudApps.Drive or CloudApps.Write or CloudApps.Calc or CloudApps.Show or CloudApps.Sync or CloudApps.Pdf, device.MayUse(CloudApps.Drive));
             Assert.Equal(app == CloudApps.Clip, device.MayUse(CloudApps.Clip));
             Assert.Equal(app == CloudApps.Note, device.MayUse(CloudApps.Note));

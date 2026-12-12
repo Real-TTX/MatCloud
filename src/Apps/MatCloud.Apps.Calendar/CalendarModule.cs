@@ -14,7 +14,7 @@ namespace MatCloud.Apps.Calendar;
 /// (<see cref="CalendarWorker"/>). ThixCalendar keeps its data in the general sync (<see cref="UsesGeneralSync"/>); the table CalendarConnection holds what
 /// only the server needs (the protected sign-ins and how the last sync went).
 /// </summary>
-public sealed class CalendarModule : ICloudModule
+public sealed class CalendarModule : IBuiltInCloudModule
 {
     public string AppId => CloudApps.Calendar;
 
@@ -45,15 +45,16 @@ public sealed class CalendarModule : ICloudModule
 
     public void MapEndpoints(IEndpointRouteBuilder routes) => CalendarEndpoints.Map(routes);
 
-    public Task<int> MaintainAsync(AppDbContext db, CancellationToken ct) => Task.FromResult(0);
+    public Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct) => Task.FromResult(0);
 
-    public async Task DeleteDataAsync(AppDbContext db, long userId, CancellationToken ct)
+    public async Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct)
     {
+        var db = services.Db();
         await db.CalendarConnections.Where(c => c.UserId == userId).ExecuteDeleteAsync(ct);
         await db.SyncItems.Where(i => i.UserId == userId && i.App == AppId).ExecuteDeleteAsync(ct);
     }
 
-    public Task<AppUsage> UsageAsync(AppDbContext db, long userId, CancellationToken ct) => SyncService.UsageAsync(db, userId, AppId, ct);
+    public Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct) => SyncService.UsageAsync(services.Db(), userId, AppId, ct);
 
-    public Task<AppUsage> TotalUsageAsync(AppDbContext db, CancellationToken ct) => SyncService.TotalUsageAsync(db, AppId, ct);
+    public Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct) => SyncService.TotalUsageAsync(services.Db(), AppId, ct);
 }

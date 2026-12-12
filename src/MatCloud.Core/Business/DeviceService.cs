@@ -8,7 +8,7 @@ namespace MatCloud.Core.Business;
 /// <summary>A device as the API knows it after its token was checked.</summary>
 public sealed record DeviceIdentity(long DeviceId, long UserId, bool IsAdmin, string Name, string App, DateTime LastSeenDate)
 {
-    public Actor Actor => new(UserId, IsAdmin, DeviceId, Name, App);
+    public Actor Actor => Modules.CloudModules.DeviceActor(UserId, IsAdmin, DeviceId, Name, App);
 }
 
 /// <summary>A device in the pages of the account.</summary>

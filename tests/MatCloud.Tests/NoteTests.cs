@@ -6,6 +6,7 @@ using MatCloud.Apps.Note.Business;
 using MatCloud.Contract;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
+using MatCloud.Core.Modules;
 
 namespace MatCloud.Tests;
 
@@ -46,14 +47,18 @@ public sealed class NoteTests
     private static SyncItemDto Tombstone(string key, DateTimeOffset at, string collection = "notes")
         => new() { Collection = collection, Key = key, IsDeleted = true, UpdatedAt = at };
 
+    /// <summary>The module's review of a push, in the items of the device contract (through the SDK's <see cref="SyncEntry"/>, as the general sync asks it).</summary>
+    private static SyncItemDto? Review(ICloudModule module, SyncItemDto current, SyncItemDto incoming)
+        => module.ReviewSyncChange(SyncEntries.ToEntry(current), SyncEntries.ToEntry(incoming)) is { } stored ? SyncEntries.ToDto(stored) : null;
+
     [Fact]
     public void A_protected_note_becomes_plain_text_only_with_the_marker_of_Schutz_aufheben()
     {
         var module = MatCloud.Core.Modules.CloudModules.Find(CloudApps.Note)!;
         var protectedNote = Note("k", "Privat/Titel.txts", bytes: Encrypted);
         var plainNote = Note("k", "Privat/Titel.md", "alter Text");
-        bool Refused(SyncItemDto current, SyncItemDto incoming) => module.ReviewSyncChange(current, incoming) is null;
-        bool AsPushed(SyncItemDto current, SyncItemDto incoming) => ReferenceEquals(module.ReviewSyncChange(current, incoming), incoming);
+        bool Refused(SyncItemDto current, SyncItemDto incoming) => Review(module, current, incoming) is null;
+        bool AsPushed(SyncItemDto current, SyncItemDto incoming) => Equals(Review(module, current, incoming), incoming);
 
         // an old plain copy (or a plain text at the protected path, or bytes under a plain name, or no note at all) does not replace it
         Assert.True(Refused(protectedNote, plainNote));
@@ -83,7 +88,7 @@ public sealed class NoteTests
         Assert.True(AsPushed(protectedNote with { Collection = "folders" }, plainNote with { Collection = "folders" }));
         foreach (var other in MatCloud.Core.Modules.CloudModules.All.Where(m => m.AppId != CloudApps.Note))
         {
-            Assert.Same(plainNote, other.ReviewSyncChange(protectedNote, plainNote));
+            Assert.Equal(plainNote, Review(other, protectedNote, plainNote));
         }
     }
 
@@ -99,13 +104,13 @@ public sealed class NoteTests
     {
         var module = MatCloud.Core.Modules.CloudModules.Find(CloudApps.Note)!;
         var unprotectedNote = Note("k", "Privat/Titel.md", "offen", unprotected: true);
-        bool AsPushed(SyncItemDto current, SyncItemDto incoming) => ReferenceEquals(module.ReviewSyncChange(current, incoming), incoming);
+        bool AsPushed(SyncItemDto current, SyncItemDto incoming) => Equals(Review(module, current, incoming), incoming);
 
         // a plain change without the marker over the unprotected note (a device that never saw the marker, the browser, a rename): stored with it
         foreach (var edit in new[] { Note("k", "Privat/Titel.md", "weiter"), Note("k", "Arbeit/Neu.txt", "umbenannt") })
         {
-            var stored = module.ReviewSyncChange(unprotectedNote, edit)!;
-            Assert.NotSame(edit, stored);
+            var stored = Review(module, unprotectedNote, edit)!;
+            Assert.NotEqual(edit, stored);
             Assert.True(Marker(stored.Data));
             Assert.Equal(JsonDocument.Parse(edit.Data!).RootElement.GetProperty("path").GetString(), JsonDocument.Parse(stored.Data!).RootElement.GetProperty("path").GetString());
             Assert.Equal(JsonDocument.Parse(edit.Data!).RootElement.GetProperty("content").GetString(), JsonDocument.Parse(stored.Data!).RootElement.GetProperty("content").GetString());
@@ -115,7 +120,7 @@ public sealed class NoteTests
 
         // every other property of the pushed data stays as it is (unknown fields, numbers, escapes, umlauts); an "unprotected": false becomes true, once
         const string pushed = """{"path":"Titel.md","content":"Grüße <b> & \"zitat\"\n\té","extra":{"a":[1,2.50,null],"b":"x"},"n":1.0e3,"Unprotected":false}""";
-        var amended = module.ReviewSyncChange(unprotectedNote, Note("k", "Titel.md", "egal") with { Data = pushed })!;
+        var amended = Review(module, unprotectedNote, Note("k", "Titel.md", "egal") with { Data = pushed })!;
         var before = JsonNode.Parse(pushed)!.AsObject();
         var after = JsonNode.Parse(amended.Data!)!.AsObject();
         Assert.Single(after, p => string.Equals(p.Key, "unprotected", StringComparison.OrdinalIgnoreCase));
@@ -132,7 +137,7 @@ public sealed class NoteTests
         Assert.True(AsPushed(Note("k", "Titel.md", "x") with { Data = "{\"path\":\"Titel.md\",\"content\":\"x\",\"unprotected\":false}" }, Note("k", "Titel.md", "y")));
         var protectedAgain = Note("k", "Privat/Titel.txts", bytes: Encrypted);
         Assert.True(AsPushed(unprotectedNote, protectedAgain));
-        Assert.Null(Marker(module.ReviewSyncChange(unprotectedNote, protectedAgain)!.Data));
+        Assert.Null(Marker(Review(module, unprotectedNote, protectedAgain)!.Data));
         Assert.True(AsPushed(unprotectedNote, Note("k", "Privat/Titel.txts", "Klartext unter geschütztem Namen")));
         Assert.True(AsPushed(unprotectedNote, Note("k", "Privat/Titel.md", "weiter", unprotected: true)));
         Assert.True(AsPushed(unprotectedNote, Tombstone("k", DateTimeOffset.UtcNow)));
@@ -147,23 +152,23 @@ public sealed class NoteTests
         // ThixNote's JSON escapes every character beyond ASCII, so only the marker adds to it
         var longest = Note("k", "Titel.md", new string('a', SyncContract.MaxDataLength - "{\"path\":\"Titel.md\",\"content\":\"\"}".Length));
         Assert.Equal(SyncContract.MaxDataLength, longest.Data!.Length);
-        var storedLongest = module.ReviewSyncChange(unprotectedNote, longest)!;
+        var storedLongest = Review(module, unprotectedNote, longest)!;
         Assert.True(Marker(storedLongest.Data));
         Assert.Equal(SyncContract.MaxDataLength + ",\"unprotected\":true".Length, storedLongest.Data!.Length);
-        Assert.True(Marker(module.ReviewSyncChange(storedLongest, Note("k", "Titel.md", "kürzer"))!.Data));
+        Assert.True(Marker(Review(module, storedLongest, Note("k", "Titel.md", "kürzer"))!.Data));
         var umlauts = Note("k", "Titel.md", string.Concat(Enumerable.Repeat("ä😀", (SyncContract.MaxDataLength - 40) / 18)));
         Assert.True(umlauts.Data!.Length <= SyncContract.MaxDataLength);
-        Assert.True(Marker(module.ReviewSyncChange(unprotectedNote, umlauts)!.Data));
+        Assert.True(Marker(Review(module, unprotectedNote, umlauts)!.Data));
 
         // the rule before it still holds: a plain push without the marker over a protected note is refused
-        Assert.Null(module.ReviewSyncChange(protectedAgain, Note("k", "Privat/Titel.md", "alter Text")));
+        Assert.Null(Review(module, protectedAgain, Note("k", "Privat/Titel.md", "alter Text")));
 
         // other collections of ThixNote, and the other modules, are not touched
         Assert.True(AsPushed(unprotectedNote with { Collection = "folders" }, Note("k", "Privat/Titel.md", "weiter") with { Collection = "folders" }));
         var plainEdit = Note("k", "Privat/Titel.md", "weiter");
         foreach (var other in MatCloud.Core.Modules.CloudModules.All.Where(m => m.AppId != CloudApps.Note))
         {
-            Assert.Same(plainEdit, other.ReviewSyncChange(unprotectedNote, plainEdit));
+            Assert.Equal(plainEdit, Review(other, unprotectedNote, plainEdit));
         }
     }
 

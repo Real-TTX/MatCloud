@@ -9,6 +9,7 @@ using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using ThixContacts.Domain;
+using MatCloud.Core.Modules;
 
 namespace MatCloud.Tests;
 
@@ -20,7 +21,7 @@ public sealed class ContactsTests
 {
     private static Actor Browser(User user) => new(user.Id, user.IsAdmin);
 
-    private static Actor Device(User user, string app = CloudApps.Contacts) => new(user.Id, user.IsAdmin, 7, "ANNA-PC", app);
+    private static Actor Device(User user, string app = CloudApps.Contacts) => CloudModules.DeviceActor(user.Id, user.IsAdmin, 7, "ANNA-PC", app);
 
     private static ContactPhotoStore Store() => new(Directory.CreateTempSubdirectory("matcloud-photos-").FullName);
 

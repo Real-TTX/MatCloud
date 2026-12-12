@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MatCloud.Modules: the module SDK of MatCloud – the thin, versioned contract between MatCloud (the host) and an app module. ICloudModule, Actor,
+    AppUsage, the outcome types and the interfaces of the host services a module may ask for; nothing else: no implementation, no entity, no DbContext,
+    no page, nothing of a product (MatDesign docs/PRODUCT-MODULES.md, sections 1 and 1a). It is the only thing of MatCloud an outside repository may
+    compile against: a product's adapter references the package with PrivateAssets="all" (MatCloud supplies the assembly) and never MatCloud.Core.
+
+    Its version is its own (SemVer), not MatCloud's: a new optional member is a minor, a changed or removed member a new major. The assembly version
+    is <major>.0.0.0, so MatCloud reads the major an adapter was built against from its reference (CloudModules.Install refuses another major).
+    .github/workflows/modules.yml publishes a new <Version> to GitHub Packages and tags it MatCloud.Modules/v<version>.
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatCloud.Modules</RootNamespace>
+    <AssemblyName>MatCloud.Modules</AssemblyName>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <PackageId>MatCloud.Modules</PackageId>
+    <Description>The module SDK of MatCloud: ICloudModule, Actor, AppUsage, the outcome types and the host services an app module may ask for.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/MatCloud</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Real-TTX/MatCloud/blob/dev/docs/MODULES.md</PackageProjectUrl>
+    <PackageTags>matcloud;module;sdk</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

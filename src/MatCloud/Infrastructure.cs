@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
+using MatCloud.Core.Modules;
 using MatCloud.Core.Web;
 using MatPlatform;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,11 @@ public static partial class HealthCheck
 
 public static class Database
 {
-    /// <summary>Creates and updates the tables. The database container may still be starting: try again for a while before giving up.</summary>
+    /// <summary>
+    /// Creates and updates the tables: MatCloud's model (the platform and its own modules, one history), then the own <c>DbContext</c> of every module
+    /// that brings one (its schema, its history: <see cref="ICloudModule.DbContexts"/>). The database container may still be starting: try again for a
+    /// while before giving up.
+    /// </summary>
     public static async Task MigrateWithRetryAsync(WebApplication app)
     {
         const int attempts = 30;
@@ -46,6 +51,7 @@ public static class Database
                 using var scope = app.Services.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 await db.Database.MigrateAsync();
+                await ModuleHost.MigrateModulesAsync(scope.ServiceProvider);
                 app.Logger.LogInformation("The database is up to date.");
                 return;
             }

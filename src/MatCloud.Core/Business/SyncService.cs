@@ -118,6 +118,7 @@ public static class SyncService
     public static async Task<SyncPushResponse> PushAsync(AppDbContext db, Actor actor, string app, SyncPushRequest request, CancellationToken ct = default)
     {
         Require(actor, app);
+        RequireCollections(app, request.Items);
         return await Revisions.ChangeAsync(db, app, actor.UserId, () => ApplyAsync(db, actor, app, request.Items, ct), ct);
     }
 
@@ -142,6 +143,8 @@ public static class SyncService
                     throw new InvalidOperationException($"{item.Collection}/{item.Key}: {problem.Message}");
                 }
             }
+
+            RequireCollections(app, items);
 
             return items.Count == 0
                 ? new SyncPushResponse([], await LatestAsync(db, actor.UserId, app, ct))
@@ -190,7 +193,7 @@ public static class SyncService
             var stored = item;
             if (row is not null && module is not null)
             {
-                if (module.ReviewSyncChange(ToDto(row), item) is not { } reviewed)
+                if (module.ReviewSyncChange(SyncEntries.ToEntry(ToDto(row)), SyncEntries.ToEntry(item)) is not { } reviewed)
                 {
                     // The module keeps the item as it is (ThixNote: a protected note does not become plain text by accident): the device takes it.
                     results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, false, ToDto(row)));
@@ -198,7 +201,7 @@ public static class SyncService
                 }
 
                 // what the module stores (ThixNote: the marker of "Schutz aufheben" carried forward); everything else as pushed
-                stored = reviewed;
+                stored = item with { Data = reviewed.Data, ContentHash = reviewed.ContentHash };
             }
 
             if (row is null)
@@ -284,7 +287,19 @@ public static class SyncService
         }
     }
 
-    /// <summary>Reading: also a device of an app the module lets read (<see cref="Modules.ICloudModule.ReadingGuestApps"/>).</summary>
+    /// <summary>
+    /// A module with an API of its own keeps only its <see cref="ICloudModule.SyncCollections"/> in the general sync: a push into another collection
+    /// (an old version of the app writing what now goes through the module's API) is not applied at all.
+    /// </summary>
+    private static void RequireCollections(string app, IReadOnlyList<SyncItemDto> items)
+    {
+        if (items.FirstOrDefault(i => !CloudModules.KeepsInGeneralSync(app, i.Collection)) is { } item)
+        {
+            throw new NotAllowedException($"{CloudApps.NameOf(app)} speichert „{item.Collection}“ in der MatCloud über eine eigene Schnittstelle. Bitte die App aktualisieren.");
+        }
+    }
+
+    /// <summary>Reading: also a device of an app the module lets read (<see cref="ICloudModule.ReadingGuestApps"/>).</summary>
     private static void RequireRead(Actor actor, string app)
     {
         if (!actor.MayRead(app) || !CloudModules.UsesGeneralSync(app) || !CloudApps.IsKnown(app))

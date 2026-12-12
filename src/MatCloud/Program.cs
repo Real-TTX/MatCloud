@@ -54,6 +54,10 @@ builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
 builder.Services.AddSingleton<MailSetup>();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
+
+// The host services of the module SDK (MatCloud.Modules: accounts, app switch, device routes, signals, shell, general sync, the database of a module's
+// own DbContext), then every module's own services.
+builder.Services.AddModuleHost(connection);
 foreach (var module in CloudModules.All)
 {
     module.AddServices(builder.Services);
@@ -125,6 +129,10 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Account/Login");
     options.Conventions.AllowAnonymousToPage("/Account/Setup");
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
+    foreach (var module in CloudModules.All)
+    {
+        module.ConfigurePages(options.Conventions);
+    }
 }).AddMvcOptions(o =>
 {
     o.ModelBinderProviders.Insert(0, new EmptyStringBinderProvider());

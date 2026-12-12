@@ -16,7 +16,7 @@ namespace MatCloud.Apps.Drive;
 /// DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload and the sequence DriveRevision; the bytes in the data volume (<see cref="DriveStore"/>);
 /// the device API <c>/api/v1/drive</c>; the pages <c>/Drive</c> with the live list.
 /// </summary>
-public sealed class DriveModule : ICloudModule
+public sealed class DriveModule : IBuiltInCloudModule
 {
     public string AppId => CloudApps.Drive;
 
@@ -47,11 +47,12 @@ public sealed class DriveModule : ICloudModule
 
     public void MapEndpoints(IEndpointRouteBuilder routes) => DriveEndpoints.Map(routes);
 
-    public Task<int> MaintainAsync(AppDbContext db, CancellationToken ct) => DriveHousekeeping.MaintainAsync(db, ct);
+    public Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct) => DriveHousekeeping.MaintainAsync(services.Db(), ct);
 
     /// <summary>Everything of the account goes (the bytes with the next housekeeping, when no other file names them).</summary>
-    public async Task DeleteDataAsync(AppDbContext db, long userId, CancellationToken ct)
+    public async Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct)
     {
+        var db = services.Db();
         await db.DriveUploads.Where(u => u.UserId == userId).ExecuteDeleteAsync(ct);
         await db.DriveStars.Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
         await db.DriveVisits.Where(v => v.UserId == userId).ExecuteDeleteAsync(ct);
@@ -59,11 +60,17 @@ public sealed class DriveModule : ICloudModule
         RevisionSignals.Notify(Revisions.Stream(CloudApps.Drive, userId));
     }
 
-    public async Task<AppUsage> UsageAsync(AppDbContext db, long userId, CancellationToken ct)
-        => await UsageOfAsync(db, db.DriveNodes.IgnoreQueryFilters().Where(n => n.Drive!.OwnerUserId == userId), ct);
+    public async Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct)
+    {
+        var db = services.Db();
+        return await UsageOfAsync(db, db.DriveNodes.IgnoreQueryFilters().Where(n => n.Drive!.OwnerUserId == userId), ct);
+    }
 
-    public async Task<AppUsage> TotalUsageAsync(AppDbContext db, CancellationToken ct)
-        => await UsageOfAsync(db, db.DriveNodes.IgnoreQueryFilters(), ct);
+    public async Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct)
+    {
+        var db = services.Db();
+        return await UsageOfAsync(db, db.DriveNodes.IgnoreQueryFilters(), ct);
+    }
 
     /// <summary>Files (the trash included) and the bytes of every version; the last change of any node, tombstones included.</summary>
     private static async Task<AppUsage> UsageOfAsync(AppDbContext db, IQueryable<DriveNode> nodes, CancellationToken ct)

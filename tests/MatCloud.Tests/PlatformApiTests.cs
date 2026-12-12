@@ -65,7 +65,7 @@ public sealed class PlatformApiTests
         // the person confirms it in the browser (the business layer of the page)
         await using (var db = test.NewContext())
         {
-            Assert.True((await MatCloud.Core.Business.DeviceLinkService.ApproveAsync(db, new MatCloud.Core.Business.Actor(anna.Id, false), start.Code)).Ok);
+            Assert.True((await MatCloud.Core.Business.DeviceLinkService.ApproveAsync(db, new Actor(anna.Id, false), start.Code)).Ok);
         }
 
         var login = await waiting.WaitAsync(TimeSpan.FromSeconds(15));

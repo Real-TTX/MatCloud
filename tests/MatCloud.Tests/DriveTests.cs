@@ -6,6 +6,7 @@ using MatCloud.Contract.Drive;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.EntityFrameworkCore;
+using MatCloud.Core.Modules;
 
 namespace MatCloud.Tests;
 
@@ -16,7 +17,7 @@ public sealed class DriveTests
 
     private static Actor Browser(User user) => new(user.Id, user.IsAdmin);
 
-    private static Actor Device(User user, string app, string name = "ANNA-PC") => new(user.Id, user.IsAdmin, 7, name, app);
+    private static Actor Device(User user, string app, string name = "ANNA-PC") => CloudModules.DeviceActor(user.Id, user.IsAdmin, 7, name, app);
 
     private static DriveStore NewStore() => new(Directory.CreateTempSubdirectory("matcloud-drive-").FullName);
 

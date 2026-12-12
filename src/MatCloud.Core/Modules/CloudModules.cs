@@ -1,0 +1,141 @@
+using System.Reflection;
+using Microsoft.EntityFrameworkCore;
+
+namespace MatCloud.Core.Modules;
+
+/// <summary>
+/// A module of MatCloud's own repository (<c>src/Apps</c>) that keeps its tables in MatCloud's one model (<see cref="Data.AppDbContext"/>, one
+/// migration history in the host). Only MatCloud's own modules may: a module from a product's repository compiles against <c>MatCloud.Modules</c>
+/// alone and brings its own <see cref="ICloudModule.DbContexts"/> (MatDesign docs/PRODUCT-MODULES.md, section 2). Feature stop: no new module is
+/// written here (docs/MODULES.md).
+/// </summary>
+public interface IBuiltInCloudModule : ICloudModule
+{
+    /// <summary>Its tables and sequences in the one database (the host's migrations contain them).</summary>
+    void ConfigureModel(ModelBuilder model);
+}
+
+/// <summary>The modules of this installation. The host installs them once, before the database is used (also in the design-time factory and in tests).</summary>
+public static class CloudModules
+{
+    /// <summary>The <c>AssemblyMetadata</c> every assembly built in MatCloud's repository carries (Directory.Build.props).</summary>
+    public const string RepositoryKey = "MatCloudRepository";
+
+    public const string Repository = "Real-TTX/MatCloud";
+
+    private static IReadOnlyList<ICloudModule> _all = [];
+
+    public static IReadOnlyList<ICloudModule> All => _all;
+
+    /// <summary>
+    /// Installs the modules (the same set again changes nothing; the model of the database is built from them). Refuses a module that does not keep
+    /// the rules of the SDK (<see cref="Problems(ICloudModule)"/>): MatCloud does not start with it, so a mismatch fails in CI, never in production.
+    /// </summary>
+    public static void Install(params ICloudModule[] modules)
+    {
+        if (_all.Count > 0)
+        {
+            if (_all.Select(m => m.AppId).SequenceEqual(modules.Select(m => m.AppId)))
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("The modules of MatCloud are installed already, with another set.");
+        }
+
+        var problems = modules.SelectMany(Problems)
+            .Concat(modules.GroupBy(m => m.AppId).Where(g => g.Count() > 1).Select(g => $"Two modules for the app '{g.Key}'."))
+            .ToList();
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("MatCloud refuses its modules:" + Environment.NewLine + string.Join(Environment.NewLine, problems));
+        }
+
+        _all = modules;
+    }
+
+    /// <summary>What is wrong with a module (empty: nothing), read from its assembly.</summary>
+    public static IReadOnlyList<string> Problems(ICloudModule module)
+    {
+        var assembly = module.GetType().Assembly;
+        var repository = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == RepositoryKey)?.Value;
+        return Problems(module.GetType().FullName ?? module.GetType().Name, assembly.GetReferencedAssemblies(), repository,
+            module is IBuiltInCloudModule, module.DbContexts);
+    }
+
+    /// <summary>
+    /// The rules of the SDK for a module (MatDesign docs/PRODUCT-MODULES.md, section 1a, rule 3): it was compiled against <c>MatCloud.Modules</c> of
+    /// this major; a module from outside MatCloud's repository references nothing of MatCloud but <c>MatCloud.Modules</c> (never <c>MatCloud.Core</c>),
+    /// keeps no tables in MatCloud's model and names only <c>DbContext</c> types as its own storage.
+    /// </summary>
+    public static IReadOnlyList<string> Problems(string module, IEnumerable<AssemblyName> references, string? repository, bool builtIn,
+        IEnumerable<Type> dbContexts)
+    {
+        var problems = new List<string>();
+        var list = references.ToList();
+        var sdk = list.FirstOrDefault(r => r.Name == ModuleSdk.AssemblyName);
+        if (sdk is null)
+        {
+            problems.Add($"{module}: does not reference {ModuleSdk.AssemblyName}.");
+        }
+        else if (sdk.Version?.Major != ModuleSdk.Major)
+        {
+            problems.Add($"{module}: built against {ModuleSdk.AssemblyName} {sdk.Version?.Major}.x, this MatCloud speaks {ModuleSdk.Major}.x (take the module's version for this major).");
+        }
+
+        if (repository != Repository)
+        {
+            foreach (var reference in list.Where(r => r.Name is { } name && name != ModuleSdk.AssemblyName
+                         && (name == "MatCloud" || name.StartsWith("MatCloud.", StringComparison.Ordinal))))
+            {
+                problems.Add($"{module}: a module from outside MatCloud's repository references {reference.Name}; it may reference only {ModuleSdk.AssemblyName}.");
+            }
+
+            if (builtIn)
+            {
+                problems.Add($"{module}: only MatCloud's own modules keep tables in MatCloud's model; a product module brings its own DbContext (DbContexts).");
+            }
+        }
+
+        foreach (var type in dbContexts)
+        {
+            if (!typeof(DbContext).IsAssignableFrom(type))
+            {
+                problems.Add($"{module}: {type.FullName} in DbContexts is no DbContext.");
+            }
+        }
+
+        return problems;
+    }
+
+    public static ICloudModule? Find(string? appId) => _all.FirstOrDefault(m => m.AppId == appId);
+
+    /// <summary>True when the app has a module (pages in the browser); false: it keeps its data in the general sync and has no pages.</summary>
+    public static bool HasModule(string? appId) => Find(appId) is not null;
+
+    /// <summary>
+    /// True when the app's devices use the general sync: no module, a module that is a web client of it (ThixNote), or a module with an API of its own
+    /// that keeps some collections there (<see cref="ICloudModule.SyncCollections"/>).
+    /// </summary>
+    public static bool UsesGeneralSync(string? appId) => Find(appId) is not { } module || module.UsesGeneralSync || module.SyncCollections.Count > 0;
+
+    /// <summary>True when the general sync of the app takes a push into <paramref name="collection"/>: every collection, unless a module with an API of its own keeps only some.</summary>
+    public static bool KeepsInGeneralSync(string appId, string collection)
+        => Find(appId) is not { } module || module.UsesGeneralSync || module.SyncCollections.Contains(collection, StringComparer.Ordinal);
+
+    /// <summary>True when the module of <paramref name="appId"/> lets the devices of <paramref name="guestApp"/> in (<see cref="ICloudModule.GuestApps"/>).</summary>
+    public static bool IsGuest(string appId, string? guestApp)
+        => guestApp is not null && Find(appId) is { } module && module.GuestApps.Contains(guestApp, StringComparer.Ordinal);
+
+    /// <summary>True when the module of <paramref name="appId"/> lets the devices of <paramref name="guestApp"/> read its data (a full guest may too).</summary>
+    public static bool IsReadingGuest(string appId, string? guestApp)
+        => IsGuest(appId, guestApp)
+           || (guestApp is not null && Find(appId) is { } module && module.ReadingGuestApps.Contains(guestApp, StringComparer.Ordinal));
+
+    /// <summary>The actor of a device of <paramref name="app"/>, with the grants of the installed modules to its app (<see cref="Actor.GuestOf"/>, <see cref="Actor.ReadingGuestOf"/>).</summary>
+    public static Actor DeviceActor(long userId, bool isAdmin, long deviceId, string deviceName, string app) => new(userId, isAdmin, deviceId, deviceName, app)
+    {
+        GuestOf = [.. _all.Where(m => m.GuestApps.Contains(app, StringComparer.Ordinal)).Select(m => m.AppId)],
+        ReadingGuestOf = [.. _all.Where(m => m.ReadingGuestApps.Contains(app, StringComparer.Ordinal)).Select(m => m.AppId)],
+    };
+}

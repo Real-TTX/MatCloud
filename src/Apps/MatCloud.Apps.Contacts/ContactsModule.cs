@@ -42,22 +42,19 @@ public sealed class ContactsModule : ICloudModule
         services.AddHostedService<ContactPhotoWorker>();
     }
 
-    public void ConfigureModel(ModelBuilder model)
-    {
-    }
-
     public void MapEndpoints(IEndpointRouteBuilder routes) => ContactsEndpoints.Map(routes);
 
-    public Task<int> MaintainAsync(AppDbContext db, CancellationToken ct) => Task.FromResult(0);
+    public Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct) => Task.FromResult(0);
 
     /// <summary>The items go; the pictures follow with the next housekeeping (no contact names them any more).</summary>
-    public async Task DeleteDataAsync(AppDbContext db, long userId, CancellationToken ct)
+    public async Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct)
     {
+        var db = services.Db();
         await db.SyncItems.Where(i => i.UserId == userId && i.App == AppId).ExecuteDeleteAsync(ct);
         RevisionSignals.Notify(Revisions.Stream(AppId, userId));
     }
 
-    public Task<AppUsage> UsageAsync(AppDbContext db, long userId, CancellationToken ct) => SyncService.UsageAsync(db, userId, AppId, ct);
+    public Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct) => SyncService.UsageAsync(services.Db(), userId, AppId, ct);
 
-    public Task<AppUsage> TotalUsageAsync(AppDbContext db, CancellationToken ct) => SyncService.TotalUsageAsync(db, AppId, ct);
+    public Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct) => SyncService.TotalUsageAsync(services.Db(), AppId, ct);
 }

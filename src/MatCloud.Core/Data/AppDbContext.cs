@@ -10,8 +10,12 @@ namespace MatCloud.Core.Data;
 /// and a record with an <c>UpdateState</c> is deleted softly (0 = deleted, 1 = created, 2 = updated).
 /// Only the business layers (of the platform and of the modules) use it.
 /// </summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAccessor? accessor = null) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAccessor? accessor = null, IServiceProvider? services = null)
+    : DbContext(options)
 {
+    /// <summary>The scope this context was made in (null for a context made by hand): the request's services for a module (<see cref="ModuleHost.ServicesFor"/>).</summary>
+    internal IServiceProvider? Services => services;
+
     /// <summary>The item of the request that names the acting person (set by the cookie sign-in and by the device token).</summary>
     public const string ActorItem = "MatCloud.ActorId";
 
@@ -144,7 +148,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.Source).HasMaxLength(100);
         });
 
-        foreach (var module in CloudModules.All)
+        foreach (var module in CloudModules.All.OfType<IBuiltInCloudModule>())
         {
             module.ConfigureModel(b);
         }

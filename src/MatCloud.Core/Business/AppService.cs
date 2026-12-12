@@ -74,7 +74,7 @@ public static class AppService
     {
         if (CloudModules.Find(app) is { } module)
         {
-            return await module.UsageAsync(db, userId, ct);
+            return await module.UsageAsync(ModuleHost.ServicesFor(db), userId, ct);
         }
 
         return await SyncService.UsageAsync(db, userId, app, ct);
@@ -101,7 +101,7 @@ public static class AppService
     {
         if (CloudModules.Find(app) is { } module)
         {
-            await module.DeleteDataAsync(db, userId, ct);
+            await module.DeleteDataAsync(ModuleHost.ServicesFor(db), userId, ct);
         }
         else
         {
@@ -123,7 +123,7 @@ public static class AppService
         var result = new List<AdminAppView>();
         foreach (var app in CloudApps.All)
         {
-            var usage = CloudModules.Find(app.Id) is { } module ? await module.TotalUsageAsync(db, ct) : await SyncService.TotalUsageAsync(db, app.Id, ct);
+            var usage = CloudModules.Find(app.Id) is { } module ? await module.TotalUsageAsync(ModuleHost.ServicesFor(db), ct) : await SyncService.TotalUsageAsync(db, app.Id, ct);
             var d = devices.FirstOrDefault(x => x.App == app.Id);
             result.Add(new AdminAppView(View(app, enabled.GetValueOrDefault(app.Id, true)), d?.Count ?? 0, d?.Accounts ?? 0, usage));
         }

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/MatCloud.Contract/MatCloud.Contract.csproj" />
     <Project Path="src/MatCloud.Core/MatCloud.Core.csproj" />
+    <Project Path="src/MatCloud.Modules/MatCloud.Modules.csproj" />
     <Project Path="src/MatCloud/MatCloud.csproj" />
   </Folder>
   <Folder Name="/src/Apps/">

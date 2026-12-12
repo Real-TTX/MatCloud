@@ -32,24 +32,21 @@ public sealed class NoteModule : ICloudModule
     /// A protected note becomes plain text only through a deliberate "Schutz aufheben", and its marker stays on the note while it stays plain
     /// (<see cref="NoteService.ReviewChange"/>).
     /// </summary>
-    public SyncItemDto? ReviewSyncChange(SyncItemDto current, SyncItemDto incoming) => NoteService.ReviewChange(current, incoming);
+    public SyncEntry? ReviewSyncChange(SyncEntry current, SyncEntry incoming)
+        => NoteService.ReviewChange(SyncEntries.ToDto(current), SyncEntries.ToDto(incoming)) is { } stored ? SyncEntries.ToEntry(stored) : null;
 
     public void AddServices(IServiceCollection services)
     {
     }
 
-    public void ConfigureModel(ModelBuilder model)
-    {
-    }
-
     public void MapEndpoints(IEndpointRouteBuilder routes) => NoteEndpoints.Map(routes);
 
-    public Task<int> MaintainAsync(AppDbContext db, CancellationToken ct) => Task.FromResult(0);
+    public Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct) => Task.FromResult(0);
 
-    public async Task DeleteDataAsync(AppDbContext db, long userId, CancellationToken ct)
-        => await db.SyncItems.Where(i => i.UserId == userId && i.App == AppId).ExecuteDeleteAsync(ct);
+    public async Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct)
+        => await services.Db().SyncItems.Where(i => i.UserId == userId && i.App == AppId).ExecuteDeleteAsync(ct);
 
-    public Task<AppUsage> UsageAsync(AppDbContext db, long userId, CancellationToken ct) => SyncService.UsageAsync(db, userId, AppId, ct);
+    public Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct) => SyncService.UsageAsync(services.Db(), userId, AppId, ct);
 
-    public Task<AppUsage> TotalUsageAsync(AppDbContext db, CancellationToken ct) => SyncService.TotalUsageAsync(db, AppId, ct);
+    public Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct) => SyncService.TotalUsageAsync(services.Db(), AppId, ct);
 }

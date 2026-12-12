@@ -79,6 +79,6 @@ public sealed class ProjectEditModel : DoPageModel
     public async Task<IActionResult> OnPostDeleteSectionAsync(string? id, string? sectionId)
         => Section(id, await DoBook.DeleteSectionAsync(Db, Actor, id, sectionId, DoClock.Now, HttpContext.RequestAborted), "Der Abschnitt ist gelöscht; seine Aufgaben stehen jetzt ohne Abschnitt im Projekt.");
 
-    private IActionResult Section(string? id, MatCloud.Core.Business.Outcome<string> outcome, string? success)
+    private IActionResult Section(string? id, Outcome<string> outcome, string? success)
         => After(outcome, "/Do/ProjectEdit?id=" + Uri.EscapeDataString(id ?? string.Empty), success);
 }

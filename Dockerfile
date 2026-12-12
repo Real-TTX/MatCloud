@@ -16,6 +16,7 @@ WORKDIR /src
 COPY ["global.json", "Directory.Build.props", "Directory.Build.targets", "nuget.config", "./"]
 COPY ["src/MatCloud.Contract/MatCloud.Contract.csproj", "src/MatCloud.Contract/"]
 COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
+COPY ["src/MatCloud.Modules/MatCloud.Modules.csproj", "src/MatCloud.Modules/"]
 COPY ["src/Apps/MatCloud.Apps.Calendar/MatCloud.Apps.Calendar.csproj", "src/Apps/MatCloud.Apps.Calendar/"]
 COPY ["src/Apps/MatCloud.Apps.Clip/MatCloud.Apps.Clip.csproj", "src/Apps/MatCloud.Apps.Clip/"]
 COPY ["src/Apps/MatCloud.Apps.Contacts/MatCloud.Apps.Contacts.csproj", "src/Apps/MatCloud.Apps.Contacts/"]

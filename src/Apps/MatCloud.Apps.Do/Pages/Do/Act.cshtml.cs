@@ -57,7 +57,7 @@ public sealed class ActModel : DoPageModel
     }
 
     /// <summary>A row's action: the script only needs the status (204, or 409 with the message); a form without it goes back.</summary>
-    private IActionResult Quiet(MatCloud.Core.Business.Outcome<string> outcome)
+    private IActionResult Quiet(Outcome<string> outcome)
     {
         if (Request.Headers["X-Requested-With"] == "fetch")
         {
