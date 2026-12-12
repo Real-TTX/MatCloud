@@ -3,7 +3,7 @@
 @*
     The calendar of a project (its view "calendar", like MatDo's – ThixDo CONCEPT.md › Calendar, MatDesign LIST-14): a month (the weeks that hold it,
     Monday first) or a week, paged with Zurück, Heute and Weiter; the title names the period (and the calendar week). The tasks stand on their due day (time
-    first); the later dates of a repeating task are dimmed with the repeat icon (they open the task, they are not moved: DoCalendar). The tasks without a
+    first); the later dates of a repeating task are dimmed with the repeat icon (they open the task, they are not moved: ProjectCalendar of MatDo.Domain). The tasks without a
     date are a strip under it. do-views.js: a task dragged onto a day gets exactly that day (/Do/Act?handler=Day: time and repetition stay, so a repeating
     task moves only this date), onto the strip it loses its date; a day's number opens the quick add of the calendar with that day (without the script:
     the address with add=). On a phone the month is a compact grid with dots: a tap chooses the day, whose tasks and its "Hinzufügen" stand under the grid;
@@ -12,9 +12,9 @@
 @{
     var c = Model.Calendar!;
     var p = Model.Project;
-    var week = c.Mode == DoCalendar.Week;
-    var prev = DoCalendar.Step(c.Mode, c.Anchor, -1);
-    var next = DoCalendar.Step(c.Mode, c.Anchor, 1);
+    var week = c.Mode == ProjectCalendar.Week;
+    var prev = ProjectCalendar.Step(c.Mode, c.Anchor, -1);
+    var next = ProjectCalendar.Step(c.Mode, c.Anchor, 1);
     var heads = c.Days.Take(7).ToList();
 
     async Task Item(CalendarItem item, bool drag)
@@ -71,8 +71,8 @@
         </div>
         <h2 class="mc-do-cal__title">@c.Title @if (week) { <span class="mc-do-cal__kw">KW @c.Week</span> }</h2>
         <div class="mat-seg" role="group" aria-label="Zeitraum">
-            <a class="mat-seg__btn" href="@c.Url(DoCalendar.Month, c.Anchor)" aria-current="@(week ? null : "true")" aria-pressed="@(week ? "false" : "true")">Monat</a>
-            <a class="mat-seg__btn" href="@c.Url(DoCalendar.Week, c.Anchor)" aria-current="@(week ? "true" : null)" aria-pressed="@(week ? "true" : "false")">Woche</a>
+            <a class="mat-seg__btn" href="@c.Url(ProjectCalendar.Month, c.Anchor)" aria-current="@(week ? null : "true")" aria-pressed="@(week ? "false" : "true")">Monat</a>
+            <a class="mat-seg__btn" href="@c.Url(ProjectCalendar.Week, c.Anchor)" aria-current="@(week ? "true" : null)" aria-pressed="@(week ? "true" : "false")">Woche</a>
         </div>
     </div>
 

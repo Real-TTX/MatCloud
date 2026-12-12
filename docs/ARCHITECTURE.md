@@ -73,7 +73,7 @@ to other apps (below).
 MatDo's apps keep the account's one cloud list in the general sync; the module shows and changes it in the browser (`/Do`: Eingang, Heute, Demnächst,
 projects with sections and sub-tasks, labels, Suche, Erledigt, a task page, the forms of projects and labels). A project is shown in its view – the
 project's field `view`, switched at the top of its page and so the same on every device: the list, the board (`DoViews.Board`: a column per section plus
-"Ohne Abschnitt"; `DoBook.MoveTaskAsync` puts a card into a section with its sub-tasks and saves the order of the column) or the calendar (`DoCalendar`:
+"Ohne Abschnitt"; `DoBook.MoveTaskAsync` puts a card into a section with its sub-tasks and saves the order of the column) or the calendar (`ProjectCalendar` of MatDo.Domain:
 a month or a week, the later dates of a repeating task rolled forward by MatDo's rule – one piece in several ports with MatDo's `ProjectCalendar`;
 `DoBook.SetDueAsync(exact: true)` gives a dropped task exactly that day and keeps its time and rule). The month or week is each browser's (a cookie). It has no tables: `DoBook` reads the four
 collections into a `DoList` (once per request; the menu reads the same one) and `DoViews` makes the views from it (pure functions of the list and the

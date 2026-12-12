@@ -12,6 +12,7 @@ using MatCloud.Core.Data;
 using MatCloud.Core.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using MatDo.Domain.Records;
+using MatDo.Domain.Calendar;
 
 namespace MatCloud.Tests;
 
@@ -131,20 +132,20 @@ public sealed class DoTests
     public void The_calendar_places_the_tasks_like_MatDos_ProjectCalendar()
     {
         // December 2026: Tuesday the 1st to Thursday the 31st – the grid runs from Monday 30 November to Sunday 3 January
-        Assert.Equal((new DateOnly(2026, 11, 30), new DateOnly(2027, 1, 3)), DoCalendar.Range(DoCalendar.Month, Today));
-        Assert.Equal((new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)), DoCalendar.Range(DoCalendar.Week, Today));
-        Assert.Equal(new DateOnly(2027, 1, 1), DoCalendar.Step(DoCalendar.Month, Today, 1));
-        Assert.Equal(new DateOnly(2026, 12, 5), DoCalendar.Step(DoCalendar.Week, Today, -1));
-        Assert.Equal(50, DoCalendar.WeekNumber(Today));
-        Assert.Equal(DoCalendar.Month, DoCalendar.ModeOf("quatsch"));
+        Assert.Equal((new DateOnly(2026, 11, 30), new DateOnly(2027, 1, 3)), ProjectCalendar.Range(ProjectCalendar.Month, Today));
+        Assert.Equal((new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)), ProjectCalendar.Range(ProjectCalendar.Week, Today));
+        Assert.Equal(new DateOnly(2027, 1, 1), ProjectCalendar.Step(ProjectCalendar.Month, Today, 1));
+        Assert.Equal(new DateOnly(2026, 12, 5), ProjectCalendar.Step(ProjectCalendar.Week, Today, -1));
+        Assert.Equal(50, ProjectCalendar.WeekNumber(Today));
+        Assert.Equal(ProjectCalendar.Month, ProjectCalendar.ModeOf("quatsch"));
 
         // the later dates of a repeating task: by its rule, until its end, none for a rule that counts from the check-off
         var from = new DateOnly(2026, 11, 30);
         var to = new DateOnly(2027, 1, 3);
-        Assert.Equal([new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 28)], DoCalendar.Occurrences("w:1:1", new DateOnly(2026, 12, 14), from, to));
-        Assert.Equal([new DateOnly(2026, 12, 21)], DoCalendar.Occurrences(UntilRule, new DateOnly(2026, 12, 14), from, to));
-        Assert.Empty(DoCalendar.Occurrences(FromDoneRule, new DateOnly(2026, 12, 14), from, to));
-        Assert.Empty(DoCalendar.Occurrences(null, new DateOnly(2026, 12, 14), from, to));
+        Assert.Equal([new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 28)], ProjectCalendar.Occurrences("w:1:1", new DateOnly(2026, 12, 14), from, to));
+        Assert.Equal([new DateOnly(2026, 12, 21)], ProjectCalendar.Occurrences(UntilRule, new DateOnly(2026, 12, 14), from, to));
+        Assert.Empty(ProjectCalendar.Occurrences(FromDoneRule, new DateOnly(2026, 12, 14), from, to));
+        Assert.Empty(ProjectCalendar.Occurrences(null, new DateOnly(2026, 12, 14), from, to));
 
         var list = DoList.From([
             Item(DoList.TaskCollection, "a", """{"id":"a","projectId":"inbox","content":"Müll","dueDate":"2026-12-14","recurrence":"w:1:1"}"""),
@@ -152,7 +153,7 @@ public sealed class DoTests
             Item(DoList.TaskCollection, "c", """{"id":"c","projectId":"inbox","content":"Irgendwann"}"""),
         ], 1);
         var (dated, undated) = DoViews.Calendar(list, list.Inbox);
-        var days = DoCalendar.Days(DoCalendar.Month, Today, Today, dated);
+        var days = ProjectCalendar.Days(ProjectCalendar.Month, Today, Today, dated, row => row.Task);
         Assert.Equal(35, days.Count);
         Assert.False(days[0].InPeriod);
         Assert.True(days.Single(d => d.Date == Today).IsToday);

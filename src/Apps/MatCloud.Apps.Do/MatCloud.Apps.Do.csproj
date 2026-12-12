@@ -24,6 +24,10 @@
 
   <ItemGroup>
     <PackageReference Include="MatDo.Domain" Version="$(MatDoDomainVersion)" />
+    <!-- the calendar of a project is MatDo.Domain's (1.1): its days and items for this module's TaskRow -->
+    <Using Include="MatDo.Domain.Calendar" />
+    <Using Include="MatDo.Domain.Calendar.CalendarDay&lt;MatCloud.Apps.Do.Business.TaskRow&gt;" Alias="CalendarDay" />
+    <Using Include="MatDo.Domain.Calendar.CalendarItem&lt;MatCloud.Apps.Do.Business.TaskRow&gt;" Alias="CalendarItem" />
   </ItemGroup>
 
   <ItemGroup>

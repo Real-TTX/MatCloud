@@ -122,7 +122,7 @@ public sealed class ProjectModel : DoPageModel
 
     private void BuildCalendar(string? cal, string? date, string? day, string? add)
     {
-        var mode = DoCalendar.ModeOf(cal ?? Request.Cookies[CalendarCookie]);
+        var mode = ProjectCalendar.ModeOf(cal ?? Request.Cookies[CalendarCookie]);
         if (cal is not null)
         {
             Response.Cookies.Append(CalendarCookie, mode, new CookieOptions
@@ -133,12 +133,12 @@ public sealed class ProjectModel : DoPageModel
 
         var anchor = DoText.ParseIso(date) ?? Today;
         var (dated, undated) = DoViews.Calendar(List, Project);
-        var days = DoCalendar.Days(mode, anchor, Today, dated);
+        var days = ProjectCalendar.Days(mode, anchor, Today, dated, row => row.Task);
         var chosen = DoText.ParseIso(day);
         var selected = chosen is { } c && days.Any(d => d.Date == c && d.InPeriod) ? c
             : days.Any(d => d.Date == Today && d.InPeriod) ? Today
             : days.First(d => d.InPeriod).Date;
-        var (from, to) = DoCalendar.Range(mode, anchor);
+        var (from, to) = ProjectCalendar.Range(mode, anchor);
         var home = Home;
 
         string Url(string? m, DateOnly? at)
@@ -153,10 +153,10 @@ public sealed class ProjectModel : DoPageModel
         {
             Mode = mode,
             Anchor = anchor,
-            Title = mode == DoCalendar.Week
+            Title = mode == ProjectCalendar.Week
                 ? (from.Month == to.Month ? DoText.MonthYear(from) : $"{DoText.Short(from)} – {DoText.Short(to)} {to.Year}")
                 : DoText.MonthYear(anchor),
-            Week = DoCalendar.WeekNumber(from),
+            Week = ProjectCalendar.WeekNumber(from),
             Days = days,
             Undated = undated,
             Selected = selected,
