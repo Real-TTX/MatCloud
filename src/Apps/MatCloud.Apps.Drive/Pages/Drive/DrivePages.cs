@@ -225,7 +225,7 @@ public static class DriveUi
 
     public static string FolderUrl(long? folderId) => folderId is null ? "/Drive" : $"/Drive?folder={folderId}";
 
-    public static string SizeOf(DriveItem item) => item.Kind == DriveItemKind.Folder ? "–" : Ui.Bytes(item.Size);
+    public static string SizeOf(DriveItem item) => item.Kind == DriveItemKind.Folder ? "–" : UiHtml.Bytes(item.Size);
 
     /// <summary>"ThixWrite auf ANNA-PC", "Web".</summary>
     public static string SourceOf(string? source, string? app) => app is null ? source ?? "–" : $"{AppBrands.Of(app).Name} auf {source}";

@@ -74,8 +74,8 @@ consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.s
 the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI language German; code, comments and identifiers English.
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.15.1** (copied into `wwwroot/matui`,
-never edited by hand), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.17.0** (the NuGet package `MatUi`,
+`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
 plain JavaScript, Docker-first.
 
 ## Build / run / test
@@ -98,8 +98,9 @@ plain JavaScript, Docker-first.
   `branding/png` and `src/MatCloud/wwwroot/img` (logo, favicon, PWA icons).
 - **The contract for the apps** is `src/MatCloud.Contract`; the apps COPY it with `node tools/contract-copy.js <folder of the app's project>`
   (`<folder>/MatCloud/**` + `matcloud.version`, the apps' tests hold the copy to it). See docs/CONTRACT.md.
-- **MatPlatform:** copy again from MatDesign with `node ../MatDesign/tools/matplatform-copy.js src/MatCloud.Core`. **MatUi:** take a release of MatDesign
-  (`matui.css` joined as its first line says, `matui.js`, `matui.boot.js`, `matui-icons.svg`) into `src/MatCloud/wwwroot/matui`.
+- **MatPlatform:** copy again from MatDesign with `node ../MatDesign/tools/matplatform-copy.js src/MatCloud.Core`. **MatUi:** raise `MatUiVersion` in
+  `Directory.Build.props` (the package MatUi of GitHub Packages; `_Head` links `UiAssets.BootScript` and `UiAssets.Stylesheets`, the layouts `UiAssets.Script`,
+  `Assets` reads `UiAssets.Sprite`); `sw.js` and `offline.html` name the same files (`MatUiPackageTests`). Never copy MatUi into `wwwroot`.
 
 ### Local test accounts (local stack only)
 
@@ -153,16 +154,16 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
   Web/                      CurrentUser, CookieSignIn, AppPageModel (MatUi's UiPageModel + Db, Me, Actor), Menu (menus of the platform and the modules),
-                            Ui (MatCloud's name, accent, logo, bytes), Assets (sprites), AppInfo (version), AppBrands (name, word mark, logo, favicon, data-app of every
+                            Ui (MatCloud's name, accent, logo), Assets (sprites: MatUi's from the package + app-icons.svg), AppInfo (version), AppBrands (name, word mark, logo, favicon, data-app of every
                             Thix app: the pages of a module wear the brand of their app), AppManifests (/<Home>/manifest.webmanifest per module)
-  Controls/                 <mc-tabs>/<mc-tab> (MatCloud's own; the form field, the button row and the table are MatUi's <mat-field>, <mat-buttons>,
-                            <mat-table>)
-  Pages/Shared/             the layout (menu switcher with one menu per module), _LayoutAuth, _Head (links /_content/MatUi/css/matui-razor.css after
-                            matui.css), _Menu{Home,Account,Admin} – used by the host's and the modules' pages
-  (package MatUi)           MatUi's Razor helpers (MatDesign docs/RAZOR.md, MatUiVersion in Directory.Build.props): <mat-field>, <mat-buttons>, <mat-table>,
-                            _MatToolbar, _MatPager, _MatEmpty, _MatFormSummary with ToolbarModel, FilterField, FilterOption, SortOption, ViewOption,
-                            PagerModel, EmptyStateModel, Choice, ListQuery; UiHtml (Icon, Initials, Number), UiDates, UiPageModel. Never copied here:
-                            a change is made in MatDesign and taken by raising MatUiVersion
+  Pages/Shared/             the layout (menu switcher with one menu per module), _LayoutAuth, _Head (MatUi from the package: UiAssets.BootScript, then
+                            UiAssets.Stylesheets – the ten parts in the order of the bundle and matui-razor.css), _Menu{Home,Account,Admin} – used by the
+                            host's and the modules' pages
+  (package MatUi)           MatUi itself and its Razor helpers (MatDesign docs/RAZOR.md, MatUiVersion in Directory.Build.props): the CSS parts, script and
+                            sprite under /_content/MatUi/ (UiAssets); <mat-field>, <mat-buttons>, <mat-table>, <mat-tabs>/<mat-tab>, _MatToolbar, _MatPager,
+                            _MatEmpty, _MatFormSummary with ToolbarModel, FilterField, FilterOption, SortOption, ViewOption, PagerModel, EmptyStateModel,
+                            Choice, ListQuery; UiHtml (Icon, Initials, Number, Bytes), UiDates, UiPageModel. Never copied here: a change is made in
+                            MatDesign and taken by raising MatUiVersion
   MatPlatform/              copy of MatDesign's MatPlatform 2.4.0 (never edit here)
 (package) ThixClip.CloudModule + ThixClip.Web  the module ThixClip, from ThixClip's repository (ThixClipModuleVersion, nothing of it here): the
                             pages /Clip, the device API /api/v1/clip, /live/clip, its own ClipDb in the schema "clip" (migrated after MatCloud's)
@@ -204,7 +205,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
                             MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
                             (System, Benutzer, Apps, Mail – the server of the mail of the apps, fixed while MatSMTP is bound, a test mail, numbers –, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
-                            ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
+                            ones 10 min after –, Verbindungen), About, Error), wwwroot (css/app.css, js, sw.js, offline.html, manifest, img; MatUi comes from the package)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
 tools/                      contract-copy.js, render-icons.js
@@ -243,7 +244,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   checks `Actor.IsOwnApp`.
 - **The contract** (`src/MatCloud.Contract`) changes only backwards-compatibly (new optional fields) or raises `CloudContract.ProtocolVersion`; after
   a change the apps copy it again. A new app id goes into `CloudApps` first.
-- **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `_MatToolbar`,
+- **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `<mat-tabs>`, `_MatToolbar`,
   `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
   only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's

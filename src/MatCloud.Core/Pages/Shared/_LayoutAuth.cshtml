@@ -21,7 +21,7 @@
     {
         <div data-toast="@flash" data-tone="success" hidden></div>
     }
-    <script src="~/matui/matui.js" asp-append-version="true"></script>
+    <script src="@UiAssets.Script" asp-append-version="true"></script>
     <script src="~/js/offline.js" asp-append-version="true"></script>
     <script src="~/js/pwa.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

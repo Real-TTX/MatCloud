@@ -31,7 +31,7 @@
         </div>
         @if (data.Apps.Count > 0)
         {
-            <a class="mc-hello__pill" href="/Apps">@UiHtml.Icon("database")<span>@Ui.Bytes(data.Bytes) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></a>
+            <a class="mc-hello__pill" href="/Apps">@UiHtml.Icon("database")<span>@UiHtml.Bytes(data.Bytes) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></a>
         }
     </header>
 
@@ -57,7 +57,7 @@
                 }
                 <span class="mc-tile__foot">
                     <strong class="mc-tile__name">@app.App.Name</strong>
-                    <span class="mc-tile__facts">@(app.HasData ? Ui.Bytes(app.Usage.Bytes) : "Noch leer") · @Devices(app.Devices)</span>
+                    <span class="mc-tile__facts">@(app.HasData ? UiHtml.Bytes(app.Usage.Bytes) : "Noch leer") · @Devices(app.Devices)</span>
                 </span>
             </a>
         }
@@ -66,7 +66,7 @@
         {
             <a class="mc-card mc-card--wide" href="/Apps">
                 <span class="mc-card__head"><strong>Speicher</strong><span class="mc-card__more">Apps und Daten @UiHtml.Icon("chevron-right")</span></span>
-                <span class="mc-card__big"><strong>@Ui.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>
+                <span class="mc-card__big"><strong>@UiHtml.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>
                 <partial name="_UsageBar" model="data" />
             </a>
         }

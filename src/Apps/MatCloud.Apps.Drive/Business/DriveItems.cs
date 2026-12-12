@@ -552,7 +552,7 @@ public static class DriveItems
     {
         var (used, quota) = await UsedAndQuotaAsync(db, userId, ct);
         return quota is { } limit && used + bytes > limit
-            ? $"Der Speicherplatz ist voll ({Core.Web.Ui.Bytes(used)} von {Core.Web.Ui.Bytes(limit)} belegt). Bitte Papierkorb leeren oder alte Versionen löschen."
+            ? $"Der Speicherplatz ist voll ({UiHtml.Bytes(used)} von {UiHtml.Bytes(limit)} belegt). Bitte Papierkorb leeren oder alte Versionen löschen."
             : null;
     }
 

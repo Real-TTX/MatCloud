@@ -33,10 +33,12 @@ else
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="@brand.Name" />
-<script src="~/matui/matui.boot.js" asp-append-version="true"></script>
-<link rel="stylesheet" href="~/matui/matui.css" asp-append-version="true" />
-@* the few styles of MatUi's Razor helpers (<mat-buttons>, _MatToolbar), from the package MatUi *@
-<link rel="stylesheet" href="~/_content/MatUi/css/matui-razor.css" asp-append-version="true" />
+@* MatUi from the package MatUi (no copy): the boot script, then the parts of the toolkit in the order of its bundle and the Razor helpers' styles (UiAssets) *@
+<script src="@UiAssets.BootScript" asp-append-version="true"></script>
+@foreach (var stylesheet in UiAssets.Stylesheets)
+{
+    <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+}
 <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 @if (module is not null)
 {

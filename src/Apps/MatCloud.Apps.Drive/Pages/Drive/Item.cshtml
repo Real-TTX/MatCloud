@@ -35,7 +35,7 @@
             @if (file)
             {
                 <dt>@UiHtml.Icon("hard-drive")Größe</dt>
-                <dd>@Ui.Bytes(item.Size)</dd>
+                <dd>@UiHtml.Bytes(item.Size)</dd>
                 <dt>@UiHtml.Icon("history")Version</dt>
                 <dd><a href="/Drive/Item/Versions?id=@item.Id">@item.Version</a></dd>
             }
