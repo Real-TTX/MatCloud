@@ -79,7 +79,7 @@
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
     <ThixClipModuleVersion>1.1.0</ThixClipModuleVersion>
     <!-- MatNote (Real-TTX/MatNote): MatNote.Web + MatNote.CloudModule, tag MatNote.Module/v<version>; the module "note" (MatCloud.Apps.Note is switched off) -->
-    <MatNoteModuleVersion>1.1.0</MatNoteModuleVersion>
+    <MatNoteModuleVersion>1.2.0</MatNoteModuleVersion>
   </PropertyGroup>
 
 </Project>
