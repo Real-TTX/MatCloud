@@ -34,7 +34,9 @@ public static class ModuleHost
 
     /// <summary>
     /// The request's services for a member of a module, with <paramref name="db"/> as the <see cref="AppDbContext"/> (MatCloud's own modules take it
-    /// from there, in the caller's unit of work); every other service from the scope the context was made in (none for a context made by hand).
+    /// from there, in the caller's unit of work); every other service from the scope the context was made in. A context made by hand (tests, tools) has no
+    /// scope: then the host services that need nothing but the database (<see cref="IGeneralSync"/>, <see cref="ICloudAppSwitch"/>,
+    /// <see cref="IRevisionSignals"/>) are made on it, so a module from a product – which knows only the SDK – still gets its erasure and usage answered.
     /// </summary>
     public static IServiceProvider ServicesFor(AppDbContext db) => new ModuleServices(db.Services, db);
 
@@ -80,7 +82,27 @@ public static class ModuleHost
     private sealed class ModuleServices(IServiceProvider? inner, AppDbContext db) : IServiceProvider
     {
         public object? GetService(Type serviceType)
-            => serviceType == typeof(AppDbContext) ? db : serviceType == typeof(IServiceProvider) ? this : inner?.GetService(serviceType);
+        {
+            if (serviceType == typeof(AppDbContext))
+            {
+                return db;
+            }
+
+            if (serviceType == typeof(IServiceProvider))
+            {
+                return this;
+            }
+
+            if (inner is not null)
+            {
+                return inner.GetService(serviceType);
+            }
+
+            return serviceType == typeof(IGeneralSync) ? new HostGeneralSync(db)
+                : serviceType == typeof(ICloudAppSwitch) ? new HostCloudAppSwitch(db)
+                : serviceType == typeof(IRevisionSignals) ? new HostRevisionSignals()
+                : null;
+        }
     }
 
     private sealed record ModuleDatabase(string ConnectionString) : IModuleDatabase;

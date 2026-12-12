@@ -1,149 +1,25 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
-using MatCloud.Apps.Contacts.Business;
 using MatCloud.Contract;
 using MatCloud.Contract.Calendar;
 using MatCloud.Contract.Contacts;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
-using ThixContacts.Domain;
 using MatCloud.Core.Modules;
 
 namespace MatCloud.Tests;
 
 /// <summary>
-/// ThixContacts in MatCloud against a real PostgreSQL (MATCLOUD_TEST_DB): the business layer of the pages on the items of the general sync, the grants
-/// (ThixMail reads and writes contacts and calendar, ThixCalendar only reads the contacts, ThixWrite reaches neither), the pictures and the pages.
+/// ThixContacts in MatCloud against a real PostgreSQL (MATCLOUD_TEST_DB): the module comes from its product's repository (ThixOffice, the packages
+/// ThixContacts.CloudModule + ThixContacts.Web by ThixContactsModuleVersion), so these are the tests of MatCloud WITH it – the grants (ThixMail reads and
+/// writes contacts and calendar, ThixCalendar only reads the contacts, ThixWrite reaches neither), the pictures through MatCloud's device routes, and the
+/// pages in MatCloud's sign-in and layout. The business layer and the pages themselves are tested in ThixOffice (tests/ThixContacts.Web.Tests).
 /// </summary>
 public sealed class ContactsTests
 {
-    private static Actor Browser(User user) => new(user.Id, user.IsAdmin);
-
-    private static Actor Device(User user, string app = CloudApps.Contacts) => CloudModules.DeviceActor(user.Id, user.IsAdmin, 7, "ANNA-PC", app);
-
-    private static ContactPhotoStore Store() => new(Directory.CreateTempSubdirectory("matcloud-photos-").FullName);
-
-    [DbFact]
-    public async Task A_contact_saved_in_the_browser_reaches_the_devices_and_a_stale_change_is_refused()
-    {
-        await using var test = await TestDatabase.CreateAsync();
-        var anna = await test.AddUserAsync("anna");
-        var store = Store();
-
-        var refused = await ContactBook.SaveAsync(test.Db, Browser(anna), store, null, new ContactData { Notes = "nichts" });
-        Assert.Equal("GivenName", refused.Field);
-        Assert.Equal("Emails[0]", (await ContactBook.SaveAsync(test.Db, Browser(anna), store, null,
-            new ContactData { GivenName = "A", Emails = [new ContactValue("work", "kaputt")] })).Field);
-
-        var saved = await ContactBook.SaveAsync(test.Db, Browser(anna), store, null, new ContactData
-        {
-            GivenName = " Anna ", FamilyName = "Müller", Emails = [new ContactValue("Work", "anna@x.de"), new ContactValue("home", " ")],
-        });
-        Assert.True(saved.Ok, saved.Error);
-
-        var changes = await SyncService.ChangesAsync(test.NewContext(), Device(anna), CloudApps.Contacts, 0, 100);
-        var item = Assert.Single(changes.Items);
-        Assert.Equal((ContactsContract.Contacts, saved.Value, "Web"), (item.Collection, item.Key, item.Source));
-        var data = ContactsContract.ReadContact(item.Data)!;
-        Assert.Equal(("Anna", "work"), (data.GivenName, data.Emails.Single().Label));
-
-        // a device changes it; the page that opened the old revision is refused
-        var entry = (await ContactBook.GetAsync(test.NewContext(), Browser(anna), saved.Value)).Value!;
-        await SyncService.PushAsync(test.NewContext(), Device(anna), CloudApps.Contacts, new SyncPushRequest([
-            new SyncItemDto { Collection = ContactsContract.Contacts, Key = saved.Value!, Data = ContactsContract.Serialize(data with { JobTitle = "Chefin" }), UpdatedAt = DateTimeOffset.UtcNow },
-        ]));
-        var stale = await ContactBook.SaveAsync(test.NewContext(), Browser(anna), store, saved.Value, data with { Nickname = "Anni" }, entry.Revision);
-        Assert.Equal("Revision", stale.Field);
-
-        // favourite, category, delete = a tombstone
-        Assert.True((await ContactBook.SetFavoriteAsync(test.NewContext(), Browser(anna), saved.Value, true)).Ok);
-        Assert.Equal(1, (await ContactBook.CategorizeAsync(test.NewContext(), Browser(anna), [saved.Value!], "Kunde", true)).Value);
-        var listed = await ContactBook.ListAsync(test.NewContext(), Browser(anna), new ContactQuery(FavoritesOnly: true, Category: "kunde"));
-        Assert.Equal("Chefin", listed.Items.Single().Data.JobTitle);
-        Assert.Equal(["Kunde"], listed.Categories);
-        Assert.Equal(1, await ContactBook.DeleteAsync(test.NewContext(), Browser(anna), [saved.Value!, "unknown"]));
-        Assert.True((await SyncService.ChangesAsync(test.NewContext(), Device(anna), CloudApps.Contacts, 0, 100)).Items.Single().IsDeleted);
-    }
-
-    [DbFact]
-    public async Task The_list_searches_filters_sorts_and_pages()
-    {
-        await using var test = await TestDatabase.CreateAsync();
-        var anna = await test.AddUserAsync("anna");
-        var store = Store();
-        foreach (var (given, family, company) in new[] { ("Zoe", "Adler", "Zeta"), ("Ärne", "Berg", "Alpha"), ("Bert", "Zander", ""), ("Carl", "Müller", "Beta") })
-        {
-            Assert.True((await ContactBook.SaveAsync(test.NewContext(), Browser(anna), store, null, new ContactData { GivenName = given, FamilyName = family, Company = company })).Ok);
-        }
-
-        async Task<string[]> Names(ContactQuery query) => (await ContactBook.ListAsync(test.NewContext(), Browser(anna), query)).Items.Select(c => c.Data.GivenName).ToArray();
-        Assert.Equal(["Ärne", "Bert", "Carl", "Zoe"], await Names(new ContactQuery()));
-        Assert.Equal(["Zoe", "Ärne", "Carl", "Bert"], await Names(new ContactQuery(Sort: ContactSort.FamilyName)));
-        Assert.Equal(["Ärne", "Bert", "Carl", "Zoe"], await Names(new ContactQuery(Sort: ContactSort.Company, Descending: false)));
-        Assert.Equal(["Zoe", "Carl", "Bert", "Ärne"], await Names(new ContactQuery(Sort: ContactSort.Company, Descending: true)));
-        Assert.Equal(["Carl"], await Names(new ContactQuery("muller")));
-        Assert.Equal(["Bert", "Carl"], await Names(new ContactQuery(Offset: 1, Limit: 2)));
-
-        var group = await ContactBook.SaveGroupAsync(test.NewContext(), Browser(anna), null, "Team");
-        Assert.Equal("Name", (await ContactBook.SaveGroupAsync(test.NewContext(), Browser(anna), null, "team")).Field);
-        var all = await ContactBook.AllAsync(test.NewContext(), Browser(anna));
-        Assert.Equal(2, (await ContactBook.SetMembersAsync(test.NewContext(), Browser(anna), group.Value, all.Take(2).Select(c => c.Key).Append("gone").ToList(), true)).Value);
-        Assert.Equal(2, (await ContactBook.ListAsync(test.NewContext(), Browser(anna), new ContactQuery(Group: group.Value))).Matching);
-        Assert.Equal(2, (await ContactBook.GroupsAsync(test.NewContext(), Browser(anna))).Single().Members.Count);
-    }
-
-    [DbFact]
-    public async Task Duplicates_are_merged_into_one_contact_that_keeps_its_groups()
-    {
-        await using var test = await TestDatabase.CreateAsync();
-        var anna = await test.AddUserAsync("anna");
-        var store = Store();
-        var first = (await ContactBook.SaveAsync(test.Db, Browser(anna), store, null, new ContactData { GivenName = "Max", FamilyName = "Muster", Emails = [new ContactValue("work", "max@x.de")] })).Value!;
-        var second = (await ContactBook.SaveAsync(test.NewContext(), Browser(anna), store, null, new ContactData { GivenName = "Maximilian", Emails = [new ContactValue("home", "MAX@x.de")], JobTitle = "Koch" })).Value!;
-        await ContactBook.SaveAsync(test.NewContext(), Browser(anna), store, null, new ContactData { GivenName = "Erika" });
-        var group = (await ContactBook.SaveGroupAsync(test.NewContext(), Browser(anna), null, "Küche")).Value!;
-        await ContactBook.SetMembersAsync(test.NewContext(), Browser(anna), group, [second], true);
-
-        var sets = await ContactBook.DuplicatesAsync(test.NewContext(), Browser(anna));
-        Assert.Equal(new[] { first, second }.Order(), Assert.Single(sets).Select(c => c.Key).Order());
-
-        var merged = await ContactBook.MergeAsync(test.NewContext(), Browser(anna), [first, second], new Dictionary<string, string> { ["name"] = second });
-        Assert.Equal(first, merged.Value);
-        var contact = (await ContactBook.GetAsync(test.NewContext(), Browser(anna), first)).Value!.Data;
-        Assert.Equal(("Maximilian", "Koch", 1), (contact.GivenName, contact.JobTitle, contact.Emails.Count));
-        Assert.True((await ContactBook.GetAsync(test.NewContext(), Browser(anna), second)).NotFound);
-        Assert.Equal([first], (await ContactBook.GroupsAsync(test.NewContext(), Browser(anna))).Single().Members);
-        Assert.Empty(await ContactBook.DuplicatesAsync(test.NewContext(), Browser(anna)));
-    }
-
-    [DbFact]
-    public async Task A_vcard_with_pictures_is_imported_without_duplicates_and_exported_again()
-    {
-        await using var test = await TestDatabase.CreateAsync();
-        var anna = await test.AddUserAsync("anna");
-        var store = Store();
-        var file = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Contacts", "outlook-3.0.vcf"));
-        var result = await ContactBook.ImportAsync(test.Db, Browser(anna), store, VCard.Read(file), skipDuplicates: true);
-        Assert.Equal(new ImportResult(2, 0), result);
-        Assert.Equal(new ImportResult(0, 2), await ContactBook.ImportAsync(test.NewContext(), Browser(anna), store, VCard.Read(file), skipDuplicates: true));
-
-        var exported = await ContactBook.ExportAsync(test.NewContext(), Browser(anna), store, null);
-        var anne = exported.Single(c => c.Data.GivenName == "Anna");
-        Assert.NotNull(anne.Photo);
-        Assert.True(store.Exists(anna.Id, anne.Data.PhotoId));
-        var again = VCard.Read(VCard.Write(exported));
-        Assert.Equal(anne.Data.PhotoId, again.Single(c => c.Data.GivenName == "Anna").Data.PhotoId);
-
-        // a picture nobody names goes after a day; the ones that are named stay
-        var unused = await store.KeepAsync(anna.Id, [0x89, 0x50, 0x4E, 0x47, 0, 0, 0, 0, 1], CancellationToken.None);
-        File.SetLastWriteTimeUtc(store.PathOf(anna.Id, unused), DateTime.UtcNow.AddDays(-2));
-        File.SetLastWriteTimeUtc(store.PathOf(anna.Id, anne.Data.PhotoId), DateTime.UtcNow.AddDays(-2));
-        Assert.Equal(1, await ContactHousekeeping.MaintainAsync(test.NewContext(), store, CancellationToken.None));
-        Assert.False(store.Exists(anna.Id, unused));
-        Assert.True(store.Exists(anna.Id, anne.Data.PhotoId));
-    }
+    private static Actor Device(User user, string app = CloudApps.Contacts) => new(user.Id, user.IsAdmin, 7, "ANNA-PC", app);
 
     [DbFact]
     public async Task The_grants_mail_reads_and_writes_contacts_and_calendar_calendar_only_reads_contacts_others_nothing()
@@ -301,6 +177,44 @@ public sealed class ContactsTests
         // live: the long poll answers the revision
         var latest = await browser.GetFromJsonAsync<Dictionary<string, long>>("/live/contacts/revision?since=0&timeout=1");
         Assert.True(latest!["latest"] > 0);
+
+        // the files of the product library come from its package (_content/ThixContacts.Web/), linked by its pages
+        Assert.Contains("/_content/ThixContacts.Web/css/contacts.css", empty);
+        foreach (var file in new[] { "/_content/ThixContacts.Web/css/contacts.css", "/_content/ThixContacts.Web/js/contacts.js" })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync(file)).StatusCode);
+        }
+    }
+
+    [DbFact]
+    public async Task What_the_module_kept_before_it_moved_into_ThixOffice_is_read_as_it_was()
+    {
+        // the data of the module is where it always was: the items of the general sync (app contacts) and the pictures in <data>/contacts/photos
+        await using var test = await TestDatabase.CreateAsync();
+        var anna = await test.AddUserAsync("anna", password: "anna-password");
+        var data = Directory.CreateTempSubdirectory("matcloud-contacts-").FullName;
+        var picture = Samples.Picture(10, 10);
+        var id = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(picture));
+        var folder = Path.Combine(data, "contacts", "photos", anna.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), id[..2]);
+        Directory.CreateDirectory(folder);
+        await File.WriteAllBytesAsync(Path.Combine(folder, id), picture);
+
+        await using var app = TestApp.Create(test, data);
+        using var contacts = await ClientAsync(app, CloudApps.Contacts);
+        var contact = new ContactData { GivenName = "Bestand", FamilyName = "Kontakt", PhotoId = id, Emails = [new ContactValue("work", "bestand@x.de")] };
+        await contacts.PushAsync(new SyncPushRequest([
+            new SyncItemDto { Collection = ContactsContract.Contacts, Key = "old-1", Data = ContactsContract.Serialize(contact), UpdatedAt = DateTimeOffset.UtcNow.AddDays(-30) },
+            new SyncItemDto { Collection = ContactsContract.Groups, Key = "old-g", Data = ContactsContract.Serialize(new ContactGroupData { Name = "Alt", Members = ["old-1"] }), UpdatedAt = DateTimeOffset.UtcNow },
+        ]), CancellationToken.None);
+
+        var browser = await SignInAsync(app);
+        var list = WebUtility.HtmlDecode(await browser.GetStringAsync("/Contacts"));
+        Assert.Contains("Bestand Kontakt", list);
+        Assert.Contains("Alt", list);
+        Assert.Contains("/live/contacts/photo/" + id, list);
+        Assert.Equal(picture, await browser.GetByteArrayAsync("/live/contacts/photo/" + id));
+        Assert.Equal(picture, await contacts.DownloadContactPhotoAsync(id, CancellationToken.None));
+        Assert.Contains("bestand@x.de", await browser.GetStringAsync("/Contacts/Contact?key=old-1"));
     }
 
     private static async Task<MatCloudClient> ClientAsync(WebApplicationFactory<Program> app, string appId)

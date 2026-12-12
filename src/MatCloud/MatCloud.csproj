@@ -22,10 +22,18 @@
     <ProjectReference Include="..\MatCloud.Core\MatCloud.Core.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Calendar\MatCloud.Apps.Calendar.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Clip\MatCloud.Apps.Clip.csproj" />
-    <ProjectReference Include="..\Apps\MatCloud.Apps.Contacts\MatCloud.Apps.Contacts.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Do\MatCloud.Apps.Do.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Drive\MatCloud.Apps.Drive.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Note\MatCloud.Apps.Note.csproj" />
+  </ItemGroup>
+
+  <!--
+    The modules from their products' repositories (MatDesign docs/PRODUCT-MODULES.md): an adapter package on MatCloud.Modules plus its product library,
+    taken by a version property in Directory.Build.props, never as a project or a copy (ModuleRuleTests).
+  -->
+  <ItemGroup>
+    <!-- ThixContacts (ThixOffice src/ThixContacts.Web + src/ThixContacts.CloudModule): the module Contacts -->
+    <PackageReference Include="ThixContacts.CloudModule" Version="$(ThixContactsModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>

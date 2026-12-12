@@ -56,8 +56,16 @@
   <PropertyGroup>
     <MatDoDomainVersion>1.2.0</MatDoDomainVersion>
     <ThixCalendarDomainVersion>1.0.0</ThixCalendarDomainVersion>
-    <ThixContactsDomainVersion>1.0.0</ThixContactsDomainVersion>
     <ThixNoteDomainVersion>1.0.0</ThixNoteDomainVersion>
+  </PropertyGroup>
+
+  <!--
+    The modules that come from their products' repositories (MatDesign docs/PRODUCT-MODULES.md): the adapter package (<Product>.CloudModule, on
+    MatCloud.Modules) and its product library (<Product>.Web), one version per product, from GitHub Packages (nuget.config). A fault or a feature of such a
+    module is fixed in its product's repository; MatCloud takes it by raising the version here.
+  -->
+  <PropertyGroup>
+    <ThixContactsModuleVersion>1.0.3</ThixContactsModuleVersion>
   </PropertyGroup>
 
 </Project>

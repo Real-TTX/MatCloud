@@ -1,16 +1,16 @@
 using MatCloud.Apps.Calendar;
 using MatCloud.Apps.Clip;
-using MatCloud.Apps.Contacts;
 using MatCloud.Apps.Do;
 using MatCloud.Apps.Drive;
 using MatCloud.Apps.Note;
 using MatCloud.Core.Modules;
+using ThixContacts.CloudModule;
 
 namespace MatCloud;
 
 /// <summary>
-/// The app modules of this build (src/Apps): one line per module. A new module is a project under src/Apps (an ICloudModule), referenced in
-/// MatCloud.csproj and listed here; then a migration adds its tables, if it has any (docs/MODULES.md).
+/// The app modules of this build: one line per module. MatCloud's own modules are projects under src/Apps (no new one is written there); a module from
+/// its product's repository is a package taken by its version property (ThixContacts: ThixContacts.CloudModule, docs/MODULES.md).
 /// </summary>
 public static class InstalledModules
 {

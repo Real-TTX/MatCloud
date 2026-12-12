@@ -22,7 +22,7 @@ public sealed partial class ModuleRuleTests
     /// module is never written here (docs/MODULES.md, feature stop).
     /// </summary>
     private static readonly string[] BuiltIn =
-        ["MatCloud.Apps.Calendar", "MatCloud.Apps.Clip", "MatCloud.Apps.Contacts", "MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
+        ["MatCloud.Apps.Calendar", "MatCloud.Apps.Clip", "MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
 
     private static string Root { get; } = FindRoot();
 
@@ -133,12 +133,15 @@ public sealed partial class ModuleRuleTests
         return clean.Length == 0 ? "/" : clean;
     }
 
-    /// <summary>What the host's own items would hide or replace of a product's: the same path (a page, partial or layout) or the same route.</summary>
+    /// <summary>
+    /// What the host's own items would hide or replace of a product's: the same path (a page, partial, layout or _ViewStart – of several at one path only
+    /// one runs) or the same route. A <c>_ViewImports.cshtml</c> does not count: it only compiles its own library and is never looked up at run time.
+    /// </summary>
     internal static IReadOnlyList<string> Collisions(IEnumerable<RazorItem> product, IEnumerable<RazorItem> host)
     {
         var hostItems = host.ToList();
         var found = new List<string>();
-        foreach (var item in product)
+        foreach (var item in product.Where(i => !i.Path.EndsWith("/_ViewImports.cshtml", StringComparison.OrdinalIgnoreCase)))
         {
             foreach (var other in hostItems.Where(h => string.Equals(h.Path, item.Path, StringComparison.OrdinalIgnoreCase)
                                                        || (item.Route is not null && h.Route == item.Route)))
@@ -174,6 +177,8 @@ public sealed partial class ModuleRuleTests
         Assert.Single(Collisions(product, [new RazorItem("MatCloud", "/Pages/Do/Today.cshtml", "/do/today")]));
         Assert.Single(Collisions(product, [new RazorItem("MatCloud.Core", "/Pages/Shared/_ProductMenu.cshtml", null)]));
         Assert.Empty(Collisions(product, [new RazorItem("MatCloud", "/Pages/Index.cshtml", "/")]));
+        Assert.Empty(Collisions([new RazorItem("Product.Web", "/Pages/_ViewImports.cshtml", null)], [new RazorItem("MatCloud", "/Pages/_ViewImports.cshtml", null)]));
+        Assert.Single(Collisions([new RazorItem("Product.Web", "/Pages/_ViewStart.cshtml", null)], [new RazorItem("MatCloud.Core", "/Pages/_ViewStart.cshtml", null)]));
 
         // the routes are read as ASP.NET Core does: a template of its own, or the folder of the page
         var doPages = RazorItems(typeof(MatCloud.Apps.Do.DoModule).Assembly);

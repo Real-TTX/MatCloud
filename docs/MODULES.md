@@ -18,7 +18,9 @@ writes a second implementation of a product.
   empty. `ModuleRuleTests` holds the list of the six; it may only shrink.
 - **Feature stop for `MatCloud.Apps.Do`**: from 12.12.2026 it gets only fixes of faults and security, no new features. A feature for `/Do` goes into
   **MatDo** (`Real-TTX/MatDo`), which will deliver the module `do` itself (PRODUCT-MODULES.md, section 6). The same stop holds for the Drive and the
-  Note module once the owner names MatDrive or MatNote their core product. Calendar, Clip and Contacts carry on as before until they move.
+  Note module once the owner names MatDrive or MatNote their core product. Calendar and Clip carry on as before until they move.
+- **Contacts has moved** (12.12.2026): ThixOffice `src/ThixContacts.Web` + `src/ThixContacts.CloudModule`, taken by `ThixContactsModuleVersion`; the project
+  `src/Apps/MatCloud.Apps.Contacts` is gone. Its data did not move (the general sync of app `contacts`, the pictures in `<data>/contacts/photos`).
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 
