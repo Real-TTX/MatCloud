@@ -30,6 +30,13 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- the tests of the switched-off MatCloud.Apps.Do (the module "do" is MatDo's now: MatDo's own tests and tests/MatCloud.Tests/MatDoModuleTests.cs);
+       they go with the old module at step 6 of MatDesign docs/PRODUCT-MODULES.md -->
+  <ItemGroup>
+    <Compile Remove="DoTests.cs" />
+    <None Include="DoTests.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\MatCloud\MatCloud.csproj" />
   </ItemGroup>

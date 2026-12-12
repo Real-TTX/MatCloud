@@ -46,18 +46,17 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   `/Contacts` (list: search, filter Favoriten/Gruppe/Kategorie, sort Vorname/Nachname/Firma, letters, selection actions), `/Contacts/Contact` (tabs
   Allgemein | Details | Notizen), `/Contacts/Groups`, `/Contacts/Group`, `/Contacts/Import` (vCard at once, CSV with column mapping), `/Contacts/Duplicates`,
   `/Contacts/Merge`.
-- The sixth is **MatDo** (`MatCloud.Apps.Do`, app `do`, contract 1.26.0): a slim MatDo client on the general sync like ThixNote, no tables. MatDo's apps (ThixDo
-  on Windows and macOS, MatDo for iPhone) keep the account's cloud list there (ThixDo docs/FORMAT.md: `projects`, `labels`, `tasks`, `settings/settings`;
-  inbox id `inbox`); the pages read them into a `DoList` and write the same records in ThixDo's JSON (unknown fields kept, `revision` + 1, `updatedBy`
-  `MatCloud`, stamped after the item they replace). Every change runs through **`SyncService.ChangeAsync`** (under the lock of the stream, from the
-  records as they are then): the task page merges **per field** with what a device wrote meanwhile (ThixDo CONCEPT.md › Conflicts), check-offs follow
-  MatDo's `TaskRules`, the quick add is MatDo's parser – both, and the records, are the NuGet package **MatDo.Domain** (MatDo `src/MatDo.Domain`, GitHub
-  Packages; MatDesign `docs/DOMAIN-PACKAGES.md`), version `MatDoDomainVersion` in `Directory.Build.props`. Never copied here: a change of the domain is made
-  in MatDo, published as a new version, then raised here. `nuget.config` reads `NUGET_AUTH_TOKEN` (CI: the workflow's token, in the image the build secret
-  `nuget_auth_token`; a computer: a token with read:packages, e.g. `gh auth token` after `gh auth refresh -s read:packages`). A project (the inbox too) shows itself in its view – list, board (a column per section, cards by drag and drop or the keyboard: `DoBook.MoveTaskAsync`) or calendar (month/week, the calendar is `ProjectCalendar` of MatDo.Domain 1.1 (no port here any more); a dropped task: `SetDueAsync(exact: true)`) – switched at the top (`SetViewAsync`), the same on every device. Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
-  `/Do/LabelEdit`, `/Do/Search`, `/Do/Completed`, `/Do/Task` (fields, sub-tasks, comments, history), `/Do/Add`, `/Do/Act` (the row actions); 404 while the
-  app is off (the switcher leaves the menu out); browser only, never a device. **Feature stop since 12.12.2026: fixes of faults and security only;
-  features go into MatDo** (it replaces this module, PRODUCT-MODULES.md).
+- The sixth is **MatDo** (app `do`) – since 12.12.2026 **a module from its product** like ThixCalendar: the packages `MatDo.Web` (MatDo's own pages,
+  business layer, app API and tables) + `MatDo.CloudModule` (the adapter `MatDo.CloudModule.DoModule`) from `Real-TTX/MatDo`, version `MatDoModuleVersion`;
+  **no code of it here** (a fault or a feature of `/Do` is fixed in MatDo and comes with the next version). Its tables are MatDo's own `MatDoDb` in the
+  schema `matdo` (its own migrations, run after MatCloud's); a MatCloud account is a MatDo person (same id), teams of accounts of this cloud (the member is
+  found by `ICloudAccounts.FindToShareWithAsync`). Pages under `/Do` (MatDo's: Heute, Eingang, Demnächst, projects with list/board/calendar, labels, teams
+  with the Putzplan, Erledigt, MatDo's settings), the app API `/api/v1/do` for the devices of `do` (MatDo docs/APP-API.md, MatCloud's device token), the
+  browser API and live updates `/live/do`, the webhook `/api/v1/do/webhook`. The general sync of `do` keeps only `libraries` (`SyncCollections`); the
+  old items (`projects`, `labels`, `tasks`, `settings`) move into MatDo at an account's first visit (page or device; old keys in `matdo."LegacyId"`,
+  `GET /api/v1/do/legacy-ids`) and stay read only; the old addresses `/Do/Task?id=` … lead to MatDo's pages. Here only `MatDoModuleTests` (the module in
+  MatCloud), the brand (`AppBrands`, the accent in app.css). The old re-implementation `MatCloud.Apps.Do` is switched off (not in the build, its
+  `DoTests` out of the test build) and goes at step 6 of PRODUCT-MODULES.md with the old items after 90 days.
 - **Apps in the general sync** (everything else, ThixNote first): no code here. They keep items of their own choosing (collection + key + data) and
   MatCloud keeps them in step (last writer wins, tombstones, revisions, long poll).
 
@@ -188,17 +187,10 @@ src/Apps/MatCloud.Apps.Drive (Razor class library) the module ThixDrive: DriveMo
                             blobs nobody names, temp files); Api/DriveEndpoints (/api/v1/drive, /live/drive: revision, download, uploads); Pages/Drive
                             (Index, Recent, Starred, Trash, Item, Versions; DrivePages.cs: DrivePageModel, DriveListPageModel, DriveUi), Pages/Shared
                             (_DriveMenu, _DriveList, _DriveActions, _DriveTopActions); wwwroot/js/drive.js (selection, uploads, live)
-src/Apps/MatCloud.Apps.Do   (Razor class library) the module MatDo, no tables: DoModule (UsesGeneralSync); Business/ DoList (the cloud list read from the
-                            items: projects, labels, tasks, settings, the inbox – stored or the new one stamped 1970 –, stamps, ItemOf/Hash), DoViews (Heute,
-                            Demnächst, project tree with sections, board, calendar rows, label, search, Erledigt, counts: pure), ProjectCalendar of MatDo.Domain (the month or week of a
-                            project's calendar, the later dates of a repeating task: a port of MatDo's ProjectCalendar), DoBook (RequireAsync: browser + app on; load,
-                            wait, preview, quick add, save task merged per field, complete/reopen, due (exact for the calendar), move a card, the view, delete, comments, projects, sections, labels – every
-                            change through SyncService.ChangeAsync), DoText (German dates, the palette's colours as classes, views); the domain is the
-                            package MatDo.Domain (parser, records, RecordFormat, TaskRules); Api/DoEndpoints (/live/do: revision, parse); Pages/Do (DoPages.cs: DoPageModel – 404 while the app
-                            is off –, the models of the partials; Index = Heute, Inbox/Project, Upcoming, Projects, ProjectEdit, Labels, Label, LabelEdit,
-                            Search, Completed, Task, Add, Act), Pages/Do/_DoProject + _DoBoard + _DoCalendar (the views of a project), Pages/Shared (_DoMenu, _DoTopActions, _DoTasks, _DoQuickAdd); wwwroot/js/do.js
-                            (row actions in the background, the quick add's chips and marks from /live/do/parse, Enter/Escape, live parts), do-views.js (the board:
-                            cards by pointer and keyboard; the calendar: tasks onto a day, the quick add on a day, the phone's month)
+src/Apps/MatCloud.Apps.Do   SWITCHED OFF (not in MatCloud.slnx or the host): the old re-implementation of MatDo, replaced by the packages MatDo.Web +
+                            MatDo.CloudModule (MatDoModuleVersion); deleted at step 6 of PRODUCT-MODULES.md
+(package) MatDo.CloudModule + MatDo.Web  the module "do", from MatDo's repository (nothing of it here): pages /Do, /api/v1/do, /live/do, its MatDoDb in
+                            the schema "matdo" (migrated after MatCloud's)
 src/MatCloud                the host: Program (composition: modules, MatPlatform, MatIdentity, cookie, rate limit, body limit), Modules.cs (the list of
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security

@@ -17,7 +17,6 @@ COPY ["global.json", "Directory.Build.props", "Directory.Build.targets", "nuget.
 COPY ["src/MatCloud.Contract/MatCloud.Contract.csproj", "src/MatCloud.Contract/"]
 COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
 COPY ["src/MatCloud.Modules/MatCloud.Modules.csproj", "src/MatCloud.Modules/"]
-COPY ["src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj", "src/Apps/MatCloud.Apps.Do/"]
 COPY ["src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj", "src/Apps/MatCloud.Apps.Drive/"]
 COPY ["src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj", "src/Apps/MatCloud.Apps.Note/"]
 COPY ["src/MatCloud/MatCloud.csproj", "src/MatCloud/"]
