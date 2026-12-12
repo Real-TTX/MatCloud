@@ -55,6 +55,10 @@ builder.Services.AddSingleton<StoreSigningKeys>();
 // with the keys above). The tests replace the transport.
 builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
 builder.Services.AddSingleton<MailSetup>();
+
+// Backups of the apps (contract 1.29.0): files in the volume, <data>/backups (MATCLOUD_BACKUP_QUOTA_GB per account).
+builder.Services.AddSingleton(new BackupStore(dataDirectory));
+
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
 if (!string.Equals(Environment.GetEnvironmentVariable("MATCLOUD_MAIL_SPOOL"), "off", StringComparison.OrdinalIgnoreCase))
