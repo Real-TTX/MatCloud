@@ -70,7 +70,7 @@ public sealed class WelcomeTests
         Assert.NotEqual(HttpStatusCode.OK, device.StatusCode);
 
         // the mail goes out through the spool, with the link
-        var mail = await NextMailAsync(app, test, transport);
+        var mail = await MailAsync(app, test, transport, 1);
         Assert.Equal("anna@example.com", Assert.Single(mail.To.Mailboxes).Address);
         Assert.Equal("cloud@example.com", Assert.Single(mail.From.Mailboxes).Address);
         var link = Regex.Match(mail.TextBody, @"https?://\S+/Account/Confirm\?token=\S+").Value;
@@ -103,9 +103,9 @@ public sealed class WelcomeTests
         await SetUpServerAsync(app, test, admin);
 
         await RegisterAsync(Browser(app), "bob@example.com", "first-password");
-        await NextMailAsync(app, test, transport);
+        await MailAsync(app, test, transport, 1);
         await RegisterAsync(Browser(app), "bob@example.com", "second-password");
-        await NextMailAsync(app, test, transport);
+        await MailAsync(app, test, transport, 2);
         Assert.Equal(2, transport.Sent.Count);
 
         await using (var db = test.NewContext())
@@ -238,21 +238,23 @@ public sealed class WelcomeTests
         Assert.True(outcome.Ok, outcome.Error);
     }
 
-    /// <summary>The next mail the spool sends (the worker or this call, whichever is first).</summary>
-    private static async Task<MimeMessage> NextMailAsync(WebApplicationFactory<Program> app, TestDatabase test, RecordingMailTransport transport)
+    /// <summary>
+    /// The <paramref name="number"/>th mail the spool sent (the worker or this call, whichever is first: the worker may have sent it before the test
+    /// looks, so it waits for a count, not for "one more").
+    /// </summary>
+    private static async Task<MimeMessage> MailAsync(WebApplicationFactory<Program> app, TestDatabase test, RecordingMailTransport transport, int number)
     {
-        var before = transport.Sent.Count;
-        for (var i = 0; i < 50 && transport.Sent.Count == before; i++)
+        for (var i = 0; i < 100 && transport.Sent.Count < number; i++)
         {
             await MailSpooler.DeliverDueAsync(test.NewContext(), app.Services.GetRequiredService<MailSetup>());
-            if (transport.Sent.Count == before)
+            if (transport.Sent.Count < number)
             {
                 await Task.Delay(100);
             }
         }
 
-        Assert.True(transport.Sent.Count > before, "no mail went out");
-        return transport.Sent[^1].Message;
+        Assert.True(transport.Sent.Count >= number, $"mail {number} did not go out");
+        return transport.Sent[number - 1].Message;
     }
 
     private static async Task<SpooledMail> Reload(TestDatabase test, long id) => await test.NewContext().SpooledMails.AsNoTracking().SingleAsync(m => m.Id == id);
