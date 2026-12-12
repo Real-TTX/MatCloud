@@ -5,11 +5,11 @@
    - The previews of pictures are kept (they never change); a full picture that was opened is kept too.
    - The long polls (/live/...), the API of the devices (/api), every change (POST) and the sign-in are never touched.
    - Signing out clears the copies (pwa.js sends "mc-clear"). */
-const VERSION = 'matcloud-v4';
+const VERSION = 'matcloud-v5';
 const PAGES = 'mc-pages';
 const IMAGES = 'mc-images';
 const SHELL = [
-  '/offline.html', '/js/offline.js', '/js/app.js', '/_content/MatCloud.Apps.Clip/js/clip-live.js', '/js/pwa.js', '/css/app.css',
+  '/offline.html', '/js/offline.js', '/_content/ThixClip.Web/js/clip-live.js', '/js/pwa.js', '/css/app.css',
   '/matui/matui.css', '/matui/matui.js', '/matui/matui.boot.js',
   '/img/favicon.svg', '/img/logo.svg', '/img/icon-192.png', '/img/icon-512.png', '/manifest.webmanifest',
 ];

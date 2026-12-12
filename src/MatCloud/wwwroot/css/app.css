@@ -92,35 +92,21 @@
 .mc-center { justify-content: center; text-align: center; }
 .mc-auth-foot { display: flex; justify-content: center; }
 
-/* ---- The module ThixClip: the history ------------------------------------------------------------------------------------------------- */
+/* ---- Lists of the modules --------------------------------------------------------------------------------------------------------- */
 /* the part of the list that the live script replaces: its children are items of the list, as if the wrapper were not there */
 .mc-live-region { display: contents; }
 
-.mc-clips .mat-itemlist__divider { display: flex; align-items: baseline; justify-content: space-between; gap: var(--mat-space-3); }
-.mc-count { font-weight: 400; color: var(--mat-text-muted); font-size: var(--mat-fs-xs); text-transform: none; letter-spacing: 0; }
-.mc-clip .mat-item__title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.mc-link-text { color: var(--mat-accent-text); }
-.mc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2); }
 .mc-pill { display: inline-flex; align-items: center; gap: 4px; }
 .mc-pill .mat-icon { width: 12px; height: 12px; }
-/* a picture with transparent parts stands on a small checkerboard (in the toolkit's surfaces), so that it is seen in light and dark */
-.mc-thumb, .mc-preview__image { background: repeating-conic-gradient(var(--mat-surface-3) 0 25%, var(--mat-surface) 0 50%) 50% / 14px 14px; }
 
-/* the star of a row: an outline, filled in the accent when the clip is a favourite (the state is also aria-pressed and the label) */
+/* the star of a row: an outline, filled in the accent when the item is a favourite (the state is also aria-pressed and the label) */
 .mc-star .mat-icon { transition: fill var(--mat-dur) var(--mat-ease), color var(--mat-dur) var(--mat-ease); }
 .mc-star.is-on { color: var(--mat-accent-text); }
 .mc-star.is-on .mat-icon { fill: currentColor; }
 
-/* ---- One clip ---------------------------------------------------------------------------------------------------- */
-/* a button in the head of a card (copy the recognised text) stands at its right end */
+/* ---- One item ---------------------------------------------------------------------------------------------------- */
+/* a button in the head of a card stands at its right end */
 .mat-card__head > .mat-btn:last-child { margin-left: auto; }
-
-.mc-preview { overflow: hidden; padding: 0; }
-.mc-preview__image { display: grid; place-items: center; min-height: 160px; }
-.mc-preview__image img { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; object-fit: contain; }
-.mc-ocr { margin: 0; padding: var(--mat-space-3) var(--mat-space-4); background: var(--mat-surface-2); border-radius: var(--mat-radius); white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.55; max-height: 40vh; overflow: auto; }
-.mc-open-link { margin: 0; }
-.mc-open-link a { display: inline-flex; align-items: center; gap: var(--mat-space-1); }
 
 /* facts of an item (type, dates, source): a label with its icon at the left, the value at the right, a line between the rows */
 .mc-facts { display: grid; grid-template-columns: minmax(0, max-content) 1fr; margin: 0; }

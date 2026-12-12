@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using MatCloud.Core.Modules;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using SkiaSharp;
-using MatCloud.Apps.Clip.Business;
+using ThixClip.Web.Business;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using MatCloud.Contract;
@@ -36,7 +39,8 @@ public sealed class TestDatabase : IAsyncDisposable
 
     public AppDbContext Db { get; private set; } = null!;
 
-    public static async Task<TestDatabase> CreateAsync()
+    /// <param name="upTo">Migrate only up to this migration of MatCloud's (an installation of before); null: all of them.</param>
+    public static async Task<TestDatabase> CreateAsync(string? upTo = null)
     {
         AppService.Forget();
         var test = new TestDatabase();
@@ -53,7 +57,14 @@ public sealed class TestDatabase : IAsyncDisposable
         {
             try
             {
-                await test.Db.Database.MigrateAsync();
+                await test.Db.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>().MigrateAsync(upTo);
+                if (upTo is null)
+                {
+                    // then the own DbContext of every module from a product (its schema, its history), as the start of the app does
+                    using var scope = test.ModuleServices.CreateScope();
+                    await ModuleHost.MigrateModulesAsync(scope.ServiceProvider);
+                }
+
                 return test;
             }
             catch (NpgsqlException) when (attempt < 3)
@@ -66,7 +77,54 @@ public sealed class TestDatabase : IAsyncDisposable
     }
 
     /// <summary>A second context on the same database (another request, another device).</summary>
-    public AppDbContext NewContext() => new((DbContextOptions<AppDbContext>)AppDatabase.Use(new DbContextOptionsBuilder<AppDbContext>(), ConnectionString).Options);
+    /// <remarks>
+    /// Like the context of a request in the running app, it has a scope of the modules' services: a module from a product's repository finds its own
+    /// <c>DbContext</c> there when the platform asks it for usage or erasure (<c>ModuleHost.ServicesFor</c>).
+    /// </remarks>
+    public AppDbContext NewContext()
+    {
+        var scope = ModuleServices.CreateScope();
+        _scopes.Add(scope);
+        return new((DbContextOptions<AppDbContext>)AppDatabase.Use(new DbContextOptionsBuilder<AppDbContext>(), ConnectionString).Options, null, scope.ServiceProvider);
+    }
+
+    private readonly List<IServiceScope> _scopes = [];
+
+    private ServiceProvider? _moduleServices;
+
+    /// <summary>The host services of the SDK and every module's own services on this database, as Program registers them.</summary>
+    private ServiceProvider ModuleServices => _moduleServices ??= BuildModuleServices();
+
+    private ServiceProvider BuildModuleServices()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHttpContextAccessor();
+        services.AddModuleHost(ConnectionString, Directory.CreateTempSubdirectory("matcloud-test-").FullName);
+        foreach (var module in MatCloud.Core.Modules.CloudModules.All)
+        {
+            module.AddServices(services);
+        }
+
+        return services.BuildServiceProvider();
+    }
+
+    public async Task ExecuteAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>One number from the database (tables a module keeps in its own schema, which MatCloud's model does not know).</summary>
+    public async Task<long> ScalarAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        return Convert.ToInt64(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
+    }
 
     public async Task<User> AddUserAsync(string name, bool admin = false, string password = "secret-password")
     {
@@ -80,6 +138,16 @@ public sealed class TestDatabase : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await Db.DisposeAsync();
+        foreach (var scope in _scopes)
+        {
+            scope.Dispose();
+        }
+
+        if (_moduleServices is not null)
+        {
+            await _moduleServices.DisposeAsync();
+        }
+
         NpgsqlConnection.ClearAllPools();
         await using var admin = new NpgsqlConnection(Admin);
         await admin.OpenAsync();

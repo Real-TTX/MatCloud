@@ -22,175 +22,9 @@ namespace MatCloud.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.HasSequence("ClipRevision");
-
             modelBuilder.HasSequence("DriveRevision");
 
             modelBuilder.HasSequence("SyncRevision");
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipAccount", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long?>("CreateUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("RetentionDays")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long?>("UpdateUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.ToTable("ClipAccount", (string)null);
-                });
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipEntry", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("ClientCreateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("ClientUpdateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ContentHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<DateTime>("CopiedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long?>("CreateUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<bool>("HasImage")
-                        .HasColumnType("boolean");
-
-                    b.Property<long?>("ImageBytes")
-                        .HasColumnType("bigint");
-
-                    b.Property<int?>("ImageHeight")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("ImageWidth")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsFavorite")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsPinned")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("OcrText")
-                        .HasColumnType("text");
-
-                    b.Property<long>("Revision")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Source")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<Guid>("SyncId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Text")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<short>("UpdateState")
-                        .HasColumnType("smallint");
-
-                    b.Property<long?>("UpdateUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "ContentHash");
-
-                    b.HasIndex("UserId", "CopiedDate");
-
-                    b.HasIndex("UserId", "Revision");
-
-                    b.HasIndex("UserId", "SyncId")
-                        .IsUnique();
-
-                    b.ToTable("ClipEntry", (string)null);
-                });
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipImage", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<long>("ClipEntryId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long?>("CreateUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<byte[]>("Png")
-                        .IsRequired()
-                        .HasColumnType("bytea");
-
-                    b.Property<byte[]>("Thumbnail")
-                        .IsRequired()
-                        .HasColumnType("bytea");
-
-                    b.Property<DateTime>("UpdateDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long?>("UpdateUserId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ClipEntryId")
-                        .IsUnique();
-
-                    b.ToTable("ClipImage", (string)null);
-                });
 
             modelBuilder.Entity("MatCloud.Apps.Drive.Data.DriveBlob", b =>
                 {
@@ -1117,39 +951,6 @@ namespace MatCloud.Data.Migrations
                     b.ToTable("UserSession", (string)null);
                 });
 
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipAccount", b =>
-                {
-                    b.HasOne("MatCloud.Core.Data.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipEntry", b =>
-                {
-                    b.HasOne("MatCloud.Core.Data.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipImage", b =>
-                {
-                    b.HasOne("MatCloud.Apps.Clip.Data.ClipEntry", "ClipEntry")
-                        .WithOne("Image")
-                        .HasForeignKey("MatCloud.Apps.Clip.Data.ClipImage", "ClipEntryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ClipEntry");
-                });
-
             modelBuilder.Entity("MatCloud.Apps.Drive.Data.DriveNode", b =>
                 {
                     b.HasOne("MatCloud.Apps.Drive.Data.DriveSpace", "Drive")
@@ -1264,11 +1065,6 @@ namespace MatCloud.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("MatCloud.Apps.Clip.Data.ClipEntry", b =>
-                {
-                    b.Navigation("Image");
                 });
 #pragma warning restore 612, 618
         }

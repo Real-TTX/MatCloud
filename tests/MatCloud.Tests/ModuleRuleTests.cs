@@ -22,7 +22,7 @@ public sealed partial class ModuleRuleTests
     /// module is never written here (docs/MODULES.md, feature stop).
     /// </summary>
     private static readonly string[] BuiltIn =
-        ["MatCloud.Apps.Clip", "MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
+        ["MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
 
     private static string Root { get; } = FindRoot();
 
@@ -232,7 +232,7 @@ public sealed partial class ModuleRuleTests
         Assert.Empty(CloudModules.Problems("Product.CloudModule", [sdk], null, false, [typeof(OwnSchemaContext)]));
 
         // MatCloud's own modules reference MatCloud.Core (until they move into their products' repositories)
-        Assert.Empty(CloudModules.Problems("MatCloud.Apps.Clip.ClipModule", [sdk, core], CloudModules.Repository, true, []));
+        Assert.Empty(CloudModules.Problems("MatCloud.Apps.Note.NoteModule", [sdk, core], CloudModules.Repository, true, []));
     }
 
     [Fact]

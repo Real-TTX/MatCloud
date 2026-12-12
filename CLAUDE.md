@@ -8,7 +8,9 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 devices in here and keeps its data the same on every PC and Mac of an account. Two kinds of apps:
 
 - **Apps with a module** (`src/Apps/*`, an `ICloudModule`): their own tables, their own API for their devices and their own pages in the browser.
-  The first is **ThixClip** (`MatCloud.Apps.Clip`): the clipboard history, searchable (also the text recognised in pictures), live in the browser.
+  The first is **ThixClip**: the clipboard history, searchable (also the text recognised in pictures), live in the browser – since 12.12.2026 from
+  ThixClip's repository like ThixContacts (packages `ThixClip.Web` + `ThixClip.CloudModule`, `ThixClipModuleVersion`; its tables in its own schema
+  `clip`; no code of it here: here only `ClipApiTests` – the device API through host and package, the module in MatCloud, an installation of before).
   The second is **ThixNote** (`MatCloud.Apps.Note`), a module of another kind: a *web client of the general sync* (`UsesGeneralSync`): ThixNote's
   devices keep syncing through `/api/v1/sync`, and the pages read and write the same items (list, folders, Markdown view, write, rename, delete;
   protected notes are decrypted and encrypted only in the browser with WebCrypto, in ThixNote's format). **Feature stop since 12.12.2026: fixes of
@@ -73,7 +75,7 @@ the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI la
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
 Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.15.1** (copied into `wwwroot/matui`,
-never edited by hand), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here), SkiaSharp (pictures of the clipboard),
+never edited by hand), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
 plain JavaScript, Docker-first.
 
 ## Build / run / test
@@ -157,10 +159,8 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
   Pages/Shared/             the layout (menu switcher with one menu per module), _LayoutAuth, _Head, _Menu{Home,Account,Admin}, _Toolbar, _Pager,
                             _FormSummary, _Empty – used by the host's and the modules' pages
   MatPlatform/              copy of MatDesign's MatPlatform 2.4.0 (never edit here)
-src/Apps/MatCloud.Apps.Clip (Razor class library) the module ThixClip: ClipModule; Data/ClipModel (ClipEntry, ClipImage, ClipAccount (retention),
-                            sequence ClipRevision; db.Clips etc. as extension members); Business/ (ClipService: browser, ClipSyncService: devices,
-                            ClipSettingsService: retention, ClipContent: hash/links, ImageTools: SkiaSharp); Api/ClipEndpoints (/api/v1/clip for ThixClip
-                            devices, /live/clip for the pages); Pages/Clip (Verlauf, Eintrag, Einstellungen), Pages/Shared/_ClipMenu; wwwroot/js/clip-live.js
+(package) ThixClip.CloudModule + ThixClip.Web  the module ThixClip, from ThixClip's repository (ThixClipModuleVersion, nothing of it here): the
+                            pages /Clip, the device API /api/v1/clip, /live/clip, its own ClipDb in the schema "clip" (migrated after MatCloud's)
 src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables: NoteModule (UsesGeneralSync); Business/NoteService (the notes on the
                             items of the general sync in ThixNote's format: collection notes {path, content | bytes, unprotected?}, hash = SHA-256 hex of
                             the text or the bytes, collection folders; stale texts refused by the hash the page opened with, also when a device protected

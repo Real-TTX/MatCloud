@@ -15,16 +15,19 @@ writes a second implementation of a product.
 
 - **No new module code is ever written into `src/Apps`.** A new module, and every feature of a module, lands in its product's repository. The six
   modules under `src/Apps` move out one at a time (Clip, Calendar, Contacts into their Thix products' repositories; Do, Drive and Note come from their
-  core products MatDo, MatDrive and MatNote), until `src/Apps` is empty. `ModuleRuleTests` holds the list of the six; it may only shrink.
+  core products MatDo, MatDrive and MatNote), until `src/Apps` is empty. `ModuleRuleTests` holds the list of those still here; it may only shrink.
 - **Feature stop for `MatCloud.Apps.Do`, `MatCloud.Apps.Drive` and `MatCloud.Apps.Note`**: from 12.12.2026 they get only fixes of faults and
   security, no new features. A feature for `/Do` goes into **MatDo** (`Real-TTX/MatDo`), for `/Drive` into **MatDrive**, for `/Note` into **MatNote**:
   the owner named MatDrive and MatNote the core products of the Drive and the Note module (12.12.2026), and each will deliver its module itself after
-  MatDo's pattern (PRODUCT-MODULES.md, sections 6 and 7). Clip carries on as before until it moves.
+  MatDo's pattern (PRODUCT-MODULES.md, sections 6 and 7).
 - **Contacts has moved** (12.12.2026): ThixOffice `src/ThixContacts.Web` + `src/ThixContacts.CloudModule`, taken by `ThixContactsModuleVersion`; the project
   `src/Apps/MatCloud.Apps.Contacts` is gone. Its data did not move (the general sync of app `contacts`, the pictures in `<data>/contacts/photos`).
 - **Calendar has moved** (12.12.2026): ThixCalendar `src/ThixCalendar.Web` + `src/ThixCalendar.CloudModule`, taken by `ThixCalendarModuleVersion`; the
   project `src/Apps/MatCloud.Apps.Calendar` is gone. Its table moved into ThixCalendar's schema `calendar` (MatCloud's migration
   CalendarModuleFromThixCalendar only takes it out of the model; ThixCalendar's TakeOverFromMatCloud moves it with its rows).
+- **Clip has moved** (12.12.2026): ThixClip `src/ThixClip.Web` + `src/ThixClip.CloudModule`, taken by `ThixClipModuleVersion`; the project
+  `src/Apps/MatCloud.Apps.Clip` is gone. Its tables moved into the schema `clip` (its own `ClipDb`; the first migration of ThixClip.Web takes them over
+  from `public`, MatCloud's migration `ClipMovesToThixClip` only lets them leave its model).
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 
@@ -144,7 +147,7 @@ PRODUCT-MODULES.md section 6.
 ## MatCloud's own modules (`src/Apps`, until they move)
 
 A Razor class library under `src/Apps/MatCloud.Apps.<Name>` that references `MatCloud.Core` and implements `ICloudModule` – or `IBuiltInCloudModule`
-when it keeps tables in MatCloud's one model (Clip, Drive: `ConfigureModel`, extension members `db.<Things>`, the migrations in the host:
+when it keeps tables in MatCloud's one model (Drive: `ConfigureModel`, extension members `db.<Things>`, the migrations in the host:
 `dotnet ef migrations add <Name> -p src/MatCloud -o Data/Migrations`). Its business layer is static and takes the `AppDbContext` and the `Actor`; its
 pages use `AppPageModel`, the controls of `MatCloud.Core` and `Pages/_ViewStart.cshtml` (`Layout = "_Layout"`); it is referenced in
 `src/MatCloud/MatCloud.csproj` and listed in `InstalledModules.Install()`. These (six at first; Calendar and Contacts have moved) stay as they are (Do, Drive and Note: fixes only) until each moves into

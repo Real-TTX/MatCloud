@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using MatCloud.Contract;
 using MatCloud.Contract.Clip;
 
@@ -143,5 +144,108 @@ public sealed class ApiTests
         var page = await fresh.GetAsync("/Account/Login");
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.Contains("script-src 'self'", page.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    /// <summary>
+    /// ThixClip's module comes from ThixClip's repository (the package ThixClip.CloudModule): its pages in MatCloud's layout and brand, its menu in the
+    /// switcher, its tables in the schema "clip" after MatCloud's own migrations, the erasure and the usage of the platform through the module.
+    /// </summary>
+    [DbFact]
+    public async Task TheModuleOfThixClipComesAsAPackageAndLivesInMatCloud()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var anna = await test.AddUserAsync("anna", password: "anna-password");
+        await using var app = TestApp.Create(test);
+        var (pc, _) = await TestApp.DeviceAsync(app, CloudApps.Clip, "PC-1");
+        var push = await pc.PostAsJsonAsync(ClipContract.Push, new ClipPushRequest([Samples.Text("aus dem Paket")]), CloudContract.Json);
+        Assert.Equal(HttpStatusCode.OK, push.StatusCode);
+
+        Assert.IsType<ThixClip.CloudModule.ClipModule>(MatCloud.Core.Modules.CloudModules.Find(CloudApps.Clip));
+        Assert.Empty(MatCloud.Core.Modules.CloudModules.Problems(MatCloud.Core.Modules.CloudModules.Find(CloudApps.Clip)!));
+
+        var browser = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var login = await browser.GetStringAsync("/Account/Login");
+        var token = System.Text.RegularExpressions.Regex.Match(login, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var signedIn = await browser.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["UserName"] = "anna", ["Password"] = "anna-password", ["__RequestVerificationToken"] = token,
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, signedIn.StatusCode);
+
+        var history = await browser.GetStringAsync("/Clip");
+        Assert.Contains("data-app=\"thixclip\"", history);
+        Assert.Contains("aus dem Paket", history);
+        Assert.Contains("/_content/ThixClip.Web/css/clip.css", history);
+        Assert.Contains("/_content/ThixClip.Web/js/clip-live.js", history);
+        Assert.Contains("data-nav-panel=\"clip\"", history);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/Clip/Settings")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/_content/ThixClip.Web/js/clip-image.js")).StatusCode);
+
+        // the tables are ThixClip's, in its schema; MatCloud's model has none of them any more
+        Assert.Equal(1, await test.ScalarAsync("""SELECT count(*) FROM clip."ClipEntry" """));
+        Assert.Equal(0, await test.ScalarAsync("""SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE 'Clip%'"""));
+        Assert.Equal(1, await test.ScalarAsync("""SELECT count(*) FROM clip."__EFMigrationsHistory" """));
+
+        // the platform asks the module: the usage of the account, then the erasure of its data
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<MatCloud.Core.Data.AppDbContext>();
+        var usage = await MatCloud.Core.Business.AppService.UsageAsync(db, anna.Id, CloudApps.Clip, CancellationToken.None);
+        Assert.Equal(1, usage.Items);
+        await MatCloud.Core.Business.AppService.DeleteDataAsync(db, anna.Id, CloudApps.Clip, CancellationToken.None);
+        Assert.Equal(0, await test.ScalarAsync("""SELECT count(*) FROM clip."ClipEntry" """));
+    }
+
+    /// <summary>
+    /// An installation from before the move: the clips MatCloud's own module kept in "public". The new MatCloud migrates (its migration
+    /// ClipMovesToThixClip drops nothing), then the module's own history takes the tables over into "clip" – every clip, picture, setting and counter
+    /// is there for the devices and the browser, and the next change continues the revisions.
+    /// </summary>
+    [DbFact]
+    public async Task TheClipsOfAnInstallationFromBeforeMoveIntoTheModuleWithEveryRow()
+    {
+        await using var test = await TestDatabase.CreateAsync(upTo: "20261206181239_MailLimit");
+        var anna = await test.AddUserAsync("anna", password: "anna-password");
+        var png = Samples.Picture(64, 48);
+        var thumb = Samples.Picture(16, 12);
+        await test.ExecuteAsync($"""
+            SELECT setval('"ClipRevision"', 99);
+            INSERT INTO "ClipEntry" ("UserId", "SyncId", "Kind", "Text", "ContentHash", "IsFavorite", "IsPinned", "CopiedDate", "ClientCreateDate",
+                                     "ClientUpdateDate", "Source", "HasImage", "ImageWidth", "ImageHeight", "ImageBytes", "Revision", "CreateDate",
+                                     "CreateUserId", "UpdateDate", "UpdateUserId", "UpdateState") VALUES
+              ({anna.Id}, '11111111-0000-4000-8000-000000000001', 0, 'Vor dem Umzug kopiert', '{ThixClip.Web.Business.ClipContent.HashText("Vor dem Umzug kopiert")}',
+               TRUE, FALSE, now() - interval '1 day', now() - interval '1 day', now() - interval '1 day', 'PC-ALT', FALSE, NULL, NULL, NULL, 97, now(), {anna.Id}, now(), {anna.Id}, 1),
+              ({anna.Id}, '11111111-0000-4000-8000-000000000002', 2, NULL, '{ThixClip.Web.Business.ClipContent.HashBytes(png)}',
+               FALSE, TRUE, now() - interval '2 hours', now() - interval '2 hours', now() - interval '2 hours', 'Mac-ALT', TRUE, 64, 48, {png.Length}, 98, now(), {anna.Id}, now(), {anna.Id}, 1);
+            INSERT INTO "ClipImage" ("ClipEntryId", "Png", "Thumbnail", "CreateDate", "UpdateDate")
+              SELECT "Id", decode('{Convert.ToHexString(png)}', 'hex'), decode('{Convert.ToHexString(thumb)}', 'hex'), now(), now() FROM "ClipEntry" WHERE "Kind" = 2;
+            INSERT INTO "ClipAccount" ("UserId", "RetentionDays", "CreateDate", "UpdateDate") VALUES ({anna.Id}, 365, now(), now());
+            """);
+
+        await using var app = TestApp.Create(test);
+        var (pc, _) = await TestApp.DeviceAsync(app, CloudApps.Clip, "PC-NEU");
+        var changes = (await pc.GetFromJsonAsync<ClipChangeSet>($"{ClipContract.Changes}?since=0", CloudContract.Json))!;
+        Assert.Equal(["Vor dem Umzug kopiert", null], changes.Clips.Select(c => c.Text));
+        Assert.Equal((98L, 365), (changes.Latest, changes.RetentionDays));
+        Assert.Equal(("PC-ALT", true), (changes.Clips[0].Source, changes.Clips[0].IsFavorite));
+        Assert.Equal(png, await pc.GetByteArrayAsync(ClipContract.Image(Guid.Parse("11111111-0000-4000-8000-000000000002"))));
+        Assert.Equal(thumb, await pc.GetByteArrayAsync(ClipContract.Thumbnail(Guid.Parse("11111111-0000-4000-8000-000000000002"))));
+
+        // the next change continues the revisions of before
+        var push = (await (await pc.PostAsJsonAsync(ClipContract.Push, new ClipPushRequest([Samples.Text("nach dem Umzug")]), CloudContract.Json))
+            .Content.ReadFromJsonAsync<ClipPushResponse>(CloudContract.Json))!;
+        Assert.Equal(100, push.Latest);
+
+        Assert.Equal(0, await test.ScalarAsync("""SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE 'Clip%'"""));
+        Assert.Equal(3, await test.ScalarAsync("""SELECT count(*) FROM clip."ClipEntry" """));
+        Assert.Equal(0, await test.ScalarAsync("""SELECT count(*) FROM pg_constraint WHERE contype = 'f' AND confrelid = '"User"'::regclass AND conrelid::regclass::text LIKE 'clip.%'"""));
+    }
+
+    /// <summary>MatCloud's migration that lets the clips go changes the snapshot only: a DropTable there would lose every clip before the module takes them over.</summary>
+    [Fact]
+    public void TheMigrationThatLetsTheClipsGoDropsNothing()
+    {
+        var migration = new MatCloud.Data.Migrations.ClipMovesToThixClip();
+        Assert.Empty(migration.UpOperations);
+        Assert.Empty(migration.DownOperations);
     }
 }

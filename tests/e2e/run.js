@@ -159,9 +159,9 @@ async function signIn(page, who) {
 
     console.log('History (browser)');
     await page.goto(base + '/Clip');
-    await page.waitForSelector('.mc-clips');
+    await page.waitForSelector('.clip-clips');
     await shot(page, '03-history');
-    const rows = await page.$$eval('.mc-clip', (r) => r.length);
+    const rows = await page.$$eval('.clip-clip', (r) => r.length);
     check(rows >= 5, 'the history shows the synced clips (' + rows + ')');
     check((await page.$$eval('.mat-itemlist__divider', (d) => d.map((x) => x.textContent))).some((t) => t.includes('Heute')), 'the clips are grouped by day');
 
@@ -174,21 +174,21 @@ async function signIn(page, who) {
     // search (including the text recognised in a picture)
     await page.fill('#clips-q', 'zwischenablage');
     await Promise.all([page.waitForNavigation(), page.press('#clips-q', 'Enter')]);
-    check((await page.$$eval('.mc-clip', (r) => r.length)) === 1, 'the search finds the OCR text of a picture');
+    check((await page.$$eval('.clip-clip', (r) => r.length)) === 1, 'the search finds the OCR text of a picture');
     await shot(page, '04-history-search');
     await page.goto(base + '/Clip?kind=image');
     await shot(page, '05-history-images');
 
     console.log('One clip');
     await page.goto(base + '/Clip');
-    const imageHref = await page.$eval('.mc-clip .mc-thumb', (t) => t.closest('a').getAttribute('href'));
+    const imageHref = await page.$eval('.clip-clip .clip-thumb', (t) => t.closest('a').getAttribute('href'));
     await page.goto(base + imageHref);
     await shot(page, '06-clip-image');
     await shotEnd(page, '06b-clip-image-end');
     check(await page.$('[data-copy-image]') !== null, 'an image clip has "In Zwischenablage kopieren"');
-    const textHref = await page.$$eval('.mc-clip a.mat-item__main', (a) => a.map((x) => x.getAttribute('href')));
+    const textHref = await page.$$eval('.clip-clip a.mat-item__main', (a) => a.map((x) => x.getAttribute('href')));
     await page.goto(base + '/Clip');
-    const firstText = await page.$$eval('.mc-clip', (rows) => rows.filter((r) => !r.querySelector('.mc-thumb')).map((r) => r.querySelector('a').getAttribute('href'))[0]);
+    const firstText = await page.$$eval('.clip-clip', (rows) => rows.filter((r) => !r.querySelector('.clip-thumb')).map((r) => r.querySelector('a').getAttribute('href'))[0]);
     await page.goto(base + firstText);
     await shot(page, '07-clip-text');
     check(await page.$('textarea#Text') !== null && await page.$('#Image') === null, 'a text clip has a text field and no upload');
@@ -429,7 +429,7 @@ async function signIn(page, who) {
     await dark.setOffline(true);
     await d.goto(base + '/Clip').catch(() => {});
     await d.waitForTimeout(500);
-    check((await d.$$eval('.mc-clip', (r) => r.length).catch(() => 0)) > 0, 'offline: the last history is still shown');
+    check((await d.$$eval('.clip-clip', (r) => r.length).catch(() => 0)) > 0, 'offline: the last history is still shown');
     check(await d.isVisible('#mc-offline'), 'offline: the top bar says "Offline"');
     await shot(d, '23-offline-history');
     await d.goto(base + '/Account/Security').catch(() => {});

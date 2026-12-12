@@ -39,7 +39,7 @@
 | `Device`, `DeviceLink` | one app on one computer (`App`, bearer `Token`), the sign-ins in the browser (code, poll token, 10 minutes) |
 | `AppSetting`, `SystemSetting` | apps switched off; the public address |
 | `SyncItem` + sequence `SyncRevision` | the general sync: `UserId`, `App`, `Collection`, `Key`, `Data`, `ContentHash`, `Size`, `ClientUpdateDate`, `Source`, `Revision`, `UpdateState` |
-| `ClipEntry`, `ClipImage`, `ClipAccount` + sequence `ClipRevision` | the module ThixClip |
+| `clip.ClipEntry`, `clip.ClipImage`, `clip.ClipAccount` + sequence `clip.ClipRevision` | the module ThixClip – not MatCloud's model: its own `ClipDb` from the package ThixClip.Web, schema `clip`, history `clip.__EFMigrationsHistory` (until 12.12.2026 in `public`; its first migration took them over) |
 | `DriveSpace`, `DriveNode`, `DriveNodeVersion`, `DriveBlob`, `DriveStar`, `DriveVisit`, `DriveUpload` + sequence `DriveRevision` | the module ThixDrive (below) |
 
 A **stream** is the data of one app of one account. Every change of a stream takes its revisions inside a transaction that holds the stream's advisory

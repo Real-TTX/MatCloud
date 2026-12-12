@@ -128,7 +128,7 @@ public sealed class PlatformApiTests
         Assert.Equal(HttpStatusCode.OK, setupPage.StatusCode);
         Assert.Contains("MatCloud einrichten", await setupPage.Content.ReadAsStringAsync());
 
-        foreach (var path in new[] { "/manifest.webmanifest", "/sw.js", "/robots.txt", "/offline.html", "/health", "/_content/MatCloud.Apps.Clip/js/clip-live.js" })
+        foreach (var path in new[] { "/manifest.webmanifest", "/sw.js", "/robots.txt", "/offline.html", "/health", "/_content/ThixClip.Web/js/clip-live.js", "/_content/ThixClip.Web/css/clip.css" })
         {
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(path)).StatusCode);
         }
