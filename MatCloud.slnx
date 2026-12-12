@@ -6,7 +6,6 @@
     <Project Path="src/MatCloud/MatCloud.csproj" />
   </Folder>
   <Folder Name="/src/Apps/">
-    <Project Path="src/Apps/MatCloud.Apps.Calendar/MatCloud.Apps.Calendar.csproj" />
     <Project Path="src/Apps/MatCloud.Apps.Clip/MatCloud.Apps.Clip.csproj" />
     <Project Path="src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj" />
     <Project Path="src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj" />

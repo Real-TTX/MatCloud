@@ -17,29 +17,25 @@ COPY ["global.json", "Directory.Build.props", "Directory.Build.targets", "nuget.
 COPY ["src/MatCloud.Contract/MatCloud.Contract.csproj", "src/MatCloud.Contract/"]
 COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
 COPY ["src/MatCloud.Modules/MatCloud.Modules.csproj", "src/MatCloud.Modules/"]
-COPY ["src/Apps/MatCloud.Apps.Calendar/MatCloud.Apps.Calendar.csproj", "src/Apps/MatCloud.Apps.Calendar/"]
 COPY ["src/Apps/MatCloud.Apps.Clip/MatCloud.Apps.Clip.csproj", "src/Apps/MatCloud.Apps.Clip/"]
 COPY ["src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj", "src/Apps/MatCloud.Apps.Do/"]
 COPY ["src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj", "src/Apps/MatCloud.Apps.Drive/"]
 COPY ["src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj", "src/Apps/MatCloud.Apps.Note/"]
 COPY ["src/MatCloud/MatCloud.csproj", "src/MatCloud/"]
-# The domain packages (MatDo.Domain …) come from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
+# The domain packages (MatDo.Domain …) and the modules of the products (ThixCalendar.CloudModule …) come from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
 RUN --mount=type=secret,id=nuget_auth_token,required=false \
     NUGET_AUTH_TOKEN="$(cat /run/secrets/nuget_auth_token 2>/dev/null || true)" \
     dotnet restore "src/MatCloud/MatCloud.csproj"
 
 COPY ["src", "src"]
 # Fall back to today's date when BuildDate is not supplied, so the version never ends in "-".
-# The secret of ThixCalendar's Google desktop client (build secret thixcalendar_google_secret, optional) lets MatCloud keep the Google sign-ins
-# ThixCalendar hands over; as a build secret it never shows in the history of the image.
-RUN --mount=type=secret,id=thixcalendar_google_secret,required=false \
-    BUILD_DATE="${BuildDate:-$(date -u +%Y%m%d)}" && \
-    GOOGLE_SECRET="$(cat /run/secrets/thixcalendar_google_secret 2>/dev/null || true)" && \
+# (The secret of ThixCalendar's Google desktop client is built into the package ThixCalendar.Web by ThixCalendar's CI; MATCLOUD_CALENDAR_GOOGLE_SECRET
+# overrides it at run time.)
+RUN BUILD_DATE="${BuildDate:-$(date -u +%Y%m%d)}" && \
     dotnet publish "src/MatCloud/MatCloud.csproj" \
     -c Release -o /app/publish --no-restore \
     -p:UseAppHost=false \
-    -p:Channel=$Channel -p:BuildNumber=$BuildNumber -p:BuildDate=$BUILD_DATE \
-    -p:ThixCalendarGoogleClientSecret="$GOOGLE_SECRET"
+    -p:Channel=$Channel -p:BuildNumber=$BuildNumber -p:BuildDate=$BUILD_DATE
 
 # ---------------------------------------------------------------------------
 # Runtime stage (ASP.NET Core base image)

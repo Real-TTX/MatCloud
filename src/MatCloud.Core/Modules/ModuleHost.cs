@@ -79,6 +79,10 @@ public static class ModuleHost
         return null;
     }
 
+    /// <summary>
+    /// The services a module gets with a context: the scope the context was made in, and – for a context made by hand (the tests, a tool) – the host
+    /// services that need nothing but the context (the general sync, the switch of the apps), so a product module's usage and erasure work there too.
+    /// </summary>
     private sealed class ModuleServices(IServiceProvider? inner, AppDbContext db) : IServiceProvider
     {
         public object? GetService(Type serviceType)

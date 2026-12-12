@@ -13,10 +13,12 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   devices keep syncing through `/api/v1/sync`, and the pages read and write the same items (list, folders, Markdown view, write, rename, delete;
   protected notes are decrypted and encrypted only in the browser with WebCrypto, in ThixNote's format). **Feature stop since 12.12.2026: fixes of
   faults and security only – features go into MatNote, its core product.**
-- The third is **ThixCalendar** (`MatCloud.Apps.Calendar`), a web client of the general sync that also **syncs on the server**: for the accounts the user lets
-  MatCloud keep (sync mode Cloud) it holds the Microsoft / Google sign-in (Data Protection) in the table CalendarConnection, a worker (`CalendarWorker`)
-  pulls their calendars and events with ThixCalendar's own providers (the NuGet package **ThixCalendar.Domain** of ThixCalendar, version
-  `ThixCalendarDomainVersion` in `Directory.Build.props`; MatDesign `docs/DOMAIN-PACKAGES.md`; user agent `ThixCalendar/MatCloud`, set in `CalendarModule`) and writes them as items only MatCloud writes (`cloud-accounts`, `cloud-calendars`, `cloud-events`); events of such accounts
+- The third is **ThixCalendar** – since 12.12.2026 **a module from its product** (packages `ThixCalendar.Web` + `ThixCalendar.CloudModule` from
+  `Real-TTX/ThixCalendar`, version `ThixCalendarModuleVersion` in `Directory.Build.props`; the code, its tests and its stylesheet live there, never here),
+  a web client of the general sync that also **syncs on the server**: for the accounts the user lets
+  MatCloud keep (sync mode Cloud) it holds the Microsoft / Google sign-in (Data Protection) in the table `calendar."CalendarConnection"` (ThixCalendar's own schema and migrations), a worker (`CalendarWorker`)
+  pulls their calendars and events with ThixCalendar's own providers (the package **ThixCalendar.Domain**, brought by the module's package; user agent `ThixCalendar/MatCloud`, set in the adapter `CalendarModule`;
+  `MATCLOUD_CALENDAR_GOOGLE_SECRET`, `MATCLOUD_CALENDAR_GOOGLE_WEB_CLIENT_ID/_SECRET`, `MATCLOUD_CALENDAR_WORKER=off` are read by the adapter) and writes them as items only MatCloud writes (`cloud-accounts`, `cloud-calendars`, `cloud-events`); events of such accounts
   are changed at the provider first. Pages `/Calendar` (MatUI's schedule: day, week, month, agenda; the events as JSON from `?handler=Events`, in the colours of their
   calendars; a click into the grid starts an event there; the calendars are switched beside it), `/Calendar/Events`, `/Calendar/Event`, `/Calendar/Accounts` (sync mode, Microsoft
   with a code, Google through the web client the administrator enters, ICS), `/Calendar/Settings`.
@@ -169,17 +171,7 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             Pages/Note (Index: cards, View: the note as a page, Edit: the editor), Pages/Shared/_NoteMenu (folders); wwwroot/js
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
                             before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
-src/Apps/MatCloud.Apps.Calendar (Razor class library) the module ThixCalendar: CalendarModule (UsesGeneralSync, the worker); Data/CalendarModel
-                            (CalendarConnection: the protected sign-in, state, next sync); Business/ CalendarItems (the items of the app), CalendarCloudSync
-                            (one account: token, calendars, events → cloud-* items, tombstones; let go when the account went back to the computers),
-                            CalendarWorker (BackgroundService, every 30 s or woken), CalendarConnections (hand-over, Microsoft with a code, Google web,
-                            ICS, sync mode, remove), CalendarEvents (at the provider first; own calendars into the items), CalendarPages (what the pages
-                            read), CalendarKeys (Data Protection, the registrations), CalendarAdmin (the Google web client), GermanDates (no culture data
-                            in the container); the models and providers are the package ThixCalendar.Domain (CalendarWorker
-                            points its ProviderLog.Sink at MatCloud's log); Api/CalendarEndpoints (/api/v1/calendar for the devices, /live/calendar for the pages); Pages/Calendar (Index,
-                            Events, Event, Accounts, Connect, Google, Settings); wwwroot/js calendar-schedule.js (loads, colours and links the
-                            schedule), calendar-live.js (with data-live-event it only tells the page), calendar-colors.js (the colours: no style
-                            attributes under the CSP), calendar-connect.js, calendar-accounts.js
+(ThixCalendar)              NOT here any more: the packages ThixCalendar.Web + ThixCalendar.CloudModule (Real-TTX/ThixCalendar), ThixCalendarModuleVersion
 src/Apps/MatCloud.Apps.Drive (Razor class library) the module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
                             Data/DriveModel (DriveSpace, DriveNode, DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload, sequence DriveRevision);
                             Business/ DriveAccess (who reaches the Drive: RequireAsync first in every function; DriveOutcome/DriveFailure), DriveItems (lists,

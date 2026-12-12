@@ -22,7 +22,7 @@ public sealed partial class ModuleRuleTests
     /// module is never written here (docs/MODULES.md, feature stop).
     /// </summary>
     private static readonly string[] BuiltIn =
-        ["MatCloud.Apps.Calendar", "MatCloud.Apps.Clip", "MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
+        ["MatCloud.Apps.Clip", "MatCloud.Apps.Do", "MatCloud.Apps.Drive", "MatCloud.Apps.Note"];
 
     private static string Root { get; } = FindRoot();
 

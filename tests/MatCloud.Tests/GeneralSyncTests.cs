@@ -222,4 +222,18 @@ public sealed class GeneralSyncTests
         Assert.Equal("items", SyncService.Validate(new SyncPushRequest([Item("a", "1"), Item("a", "2")]))!.Value.Field);
         Assert.Equal("items", SyncService.Validate(new SyncPushRequest(Enumerable.Range(0, 201).Select(i => Item("k" + i, "x")).ToList()))!.Value.Field);
     }
+
+    /// <summary>The collections cloud-* are written by the server only (ThixCalendar: what MatCloud syncs of the accounts it keeps; moved from the module's tests).</summary>
+    [DbFact]
+    public async Task ADeviceCannotWriteWhatOnlyTheServerWrites()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var anna = await test.AddUserAsync("anna");
+        var forged = new SyncItemDto { Collection = "cloud-events", Key = "acc1/x/y", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow };
+
+        var answer = await SyncService.PushAsync(test.Db, Device(anna, CloudApps.Calendar), CloudApps.Calendar, new SyncPushRequest([forged]));
+
+        Assert.False(Assert.Single(answer.Results).Applied);
+        Assert.Empty((await SyncService.ChangesAsync(test.NewContext(), Device(anna, CloudApps.Calendar), CloudApps.Calendar, 0, 100)).Items);
+    }
 }

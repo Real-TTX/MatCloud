@@ -20,7 +20,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MatCloud.Core\MatCloud.Core.csproj" />
-    <ProjectReference Include="..\Apps\MatCloud.Apps.Calendar\MatCloud.Apps.Calendar.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Clip\MatCloud.Apps.Clip.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Do\MatCloud.Apps.Do.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Drive\MatCloud.Apps.Drive.csproj" />
@@ -34,6 +33,8 @@
   <ItemGroup>
     <!-- ThixContacts (ThixOffice src/ThixContacts.Web + src/ThixContacts.CloudModule): the module Contacts -->
     <PackageReference Include="ThixContacts.CloudModule" Version="$(ThixContactsModuleVersion)" />
+    <!-- ThixCalendar (Real-TTX/ThixCalendar src/ThixCalendar.Web + src/ThixCalendar.CloudModule): the module Calendar -->
+    <PackageReference Include="ThixCalendar.CloudModule" Version="$(ThixCalendarModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>

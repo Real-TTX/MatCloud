@@ -113,10 +113,8 @@ public sealed class ContactsTests
 
         await calendar.SyncCalendarNowAsync("acc1", ct); // the app itself still may
 
-        // the business layer says the same: the grant does not reach what only ThixCalendar does
-        var mailDevice = Device(anna, CloudApps.Mail);
-        await Assert.ThrowsAsync<NotAllowedException>(() => MatCloud.Apps.Calendar.Business.CalendarConnections.SyncNowAsync(test.NewContext(), mailDevice, "acc1", ct));
-        await Assert.ThrowsAsync<NotAllowedException>(() => MatCloud.Apps.Calendar.Business.CalendarConnections.DisconnectAsync(test.NewContext(), mailDevice, "acc1", ct));
+        // (the business layer says the same – the grant does not reach what only ThixCalendar does: ThixCalendar's module tests,
+        // ThixCalendar.Module.Tests A_guest_app_cannot_hand_over_or_change_events…; here the module comes as the package ThixCalendar.CloudModule)
 
         // ThixCalendar reads the contacts, writes neither them nor their pictures; ThixMail writes both
         var contact = new SyncItemDto { Collection = ContactsContract.Contacts, Key = "k1", Data = ContactsContract.Serialize(new ContactData { GivenName = "Anna" }), UpdatedAt = DateTimeOffset.UtcNow };

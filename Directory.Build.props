@@ -55,7 +55,6 @@
   -->
   <PropertyGroup>
     <MatDoDomainVersion>1.2.0</MatDoDomainVersion>
-    <ThixCalendarDomainVersion>1.0.0</ThixCalendarDomainVersion>
     <ThixNoteDomainVersion>1.0.0</ThixNoteDomainVersion>
   </PropertyGroup>
 
@@ -66,6 +65,8 @@
   -->
   <PropertyGroup>
     <ThixContactsModuleVersion>1.0.3</ThixContactsModuleVersion>
+    <!-- ThixCalendar (Real-TTX/ThixCalendar): ThixCalendar.Web + ThixCalendar.CloudModule, tag ThixCalendar.Module/v<version> -->
+    <ThixCalendarModuleVersion>1.0.1</ThixCalendarModuleVersion>
   </PropertyGroup>
 
 </Project>
