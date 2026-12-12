@@ -40,7 +40,7 @@ public sealed class CalendarWorker(IServiceScopeFactory scopes, ILogger<Calendar
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         Action<string> sink = message => logger.LogWarning("Calendar provider: {Message}", message);
-        ThixCalendar.Core.Infrastructure.Log.Sink = sink;
+        ThixCalendar.Domain.Providers.ProviderLog.Sink = sink;
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
@@ -68,9 +68,9 @@ public sealed class CalendarWorker(IServiceScopeFactory scopes, ILogger<Calendar
         finally
         {
             // the logger goes with the app: the providers must not write into it afterwards (another host, the tests)
-            if (ThixCalendar.Core.Infrastructure.Log.Sink == sink)
+            if (ThixCalendar.Domain.Providers.ProviderLog.Sink == sink)
             {
-                ThixCalendar.Core.Infrastructure.Log.Sink = null;
+                ThixCalendar.Domain.Providers.ProviderLog.Sink = null;
             }
         }
     }

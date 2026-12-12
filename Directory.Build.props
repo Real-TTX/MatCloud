@@ -55,6 +55,7 @@
   -->
   <PropertyGroup>
     <MatDoDomainVersion>1.0.2</MatDoDomainVersion>
+    <ThixCalendarDomainVersion>1.0.0</ThixCalendarDomainVersion>
   </PropertyGroup>
 
 </Project>

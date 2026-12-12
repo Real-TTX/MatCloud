@@ -3,8 +3,8 @@ using MatCloud.Contract;
 using MatCloud.Contract.Calendar;
 using MatCloud.Core.Data;
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
+using ThixCalendar.Domain.Models;
+using ThixCalendar.Domain.Providers;
 
 namespace MatCloud.Apps.Calendar.Business;
 

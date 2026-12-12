@@ -35,6 +35,8 @@ public sealed class CalendarModule : ICloudModule
 
     public void AddServices(IServiceCollection services)
     {
+        // ThixCalendar's providers (the package ThixCalendar.Domain) speak as MatCloud; set before the first request of any provider
+        ThixCalendar.Domain.Providers.ProviderHttp.UserAgent = "ThixCalendar/MatCloud";
         services.AddSingleton<CalendarKeys>();
         services.AddHostedService<CalendarWorker>();
     }

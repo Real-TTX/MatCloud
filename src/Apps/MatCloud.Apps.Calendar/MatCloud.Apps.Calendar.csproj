@@ -4,8 +4,9 @@
     The ThixCalendar module of MatCloud: the calendars of an account in the browser, and the accounts MatCloud keeps in step on the server.
     ThixCalendar keeps its data in the general sync (app calendar); this module is a web client of the same items (UsesGeneralSync) and, for the
     accounts the user lets MatCloud keep (sync mode Cloud), signs in at Microsoft / Google / the ICS address itself, syncs in the background and
-    writes the events as items only MatCloud writes (cloud-accounts, cloud-calendars, cloud-events). The providers are a COPY of ThixCalendar's
-    (ThixCalendar/, tools/providers-copy.js in ThixCalendar): never edit them here.
+    writes the events as items only MatCloud writes (cloud-accounts, cloud-calendars, cloud-events). The models and the providers are ThixCalendar's
+    domain package ThixCalendar.Domain (ThixCalendar src/ThixCalendar.Domain, NuGet from GitHub Packages, MatDesign docs/DOMAIN-PACKAGES.md):
+    its version is ThixCalendarDomainVersion in Directory.Build.props.
   -->
   <PropertyGroup>
     <RootNamespace>MatCloud.Apps.Calendar</RootNamespace>
@@ -19,8 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The same ICS engine as ThixCalendar (the copied IcsProvider). -->
-    <PackageReference Include="Ical.Net" Version="5.2.4" />
+    <PackageReference Include="ThixCalendar.Domain" Version="$(ThixCalendarDomainVersion)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@ using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Core.Providers;
+using ThixCalendar.Domain.Providers;
 
 namespace MatCloud.Tests;
 
@@ -224,20 +224,6 @@ public sealed class CalendarTests : IDisposable
         Assert.Equal(30, json["syncIntervalMinutes"]!.GetValue<int>());
         Assert.Equal("Computers", json["defaultSyncMode"]!.GetValue<string>());
         Assert.Equal(new CalendarPageSettings(CalendarSyncMode.Computers, 30), await CalendarPages.SettingsAsync(test.NewContext(), Browser(anna), CancellationToken.None));
-    }
-
-    [Fact]
-    public void The_providers_are_the_copy_of_ThixCalendar_that_thixcalendar_version_names()
-    {
-        var folder = Path.Combine(Root(), "src", "Apps", "MatCloud.Apps.Calendar", "ThixCalendar");
-        var lines = File.ReadAllLines(Path.Combine(folder, "thixcalendar.version")).Skip(1).Where(l => l.Length > 0).ToList();
-        Assert.NotEmpty(lines);
-        foreach (var line in lines)
-        {
-            var (hash, file) = (line[..64], line[66..]);
-            var text = File.ReadAllText(Path.Combine(folder, file)).Replace("\r\n", "\n", StringComparison.Ordinal);
-            Assert.True(hash == Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text))), $"ThixCalendar/{file} was edited here: copy it again from ThixCalendar.");
-        }
     }
 
     private static string Root()

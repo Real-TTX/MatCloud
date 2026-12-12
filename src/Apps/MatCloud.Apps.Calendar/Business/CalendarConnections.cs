@@ -7,7 +7,7 @@ using MatCloud.Contract.Calendar;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Core.Providers;
+using ThixCalendar.Domain.Providers;
 
 namespace MatCloud.Apps.Calendar.Business;
 
