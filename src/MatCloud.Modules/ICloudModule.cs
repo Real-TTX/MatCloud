@@ -36,6 +36,20 @@ public interface ICloudModule
     string MenuPartial { get; }
 
     /// <summary>
+    /// The stylesheets of its pages: the host links them in the head of every page under <see cref="Home"/>, after its own styles (MatUi, the
+    /// host's), each with a version of its content (<c>?v=</c>). Only the module's own static files: paths under <c>/_content/&lt;assembly&gt;/</c>
+    /// (a Razor class library's <c>wwwroot</c>); the start refuses anything else. Empty by default. Since 1.2.
+    /// </summary>
+    IReadOnlyList<string> Stylesheets => [];
+
+    /// <summary>
+    /// The scripts of its pages: the host puts them in the head of every page under <see cref="Home"/> with <c>defer</c> (they run after the page is
+    /// parsed, in this order), each with a version of its content. The same paths as <see cref="Stylesheets"/>. A script only one page needs stays in
+    /// that page's <c>Scripts</c> section. Empty by default. Since 1.2.
+    /// </summary>
+    IReadOnlyList<string> Scripts => [];
+
+    /// <summary>
     /// The largest body of a request the module takes (pictures), or null for the default. It raises the limit of the whole server, so keep it small; a
     /// route that takes more raises its own.
     /// </summary>

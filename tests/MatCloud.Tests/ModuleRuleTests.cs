@@ -367,6 +367,63 @@ public sealed partial class ModuleRuleTests
         Assert.All(CloudModules.All, m => Assert.True(m.UsesGeneralSync || m.SyncCollections.Count == 0 || CloudModules.UsesGeneralSync(m.AppId)));
     }
 
+    [Fact]
+    public void A_module_brings_only_its_own_files_into_the_head_of_its_pages()
+    {
+        Assert.True(CloudModules.IsOwnFile("/_content/Product.Web/css/product.css"));
+        foreach (var bad in new[] { "/css/app.css", "https://cdn.example.com/x.js", "//cdn.example.com/x.js", "/_content/", "/_content/A/../../keys/x", "/_content/A\\x.js", "javascript:alert(1)" })
+        {
+            Assert.False(CloudModules.IsOwnFile(bad), bad);
+        }
+
+        var styled = new FakeModule("/Product", ["/_content/Product.Web/css/product.css"], ["/_content/Product.Web/js/product.js"]);
+        Assert.Empty(CloudModules.Problems(styled).Where(p => p.Contains("no file of a module", StringComparison.Ordinal)));
+        Assert.Contains(CloudModules.Problems(new FakeModule("/Product", ["https://cdn.example.com/x.css"], [])), p => p.Contains("no file of a module", StringComparison.Ordinal));
+
+        // the head of a page under the module's Home takes its files, a page of the host or of another module does not
+        ICloudModule[] modules = [styled, new FakeModule("/Other", [], [])];
+        Assert.Same(styled, CloudModules.ForPath(modules, "/Product"));
+        Assert.Same(styled, CloudModules.ForPath(modules, "/product/Item"));
+        Assert.Null(CloudModules.ForPath(modules, "/ProductX"));
+        Assert.Null(CloudModules.ForPath(modules, "/"));
+        Assert.Equal("/Do", CloudModules.ForPath("/Do/Inbox")!.Home);
+        Assert.All(CloudModules.All, m => Assert.Empty(m.Stylesheets.Concat(m.Scripts).Where(p => !CloudModules.IsOwnFile(p))));
+    }
+
+    /// <summary>A module of a product as far as the head of its pages is concerned.</summary>
+    private sealed class FakeModule(string home, IReadOnlyList<string> stylesheets, IReadOnlyList<string> scripts) : ICloudModule
+    {
+        public string AppId => CloudApps.Komma;
+
+        public string Home => home;
+
+        public string Icon => "file";
+
+        public string MenuTitle => "Test";
+
+        public string MenuPartial => "_TestMenu";
+
+        public IReadOnlyList<string> Stylesheets => stylesheets;
+
+        public IReadOnlyList<string> Scripts => scripts;
+
+        public void AddServices(Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+        {
+        }
+
+        public void MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder routes)
+        {
+        }
+
+        public Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct) => Task.FromResult(0);
+
+        public Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct) => Task.CompletedTask;
+
+        public Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct) => Task.FromResult(AppUsage.None);
+
+        public Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct) => Task.FromResult(AppUsage.None);
+    }
+
     [GeneratedRegex(@"^\$\((\w+ModuleVersion)\)$")]
     private static partial Regex VersionProperty();
 }

@@ -59,8 +59,13 @@ public static class CloudModules
     {
         var assembly = module.GetType().Assembly;
         var repository = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == RepositoryKey)?.Value;
-        return Problems(module.GetType().FullName ?? module.GetType().Name, assembly.GetReferencedAssemblies(), repository,
-            module is IBuiltInCloudModule, module.DbContexts);
+        var name = module.GetType().FullName ?? module.GetType().Name;
+        return
+        [
+            .. Problems(name, assembly.GetReferencedAssemblies(), repository, module is IBuiltInCloudModule, module.DbContexts),
+            .. module.Stylesheets.Concat(module.Scripts).Where(path => !IsOwnFile(path))
+                .Select(path => $"{name}: '{path}' is no file of a module (a path under /_content/<assembly>/)."),
+        ];
     }
 
     /// <summary>
@@ -108,7 +113,17 @@ public static class CloudModules
         return problems;
     }
 
+    /// <summary>A static file of a module: <c>/_content/&lt;assembly&gt;/…</c>, no way out of it, no address of another site.</summary>
+    public static bool IsOwnFile(string path)
+        => path.StartsWith("/_content/", StringComparison.Ordinal) && path.Length > "/_content/".Length && !path.Contains("..", StringComparison.Ordinal)
+           && !path.Contains("//", StringComparison.Ordinal) && !path.Contains('\\') && !path.Contains(':');
+
     public static ICloudModule? Find(string? appId) => _all.FirstOrDefault(m => m.AppId == appId);
+
+    /// <summary>The module whose pages a path belongs to (under its <see cref="ICloudModule.Home"/>), or null for a page of the host.</summary>
+    public static ICloudModule? ForPath(string? path) => ForPath(_all, path);
+
+    public static ICloudModule? ForPath(IEnumerable<ICloudModule> modules, string? path) => modules.FirstOrDefault(m => Web.Menu.Under(path ?? "/", m.Home));
 
     /// <summary>True when the app has a module (pages in the browser); false: it keeps its data in the general sync and has no pages.</summary>
     public static bool HasModule(string? appId) => Find(appId) is not null;

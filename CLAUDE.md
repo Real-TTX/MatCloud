@@ -118,7 +118,7 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             MailSent; MatCloudClient.Mail.cs: mail for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
-                            new <Version>, tag MatCloud.Modules/v<x>): ICloudModule, AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
+                            new <Version>, tag MatCloud.Modules/v<x>): ICloudModule (1.2: Stylesheets/Scripts in the head of its pages, _Head), AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
                             NotAllowedException, SyncEntry/SyncWrite, AppPage (ViewData keys), the host services ICloudAccounts, ICloudAppSwitch, IDeviceRoutes,
                             IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync. .NET and ASP.NET Core only: no implementation, entity, page or product
 src/MatCloud.Core           (Razor class library) what everything stands on:

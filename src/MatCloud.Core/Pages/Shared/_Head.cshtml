@@ -7,6 +7,8 @@
 @{
     var brand = AppBrands.ForPath(Context.Request.Path.Value);
     var manifest = brand.IsCloud ? "/manifest.webmanifest" : brand.Home + "/manifest.webmanifest";
+    // the stylesheets and scripts of the module whose pages these are (ICloudModule.Stylesheets/Scripts: its own files under /_content/)
+    var module = CloudModules.ForPath(Context.Request.Path.Value);
 }
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -34,3 +36,15 @@ else
 <script src="~/matui/matui.boot.js" asp-append-version="true"></script>
 <link rel="stylesheet" href="~/matui/matui.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+@if (module is not null)
+{
+    foreach (var stylesheet in module.Stylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+    }
+
+    foreach (var script in module.Scripts)
+    {
+        <script src="@script" defer asp-append-version="true"></script>
+    }
+}

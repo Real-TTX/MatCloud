@@ -32,7 +32,7 @@ repository compiles against. It holds the interfaces and records below and nothi
 nothing of a product. It knows .NET and ASP.NET Core only. `MatCloud.Core` implements its host services (`Core/Modules/ModuleHost.cs`) and keeps the
 registry (`CloudModules`).
 
-- **Version**: its own SemVer in `MatCloud.Modules.csproj` (`<Version>`), not MatCloud's (1.0.0 on 12.12.2026; 1.1.0 adds `IModuleFiles`). A new optional member (a default interface member, a new host
+- **Version**: its own SemVer in `MatCloud.Modules.csproj` (`<Version>`), not MatCloud's (1.0.0 on 12.12.2026; 1.1.0 adds `IModuleFiles`; 1.2.0 adds `Stylesheets` and `Scripts`). A new optional member (a default interface member, a new host
   service) is a minor; a changed or removed member is a new **major**. The assembly version is `<major>.0.0.0`.
 - **Published** by `.github/workflows/modules.yml` to GitHub Packages (`nuget.pkg.github.com/Real-TTX`, like the domain packages) with the tag
   `MatCloud.Modules/v<version>`; a change of `src/MatCloud.Modules` without a new `<Version>` fails the run (a published version never changes).
@@ -46,6 +46,7 @@ registry (`CloudModules`).
 |---|---|
 | `AppId` | the app of the contract (`CloudApps.Clip`); the app id must be in `CloudApps` first |
 | `Home`, `Icon`, `MenuTitle`, `MenuPartial` | its pages in the browser (`/Clip`), its icon of the sprite, the title of its menu in the switcher, the partial that draws its menu entries (in the module's `Pages/Shared`, model: whether its menu is the open one) |
+| `Stylesheets`, `Scripts` | its own static files the host puts in the head of every page under `Home` (`/_content/<assembly>/…` only, the start refuses anything else): stylesheets after MatUi's and the host's, scripts with `defer` in their order, each with `?v=` of its content. A script only one page needs stays in that page's `Scripts` section. Empty by default. Since 1.2 |
 | `MaxRequestBodyBytes` | the largest body it takes (pictures), or null (the default). It raises the limit of the whole server, so keep it small; a route that takes more raises its own (the Drive: a piece of 16 MB for the server, 64 MB on the routes that take a whole file) |
 | `UsesGeneralSync` | true for a module that is a web client of the general sync (ThixNote: its devices keep `/api/v1/sync`, its pages read and write the same items, no tables); false (the default) for a module with an API of its own (ThixClip). A page that changes items from their current state (a merge) uses `IGeneralSync.ChangeAsync` (`SyncService.ChangeAsync` inside MatCloud): its function runs under the lock of the stream, reads the items as they are and returns those to store, so no device's push slips in between |
 | `SyncCollections` | for a module with an API of its own: the collections of the general sync its app still keeps there (a list a device shares with the other devices of the account). Its devices may then read the general sync of the app and push only into these collections; a push into another one is refused with 403 ("… speichert „tasks“ in der MatCloud über eine eigene Schnittstelle. Bitte die App aktualisieren."). Old items stay readable until the module removes them. The module counts and deletes these items itself (`IGeneralSync.UsageAsync`, `DeleteAsync`). Empty by default |
