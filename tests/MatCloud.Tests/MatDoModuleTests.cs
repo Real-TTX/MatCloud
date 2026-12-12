@@ -44,6 +44,7 @@ public sealed class MatDoModuleTests
         Assert.Contains("data-matdo-base=\"/Do\"", html);                  // MatDo's scripts build their addresses from it
         Assert.Contains("data-matdo-api=\"/live/do\"", html);
         Assert.Contains("id=\"md-quick\"", html);                          // _MatDoLayout brought the quick add dialog
+        Assert.Contains("Eingang", html);                                  // MatDo speaks MatCloud's language (German; "Inbox" in English)
 
         foreach (var path in new[] { "/Do/Today", "/Do/Upcoming", "/Do/Projects", "/Do/Labels", "/Do/Teams", "/Do/Tasks", "/Do/Tasks/Completed", "/Do/Account/Keywords", "/Do/Account/Webhooks" })
         {
