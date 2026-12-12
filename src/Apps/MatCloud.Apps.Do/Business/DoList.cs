@@ -8,7 +8,7 @@ using MatDo.Domain.Records;
 namespace MatCloud.Apps.Do.Business;
 
 /// <summary>
-/// The cloud list of an account as MatDo's apps keep it in the general sync (ThixDo docs/FORMAT.md › ThixCloud): every project, label and task one item
+/// The cloud list of an account as MatDo's apps keep it in the general sync (ThixDo docs/FORMAT.md › MatCloud): every project, label and task one item
 /// (key = its id, data = its JSON), the settings in <c>settings/settings</c>. Read at once – a list is small – with the time each item was written (a
 /// change is stamped later than the item it was made from, so it wins the cloud's "last writer wins"). Records a client of a newer format wrote are
 /// shown, never written (<see cref="IsReadOnly"/>).
