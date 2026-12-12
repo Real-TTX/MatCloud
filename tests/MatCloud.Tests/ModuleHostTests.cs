@@ -15,9 +15,16 @@ public sealed class ModuleHostTests
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("Anna");
         var admin = await test.AddUserAsync("Admin", admin: true);
-        await using var app = TestApp.Create(test);
+        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        await using var app = TestApp.Create(test, data);
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;
+
+        // the folder of a module in the data volume: one per app of the contract, made at the first ask
+        var files = services.GetRequiredService<IModuleFiles>();
+        Assert.Equal(Path.Combine(data, CloudApps.Contacts), files.DirectoryOf(CloudApps.Contacts));
+        Assert.True(Directory.Exists(Path.Combine(data, CloudApps.Contacts)));
+        Assert.Throws<ArgumentException>(() => files.DirectoryOf("../keys"));
 
         // the database of a module's own DbContext is the host's
         Assert.Equal(test.ConnectionString, services.GetRequiredService<IModuleDatabase>().ConnectionString);

@@ -16,9 +16,10 @@ namespace MatCloud.Core.Modules;
 public static class ModuleHost
 {
     /// <summary>Registers the host services of the SDK (call before <see cref="ICloudModule.AddServices"/>).</summary>
-    public static IServiceCollection AddModuleHost(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddModuleHost(this IServiceCollection services, string connectionString, string dataDirectory)
     {
         services.AddSingleton<IModuleDatabase>(new ModuleDatabase(connectionString));
+        services.AddSingleton<IModuleFiles>(new ModuleFiles(dataDirectory));
         services.AddSingleton<IRevisionSignals, HostRevisionSignals>();
         services.AddSingleton<IDeviceRoutes, HostDeviceRoutes>();
         services.AddSingleton<IModuleShell, HostModuleShell>();
@@ -83,6 +84,21 @@ public static class ModuleHost
     }
 
     private sealed record ModuleDatabase(string ConnectionString) : IModuleDatabase;
+
+    private sealed class ModuleFiles(string dataDirectory) : IModuleFiles
+    {
+        public string DirectoryOf(string appId)
+        {
+            if (!CloudApps.IsKnown(appId))
+            {
+                throw new ArgumentException($"'{appId}' is no app of MatCloud's contract.", nameof(appId));
+            }
+
+            var directory = Path.Combine(dataDirectory, appId);
+            Directory.CreateDirectory(directory);
+            return directory;
+        }
+    }
 
     private sealed class HostRevisionSignals : IRevisionSignals
     {

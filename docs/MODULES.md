@@ -29,7 +29,7 @@ repository compiles against. It holds the interfaces and records below and nothi
 nothing of a product. It knows .NET and ASP.NET Core only. `MatCloud.Core` implements its host services (`Core/Modules/ModuleHost.cs`) and keeps the
 registry (`CloudModules`).
 
-- **Version**: its own SemVer in `MatCloud.Modules.csproj` (`<Version>`), not MatCloud's. A new optional member (a default interface member, a new host
+- **Version**: its own SemVer in `MatCloud.Modules.csproj` (`<Version>`), not MatCloud's (1.0.0 on 12.12.2026; 1.1.0 adds `IModuleFiles`). A new optional member (a default interface member, a new host
   service) is a minor; a changed or removed member is a new **major**. The assembly version is `<major>.0.0.0`.
 - **Published** by `.github/workflows/modules.yml` to GitHub Packages (`nuget.pkg.github.com/Real-TTX`, like the domain packages) with the tag
   `MatCloud.Modules/v<version>`; a change of `src/MatCloud.Modules` without a new `<Version>` fails the run (a published version never changes).
@@ -79,6 +79,7 @@ the scope its housekeeping, erasure and usage get.
 | `IRevisionSignals` | singleton | the long polls of the streams, shared by the host and every module: `Stream(app, user)`, `Next`, `Notify` (after the commit), `WaitAsync`. The host notifies a stream when it deletes an app's data. One instance of the server, in memory |
 | `IModuleShell` | singleton | `Layout` (`_Layout`: `Layout = shell.Layout` in the module's `_ViewStart`), `Language` (`de`), `TimeZone`, `PublicUrlAsync(http)` (the public address for links, device sign-ins, the subject of a push; null outside a request without one) |
 | `IModuleDatabase` | singleton | `ConnectionString` of the host's PostgreSQL, for the module's own `DbContexts` (never log it) |
+| `IModuleFiles` | singleton | `DirectoryOf(appId)`: the folder of the app in the host's data volume (`<data>/<app id>`, e.g. the contact pictures under `contacts/photos`), made at the first ask, in the volume's backup; only an app of the contract. Since 1.1 |
 | `IGeneralSync` | scoped | the general sync for a module's pages: `ItemsAsync`, `LatestAsync`, `WaitAsync`, `PushAsync`, `ChangeAsync` (under the stream's lock), `UsageAsync`, `TotalUsageAsync`, `DeleteAsync`; the same rules as a device's push (last writer wins, the module's review, revisions, the long polls woken); throws `NotAllowedException` |
 
 The look stays the host's: a module's pages wear MatUi and the host's layout, set `ViewData` by `AppPage` (`Title`, `PageSub`, `Crumbs`, `Width`,

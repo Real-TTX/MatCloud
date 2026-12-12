@@ -131,6 +131,16 @@ public static class AppPage
     public const string OwnHead = "OwnHead";
 }
 
+/// <summary>
+/// The files of a module in the host's data volume (pictures, blobs, a store of its own): one folder per app, in the backup of the volume with the
+/// database. A module keeps its files only there, never in another app's folder. Since 1.1.
+/// </summary>
+public interface IModuleFiles
+{
+    /// <summary>The folder of the app (<c>&lt;data&gt;/&lt;app id&gt;</c>), made at the first ask; only for an app of MatCloud's contract (else an <see cref="ArgumentException"/>).</summary>
+    string DirectoryOf(string appId);
+}
+
 /// <summary>The database a module's own <see cref="ICloudModule.DbContexts"/> run on: the host's PostgreSQL (one database, one backup), each in a schema of its own.</summary>
 public interface IModuleDatabase
 {

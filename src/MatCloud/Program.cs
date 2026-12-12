@@ -56,8 +56,8 @@ builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
 
 // The host services of the module SDK (MatCloud.Modules: accounts, app switch, device routes, signals, shell, general sync, the database of a module's
-// own DbContext), then every module's own services.
-builder.Services.AddModuleHost(connection);
+// own DbContext, the folder of a module in the data volume), then every module's own services.
+builder.Services.AddModuleHost(connection, dataDirectory);
 foreach (var module in CloudModules.All)
 {
     module.AddServices(builder.Services);
