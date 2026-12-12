@@ -159,7 +159,7 @@ GUID), `data` (text the app defines: JSON, a note, base64 of encrypted bytes —
 
 ## MatDo (the module `do`): the pages write the items the apps write
 
-MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud list in the general sync (ThixDo docs/FORMAT.md › ThixCloud:
+MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud list in the general sync (ThixDo docs/FORMAT.md › MatCloud:
 `projects`, `labels`, `tasks` keyed by the record's id, `settings/settings`, `libraries`). Since the module `do` MatCloud's pages (`/Do`) read and write
 the same items; nothing changed for the devices (no new route, no new field). What the browser writes:
 
