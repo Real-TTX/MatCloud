@@ -74,8 +74,8 @@ MatDo's apps keep the account's one cloud list in the general sync; the module s
 projects with sections and sub-tasks, labels, Suche, Erledigt, a task page, the forms of projects and labels). It has no tables: `DoBook` reads the four
 collections into a `DoList` (once per request; the menu reads the same one) and `DoViews` makes the views from it (pure functions of the list and the
 day). Every change goes through `SyncService.ChangeAsync`: under the advisory lock of the stream it reads the list as it is, applies the change with
-ThixDo's own rules – `ThixDo/` is a COPY of ThixDo.Core's parser (MatDo's QuickAddParser, Recurrence, Dates), its records (`Models/Tasks.cs`) and
-`TaskRules` (check-off, reopen, sub-tasks), copied by `tools/thixdo-copy.js` and held by `thixdo.version` – and stores the records it changed, each
+MatDo's own rules – the package MatDo.Domain (MatDo's QuickAddParser, Recurrence, Dates, the records of the format and `TaskRules`:
+check-off, reopen, sub-tasks; MatDesign docs/DOMAIN-PACKAGES.md), the same code as MatDo and MatDo Desktop – and stores the records it changed, each
 stamped after the item it replaces. So a page merges per field against what is really there, and no device's push is lost between the read and the
 write. The pages exist only while the app is switched on (404; the menu of the switcher leaves it out); a device never reaches them.
 

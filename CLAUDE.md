@@ -40,9 +40,10 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   inbox id `inbox`); the pages read them into a `DoList` and write the same records in ThixDo's JSON (unknown fields kept, `revision` + 1, `updatedBy`
   `MatCloud`, stamped after the item they replace). Every change runs through **`SyncService.ChangeAsync`** (under the lock of the stream, from the
   records as they are then): the task page merges **per field** with what a device wrote meanwhile (ThixDo CONCEPT.md › Conflicts), check-offs follow
-  ThixDo's `TaskRules`, the quick add is MatDo's parser – `ThixDo/` is a COPY of ThixDo.Core's `Parsing/`, `Models/Tasks.cs` and `Business/TaskRules.cs`
-  (`node tools/thixdo-copy.js`, held by `thixdo.version`; never edit it here; the parser is MatDo's: change MatDo, ThixDo and the iPhone app together, then
-  copy). Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
+  MatDo's `TaskRules`, the quick add is MatDo's parser – both, and the records, are the NuGet package **MatDo.Domain** (MatDo `src/MatDo.Domain`, GitHub
+  Packages; MatDesign `docs/DOMAIN-PACKAGES.md`), version `MatDoDomainVersion` in `Directory.Build.props`. Never copied here: a change of the domain is made
+  in MatDo, published as a new version, then raised here. `nuget.config` reads `NUGET_AUTH_TOKEN` (CI: the workflow's token, in the image the build secret
+  `nuget_auth_token`; a computer: a token with read:packages, e.g. `gh auth token` after `gh auth refresh -s read:packages`). Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
   `/Do/LabelEdit`, `/Do/Search`, `/Do/Completed`, `/Do/Task` (fields, sub-tasks, comments, history), `/Do/Add`, `/Do/Act` (the row actions); 404 while the
   app is off (the switcher leaves the menu out); browser only, never a device.
 - **Apps in the general sync** (everything else, ThixNote first): no code here. They keep items of their own choosing (collection + key + data) and
@@ -175,9 +176,8 @@ src/Apps/MatCloud.Apps.Do   (Razor class library) the module MatDo, no tables: D
                             items: projects, labels, tasks, settings, the inbox – stored or the new one stamped 1970 –, stamps, ItemOf/Hash), DoViews (Heute,
                             Demnächst, project tree with sections, label, search, Erledigt, counts: pure), DoBook (RequireAsync: browser + app on; load,
                             wait, preview, quick add, save task merged per field, complete/reopen, due, delete, comments, projects, sections, labels – every
-                            change through SyncService.ChangeAsync), DoText (German dates, the palette's colours as classes, views); ThixDo/ (COPY of
-                            ThixDo.Core: Parsing, Models/Tasks.cs, Business/TaskRules.cs + thixdo.version; ThixDoStandIns.cs = LibraryFiles.Options,
-                            LibraryLayout.FormatVersion); Api/DoEndpoints (/live/do: revision, parse); Pages/Do (DoPages.cs: DoPageModel – 404 while the app
+                            change through SyncService.ChangeAsync), DoText (German dates, the palette's colours as classes, views); the domain is the
+                            package MatDo.Domain (parser, records, RecordFormat, TaskRules); Api/DoEndpoints (/live/do: revision, parse); Pages/Do (DoPages.cs: DoPageModel – 404 while the app
                             is off –, the models of the partials; Index = Heute, Inbox/Project, Upcoming, Projects, ProjectEdit, Labels, Label, LabelEdit,
                             Search, Completed, Task, Add, Act), Pages/Shared (_DoMenu, _DoTopActions, _DoTasks, _DoQuickAdd, _DoProject); wwwroot/js/do.js
                             (row actions in the background, the quick add's chips and marks from /live/do/parse, Enter/Escape, live parts)
@@ -190,7 +190,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
-tools/                      contract-copy.js, render-icons.js, thixdo-copy.js (ThixDo's parser, records and rules into the module MatDo)
+tools/                      contract-copy.js, render-icons.js
 docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.md (the protocol for the apps), MODULES.md (how to write a module)
 ```
 
