@@ -1,5 +1,13 @@
 @page "/"
 @model MatCloud.Pages.IndexModel
+@if (!Model.SignedIn)
+{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Die Cloud deiner Apps";
+    ViewData["AuthClass"] = "mc-welcome-page";
+    <partial name="_Welcome" model="Model" />
+    return;
+}
 @{
     ViewData["Title"] = "Übersicht";
     ViewData["OwnHead"] = true;

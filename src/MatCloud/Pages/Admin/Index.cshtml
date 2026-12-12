@@ -38,13 +38,12 @@
                 <span class="mat-label">Anmeldung</span>
                 <span>@(Model.IdentityEnabled ? "Über MatIdentity (lokal weiter mit ?local=1)" : "Eigene Konten der MatCloud")</span>
             </div>
+            <mat-field name="RegistrationOpen" kind="check" label="Registrierung offen" value="@Model.RegistrationOpen.ToString()"
+                      hint="Auf der Startseite kann jede Person ein Konto mit ihrer E-Mail-Adresse anlegen. Aus: Konten legt nur die Administration an." />
         </div>
     </div>
     <div class="mat-btn-row">
-        @if (Model.FixedPublicUrl is null)
-        {
-            <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("save")<span>Speichern</span></button>
-        }
+        <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("save")<span>Speichern</span></button>
         <a class="mat-btn mat-btn--secondary" href="/Admin/Connections">@UiHtml.Icon("plug")<span>Verbindungen</span></a>
         <span class="mat-btn-row__spacer"></span>
         <button type="submit" class="mat-btn mat-btn--secondary" asp-page-handler="CleanUp" formnovalidate

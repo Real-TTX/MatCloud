@@ -33,6 +33,9 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
     /// <summary>The sign-in through MatIdentity is configured.</summary>
     public bool IdentityEnabled => platform.IdentityEnabled;
 
+    /// <summary>Anybody may create an account (the link under the form).</summary>
+    public bool RegistrationOpen { get; private set; }
+
     public bool SignedOut { get; private set; }
 
     public bool SsoError { get; private set; }
@@ -52,6 +55,7 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
     public async Task<IActionResult> OnGetAsync()
     {
         Prepare();
+        RegistrationOpen = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
         if (User.Identity?.IsAuthenticated == true && PendingLink is null)
         {
             return Back(ReturnUrl, "/");
@@ -81,6 +85,7 @@ public sealed class LoginModel(MatPlatformSettings platform, ILogger<LoginModel>
         var outcome = await UserService.SignInAsync(Db, UserName, Password, HttpContext.RequestAborted);
         if (!outcome.Ok)
         {
+            RegistrationOpen = await SystemService.RegistrationOpenAsync(Db, HttpContext.RequestAborted);
             AddError(nameof(Password), outcome.Error);
             return Page();
         }

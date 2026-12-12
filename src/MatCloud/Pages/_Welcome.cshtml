@@ -1,0 +1,169 @@
+@model MatCloud.Pages.IndexModel
+@*
+    The welcome page: what a visitor sees at / before signing in. A bar with the word mark and the two ways in, the promise with the logos of the apps,
+    the apps that have pages in the browser, how to start in three steps, the other apps that keep their data here and a last call to register.
+    Colours only from MatUi's tokens and the accents of the apps (data-app); no inline styles (CSP). css/welcome.css.
+*@
+@{
+    var registerUrl = "/Account/Register";
+    var loginUrl = "/Account/Login";
+    var heroApps = Model.PublicWebApps.Concat(Model.PublicSyncApps).Take(8).ToList();
+}
+<link rel="stylesheet" href="~/css/welcome.css" asp-append-version="true" />
+
+<header class="mc-w-bar">
+    <a class="mc-brand" href="/">
+        @AppBrands.Cloud.Image(36, "mc-w-bar__logo")
+        <span class="mc-brand__name">Mat<span>Cloud</span></span>
+    </a>
+    <nav class="mc-w-bar__actions" aria-label="Konto">
+        <a class="mat-btn mat-btn--ghost" href="@loginUrl">@UiHtml.Icon("login")<span>Anmelden</span></a>
+        @if (Model.CanRegister)
+        {
+            <a class="mat-btn mat-btn--primary" href="@registerUrl"><span>Registrieren</span></a>
+        }
+    </nav>
+</header>
+
+<section class="mc-w-hero">
+    <div class="mc-w-hero__text">
+        <span class="mc-w-eyebrow">@UiHtml.Icon("cloud")<span>Die Cloud der Thix- und Mat-Apps</span></span>
+        <h1>Deine Apps.<br /><span class="mc-w-accent">Auf jedem Gerät gleich.</span></h1>
+        <p class="mc-w-lead">
+            Notizen, Kalender, Kontakte, Dateien, Aufgaben und die Einstellungen deiner Apps – auf jedem PC und Mac, auf dem iPhone und hier im Browser.
+            Ein Konto, alles synchron.
+        </p>
+        <div class="mc-w-cta">
+            @if (Model.CanRegister)
+            {
+                <a class="mat-btn mat-btn--primary mc-w-btn" href="@registerUrl"><span>Konto erstellen</span>@UiHtml.Icon("arrow-right")</a>
+                <a class="mat-btn mat-btn--secondary mc-w-btn" href="@loginUrl">@UiHtml.Icon("login")<span>Ich habe schon ein Konto</span></a>
+            }
+            else
+            {
+                <a class="mat-btn mat-btn--primary mc-w-btn" href="@loginUrl">@UiHtml.Icon("login")<span>Anmelden</span></a>
+            }
+        </div>
+        <ul class="mc-w-facts">
+            @if (Model.CanRegister)
+            {
+                <li>@UiHtml.Icon("check")<span>In einer Minute startklar</span></li>
+            }
+            <li>@UiHtml.Icon("check")<span>Windows, macOS, iPhone und Browser</span></li>
+            <li>@UiHtml.Icon("check")<span>Passwörter bleiben auf deinen Geräten</span></li>
+        </ul>
+    </div>
+
+    <div class="mc-w-hero__art" aria-hidden="true">
+        <div class="mc-w-orbit">
+            <span class="mc-w-orbit__center">@AppBrands.Cloud.Image(88)</span>
+            @foreach (var (app, i) in heroApps.Select((a, i) => (a, i)))
+            {
+                var brand = AppBrands.Of(app.Id);
+                <span class="mc-w-orbit__app mc-w-orbit__app--@i" data-app="@brand.DataApp">@brand.Image(48)</span>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.PublicWebApps.Any())
+{
+    <section class="mc-w-section" aria-labelledby="mc-w-web">
+        <div class="mc-w-section__head">
+            <h2 id="mc-w-web">Auch im Browser</h2>
+            <p>Diese Apps haben in der MatCloud eigene Seiten. Du erreichst deine Daten von jedem Rechner aus – ohne etwas zu installieren.</p>
+        </div>
+        <ul class="mc-w-apps">
+            @foreach (var app in Model.PublicWebApps)
+            {
+                var brand = AppBrands.Of(app.Id);
+                <li class="mc-w-app" data-app="@brand.DataApp">
+                    @brand.Image(52, "mc-w-app__logo")
+                    <span class="mc-w-app__text">
+                        <strong>@brand.Prefix<span>@brand.Suffix</span></strong>
+                        <span>@app.Description</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="mc-w-section" aria-labelledby="mc-w-steps">
+    <div class="mc-w-section__head">
+        <h2 id="mc-w-steps">So einfach geht's</h2>
+        <p>Drei Schritte, dann sind deine Daten überall dieselben.</p>
+    </div>
+    <ol class="mc-w-steps">
+        <li class="mc-w-step">
+            <span class="mc-w-step__icon">@UiHtml.Icon("user")</span>
+            <strong>Konto erstellen</strong>
+            <span>Mit deiner E-Mail-Adresse und einem Passwort. @(Model.CanRegister ? "Mehr braucht es nicht." : "Das Konto legt die Administration für dich an.")</span>
+        </li>
+        <li class="mc-w-step">
+            <span class="mc-w-step__icon">@UiHtml.Icon("link")</span>
+            <strong>App verbinden</strong>
+            <span>In der App unter <em>Einstellungen › Cloud</em> „Im Browser anmelden“ wählen und hier bestätigen.</span>
+        </li>
+        <li class="mc-w-step">
+            <span class="mc-w-step__icon">@UiHtml.Icon("refresh")</span>
+            <strong>Fertig</strong>
+            <span>Jede Änderung ist sofort auf deinen anderen Geräten – und im Browser.</span>
+        </li>
+    </ol>
+</section>
+
+@if (Model.PublicSyncApps.Any())
+{
+    <section class="mc-w-section" aria-labelledby="mc-w-sync">
+        <div class="mc-w-section__head">
+            <h2 id="mc-w-sync">Hält @(Model.PublicSyncApps.Count()) weitere Apps synchron</h2>
+            <p>Einstellungen, Profile, Vorlagen und Bibliotheken – überall gleich, sobald die App mit der MatCloud verbunden ist.</p>
+        </div>
+        <ul class="mc-w-chips">
+            @foreach (var app in Model.PublicSyncApps)
+            {
+                var brand = AppBrands.Of(app.Id);
+                <li class="mc-w-chip" title="@app.Description">@brand.Image(28)<span>@app.Name</span></li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="mc-w-features" aria-label="Was die MatCloud ausmacht">
+    <div class="mc-w-feature">
+        <span class="mc-w-feature__icon">@UiHtml.Icon("refresh")</span>
+        <strong>Live synchron</strong>
+        <span>Änderungen kommen in Sekunden auf allen Geräten an, auch wenn eines eine Weile offline war.</span>
+    </div>
+    <div class="mc-w-feature">
+        <span class="mc-w-feature__icon">@UiHtml.Icon("shield")</span>
+        <strong>Deine Daten</strong>
+        <span>Nur du siehst sie – auch die Administration nicht. Geschützte Notizen werden nur auf deinem Gerät entschlüsselt.</span>
+    </div>
+    <div class="mc-w-feature">
+        <span class="mc-w-feature__icon">@UiHtml.Icon("monitor")</span>
+        <strong>Alle Geräte im Blick</strong>
+        <span>Sieh, welche Computer verbunden sind, und trenne ein verlorenes Gerät mit einem Klick.</span>
+    </div>
+</section>
+
+<section class="mc-w-final">
+    @AppBrands.Cloud.Image(64)
+    <h2>Bereit für deine eigene Cloud?</h2>
+    @if (Model.CanRegister)
+    {
+        <p>Erstelle jetzt dein Konto und verbinde deine erste App.</p>
+        <div class="mc-w-cta mc-w-cta--center">
+            <a class="mat-btn mat-btn--primary mc-w-btn" href="@registerUrl"><span>Konto erstellen</span>@UiHtml.Icon("arrow-right")</a>
+            <a class="mat-btn mat-btn--ghost mc-w-btn" href="@loginUrl"><span>Anmelden</span></a>
+        </div>
+    }
+    else
+    {
+        <p>Melde dich mit dem Konto an, das die Administration für dich angelegt hat.</p>
+        <div class="mc-w-cta mc-w-cta--center">
+            <a class="mat-btn mat-btn--primary mc-w-btn" href="@loginUrl">@UiHtml.Icon("login")<span>Anmelden</span></a>
+        </div>
+    }
+</section>
