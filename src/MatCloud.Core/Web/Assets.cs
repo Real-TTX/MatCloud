@@ -3,12 +3,12 @@ using System.Text.RegularExpressions;
 
 namespace MatCloud.Core.Web;
 
-/// <summary>The two icon sprites (the toolkit's and MatCloud's own), which must be in the page for <c>&lt;use href="#..."&gt;</c>.</summary>
+/// <summary>The two icon sprites (the toolkit's from the package MatUi and MatCloud's own), which must be in the page for <c>&lt;use href="#..."&gt;</c>.</summary>
 public sealed class Assets
 {
     public Assets(IWebHostEnvironment env)
     {
-        Sprite = Read(env, "matui/matui-icons.svg") + Read(env, "img/app-icons.svg");
+        Sprite = Read(env, UiAssets.Sprite) + Read(env, "img/app-icons.svg");
         IconNames = Regex.Matches(Sprite, "id=\"mat-i-([a-z0-9-]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
     }
 

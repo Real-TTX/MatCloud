@@ -18,7 +18,7 @@ else
 {
     <section class="mc-usage" aria-label="Zusammen">
         <div class="mc-usage__top">
-            <p class="mc-usage__total"><strong>@Ui.Bytes(data.Bytes)</strong><span>in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></p>
+            <p class="mc-usage__total"><strong>@UiHtml.Bytes(data.Bytes)</strong><span>in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></p>
             <dl class="mc-usage__facts">
                 <div><dt>Einträge</dt><dd>@UiHtml.Number(data.Items)</dd></div>
                 <div><dt>Geräte</dt><dd>@data.Devices</dd></div>
@@ -43,7 +43,7 @@ else
                         <svg viewBox="0 0 100 8" preserveAspectRatio="none" focusable="false"><rect class="mc-data__track" width="100" height="8" rx="4" /><rect class="mc-data__fill" width="@HomeUi.Percent(data.ShareOf(a))" height="8" rx="4" /></svg>
                     </span>
                     <span class="mc-data__meta"><span>@UiHtml.Number(a.Usage.Items) @(a.Usage.Items == 1 ? "Eintrag" : "Einträge")</span><span>@(a.Devices == 1 ? "1 Gerät" : $"{a.Devices} Geräte")</span></span>
-                    <span class="mc-data__size"><strong>@Ui.Bytes(a.Usage.Bytes)</strong><span>@(a.Usage.LastChange is { } changed ? UiDates.Ago(changed) : "–")</span></span>
+                    <span class="mc-data__size"><strong>@UiHtml.Bytes(a.Usage.Bytes)</strong><span>@(a.Usage.LastChange is { } changed ? UiDates.Ago(changed) : "–")</span></span>
                     <span class="mc-data__go">@UiHtml.Icon("chevron-right")</span>
                 </a>
             </li>

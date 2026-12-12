@@ -126,7 +126,7 @@ public sealed class MatCloudPlatform(AppDbContext db, MatPlatformSettings settin
             ["devicesToday"] = new(s.DevicesSeenToday),
             ["apps"] = new(s.AppsOn),
             ["syncItems"] = new(s.SyncItems),
-            ["syncSize"] = new(Ui.Bytes(s.SyncBytes)),
+            ["syncSize"] = new(UiHtml.Bytes(s.SyncBytes)),
             ["lastContact"] = new(s.LastDeviceContact is { } last ? new DateTimeOffset(DateTime.SpecifyKind(last, DateTimeKind.Utc)) : null),
         };
     }

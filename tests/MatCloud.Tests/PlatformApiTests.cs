@@ -146,7 +146,7 @@ public sealed class PlatformApiTests
     public void TheDefinitionIsValidAgainstTheSpriteOfMatUi()
     {
         var definition = MatPlatformBuilder.Build(MatCloudPlatform.Describe);
-        var sprite = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MatCloud", "wwwroot", "matui", "matui-icons.svg");
+        var sprite = Path.Combine(AppContext.BaseDirectory, "Fixtures", "MatUi", "matui-icons.svg");
         var problems = MatPlatformValidator.Validate(definition, MatPlatformValidator.ReadSprite(sprite));
         Assert.Empty(problems);
     }

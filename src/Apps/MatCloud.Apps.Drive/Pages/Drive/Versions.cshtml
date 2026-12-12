@@ -29,7 +29,7 @@
                 <td data-label="Version">@v.Number @if (v.IsCurrent) { <span class="mat-pill mat-pill--accent">Aktuell</span> }</td>
                 <td data-label="Gespeichert">@UiDates.Stamp(v.CreatedAt.UtcDateTime)</td>
                 <td data-label="Von">@DriveUi.SourceOf(v.Source, v.App)</td>
-                <td data-label="Größe" class="mat-num mat-mono">@Ui.Bytes(v.Size)</td>
+                <td data-label="Größe" class="mat-num mat-mono">@UiHtml.Bytes(v.Size)</td>
                 <td class="mc-drive__row-actions">
                     <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/live/drive/@item.Id/download?version=@v.Id">@UiHtml.Icon("download")<span>Herunterladen</span></a>
                     @if (!v.IsCurrent && !item.IsTrashed)

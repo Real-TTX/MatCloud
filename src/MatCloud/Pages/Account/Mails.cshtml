@@ -33,7 +33,7 @@
                         <td data-label="An">@m.Recipients</td>
                         <td data-label="App" class="mat-hide-sm">@MatCloud.Contract.CloudApps.NameOf(m.App)</td>
                         <td data-label="Gerät" class="mat-hide-md">@m.DeviceName</td>
-                        <td data-label="Größe" class="mat-hide-md">@Ui.Bytes(m.Size)</td>
+                        <td data-label="Größe" class="mat-hide-md">@UiHtml.Bytes(m.Size)</td>
                         <td data-label="Ergebnis">
                             @if (m.Delivered)
                             {

@@ -21,7 +21,7 @@
                     <td data-label="Geräte" class="mat-num mat-mono">@a.Devices</td>
                     <td data-label="Konten" class="mat-num mat-mono mat-hide-sm">@a.Accounts</td>
                     <td data-label="Einträge" class="mat-num mat-mono mat-hide-sm">@UiHtml.Number(a.Usage.Items)</td>
-                    <td data-label="Größe" class="mat-num mat-mono mat-hide-md">@Ui.Bytes(a.Usage.Bytes)</td>
+                    <td data-label="Größe" class="mat-num mat-mono mat-hide-md">@UiHtml.Bytes(a.Usage.Bytes)</td>
                     <td class="mat-table__cell-actions">
                         <form method="post" asp-page-handler="Toggle" class="mat-table__actions">
                             <input type="hidden" name="app" value="@a.App.Id" />

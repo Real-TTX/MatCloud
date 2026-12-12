@@ -18,7 +18,7 @@
     <ul class="mc-usage__legend">
         @foreach (var s in segments)
         {
-            <li data-app="@(s.App is null ? null : AppBrands.Of(s.App.App.Id).DataApp)"><span class="mc-usage__dot" aria-hidden="true"></span>@s.Name <span class="mat-muted">@Ui.Bytes(s.Bytes)</span></li>
+            <li data-app="@(s.App is null ? null : AppBrands.Of(s.App.App.Id).DataApp)"><span class="mc-usage__dot" aria-hidden="true"></span>@s.Name <span class="mat-muted">@UiHtml.Bytes(s.Bytes)</span></li>
         }
     </ul>
 }

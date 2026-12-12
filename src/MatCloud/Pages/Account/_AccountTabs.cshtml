@@ -1,8 +1,8 @@
 @model string
 @* The areas of the account (UI rule: one item with several areas has tabs): each tab is a page of its own. *@
-<mc-tabs label="Konto">
-    <mc-tab href="/Account" active="@(Model == "general")" icon="user">Allgemein</mc-tab>
-    <mc-tab href="/Account/Security" active="@(Model == "security")" icon="lock">Sicherheit</mc-tab>
-    <mc-tab href="/Account/Devices" active="@(Model == "devices")" icon="monitor">Geräte</mc-tab>
-    <mc-tab href="/Account/Mails" active="@(Model == "mails")" icon="mail">Gesendete Mails</mc-tab>
-</mc-tabs>
+<mat-tabs label="Konto">
+    <mat-tab href="/Account" active="@(Model == "general")" icon="user">Allgemein</mat-tab>
+    <mat-tab href="/Account/Security" active="@(Model == "security")" icon="lock">Sicherheit</mat-tab>
+    <mat-tab href="/Account/Devices" active="@(Model == "devices")" icon="monitor">Geräte</mat-tab>
+    <mat-tab href="/Account/Mails" active="@(Model == "mails")" icon="mail">Gesendete Mails</mat-tab>
+</mat-tabs>

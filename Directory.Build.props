@@ -59,11 +59,12 @@
   </PropertyGroup>
 
   <!--
-    MatUi's Razor helpers (MatDesign docs/RAZOR.md): <mat-field>, <mat-buttons>, <mat-table>, _MatToolbar, _MatPager, _MatEmpty, _MatFormSummary with their
-    models, UiHtml, UiDates, UiPageModel – the NuGet package MatUi from GitHub Packages (nuget.config), taken by MatCloud.Core. Never a copy here.
+    MatUi from the NuGet package MatUi (GitHub Packages, nuget.config; MatDesign docs/RAZOR.md), taken by MatCloud.Core: the toolkit itself (CSS parts, script,
+    sprite under /_content/MatUi/, UiAssets) and its Razor helpers (<mat-field>, <mat-buttons>, <mat-table>, <mat-tabs>, _MatToolbar, _MatPager, _MatEmpty,
+    _MatFormSummary with their models, UiHtml, UiDates, UiPageModel). Never a copy here: raise the version to take a new one.
   -->
   <PropertyGroup>
-    <MatUiVersion>0.16.0</MatUiVersion>
+    <MatUiVersion>0.17.0</MatUiVersion>
   </PropertyGroup>
 
   <!--

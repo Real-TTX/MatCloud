@@ -5,12 +5,16 @@
    - The previews of pictures are kept (they never change); a full picture that was opened is kept too.
    - The long polls (/live/...), the API of the devices (/api), every change (POST) and the sign-in are never touched.
    - Signing out clears the copies (pwa.js sends "mc-clear"). */
-const VERSION = 'matcloud-v5';
+const VERSION = 'matcloud-v6';
 const PAGES = 'mc-pages';
 const IMAGES = 'mc-images';
 const SHELL = [
   '/offline.html', '/js/offline.js', '/_content/ThixClip.Web/js/clip-live.js', '/js/pwa.js', '/css/app.css',
-  '/matui/matui.css', '/matui/matui.js', '/matui/matui.boot.js',
+  // MatUi from the package (UiAssets; a test holds this list to it)
+  '/_content/MatUi/js/matui.boot.js', '/_content/MatUi/js/matui.js',
+  '/_content/MatUi/css/matui.tokens.css', '/_content/MatUi/css/matui.base.css', '/_content/MatUi/css/matui.shell.css', '/_content/MatUi/css/matui.controls.css',
+  '/_content/MatUi/css/matui.forms.css', '/_content/MatUi/css/matui.pickers.css', '/_content/MatUi/css/matui.lists.css', '/_content/MatUi/css/matui.dialogs.css',
+  '/_content/MatUi/css/matui.layout.css', '/_content/MatUi/css/matui.apps.css', '/_content/MatUi/css/matui-razor.css',
   '/img/favicon.svg', '/img/logo.svg', '/img/icon-192.png', '/img/icon-512.png', '/manifest.webmanifest',
 ];
 const MAX_PAGES = 30;

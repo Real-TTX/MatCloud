@@ -10,7 +10,7 @@
 <div class="mat-stats">
     <div class="mat-stat"><span class="mat-stat__label">Geräte</span><span class="mat-stat__value">@app.Devices</span></div>
     <div class="mat-stat"><span class="mat-stat__label">Einträge</span><span class="mat-stat__value">@UiHtml.Number(app.Usage.Items)</span></div>
-    <div class="mat-stat"><span class="mat-stat__label">Größe</span><span class="mat-stat__value">@Ui.Bytes(app.Usage.Bytes)</span></div>
+    <div class="mat-stat"><span class="mat-stat__label">Größe</span><span class="mat-stat__value">@UiHtml.Bytes(app.Usage.Bytes)</span></div>
     <div class="mat-stat"><span class="mat-stat__label">Zuletzt geändert</span><span class="mat-stat__value">@(app.Usage.LastChange is { } last ? UiDates.Ago(last) : "–")</span></div>
 </div>
 
@@ -43,7 +43,7 @@
                             <tr>
                                 <td data-label="Sammlung" class="mat-mono">@c.Collection</td>
                                 <td data-label="Einträge" class="mat-num mat-mono">@UiHtml.Number(c.Items)</td>
-                                <td data-label="Größe" class="mat-num mat-mono">@Ui.Bytes(c.Bytes)</td>
+                                <td data-label="Größe" class="mat-num mat-mono">@UiHtml.Bytes(c.Bytes)</td>
                                 <td data-label="Zuletzt geändert">@(c.LastChange is { } changed ? UiDates.Ago(changed) : "–")</td>
                             </tr>
                         }
