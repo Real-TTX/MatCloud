@@ -97,9 +97,9 @@ public sealed class ApiTests
         var handler = app.Server.CreateHandler();
         const string server = "http://localhost";
 
-        using var anonymous = new MatCloudClient(server, null, "ThixLauncher/1.0.0 (windows)", handler);
+        using var anonymous = new MatCloudClient(server, null, "MatLauncher/1.0.0 (windows)", handler);
         var login = await anonymous.LoginAsync(new DeviceLoginRequest("anna", "anna-password", "ANNA-PC", "windows", "1.0.0", CloudApps.Launcher), CancellationToken.None);
-        using var launcher = new MatCloudClient(server, login.Token, "ThixLauncher/1.0.0 (windows)", handler);
+        using var launcher = new MatCloudClient(server, login.Token, "MatLauncher/1.0.0 (windows)", handler);
         var start = await launcher.HandOffAsync(new DeviceHandoffRequest(CloudApps.Clip, "0.1.12"), CancellationToken.None);
 
         using var fresh = new MatCloudClient(server, null, "ThixClip/0.1.12 (windows)", handler);

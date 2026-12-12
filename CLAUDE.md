@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What MatCloud is
 
-**The cloud of the Thix apps** (the desktop apps for Windows and macOS: ThixClip, ThixNote, ThixCalendar, ThixWrite, ThixCalc, ThixShow, ThixTunnel, ThixLauncher, ThixFred, ThixSpace, ThixSync, MatGate, ThixPdf, ThixScribe, ThixDock, KommasKorrektus, MatPhoto, ThixFlash, ThixCleaner, ThixSense, ThixBar, ThixGlide, MatPaper, MatBill, MatDesk, MatDo). Every app signs its
+**The cloud of the Thix apps** (the desktop apps for Windows and macOS: ThixClip, ThixNote, ThixCalendar, ThixWrite, ThixCalc, ThixShow, ThixTunnel, MatLauncher, ThixFred, ThixSpace, ThixSync, MatGate, ThixPdf, ThixScribe, ThixDock, KommasKorrektus, MatPhoto, ThixFlash, ThixCleaner, ThixSense, ThixBar, ThixGlide, MatPaper, MatBill, MatDesk, MatDo). Every app signs its
 devices in here and keeps its data the same on every PC and Mac of an account. Two kinds of apps:
 
 - **Apps with a module** (`src/Apps/*`, an `ICloudModule`): their own tables, their own API for their devices and their own pages in the browser.
@@ -81,7 +81,7 @@ plain JavaScript, Docker-first.
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.27.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.28.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
@@ -98,7 +98,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             AccountService, DeviceService (devices per app, the token), DeviceLinkService (the sign-in in the browser), AppService (which
                             apps are on, usage, delete an app's data), SyncService (the general sync), Revisions (+ RevisionSignals: streams per app and
                             account, advisory locks, long polls), SystemService (public address, numbers, housekeeping), Passwords, Actor/Outcome,
-                            StoreTicketService (the ticket of ThixLauncher for the store on thixapps.de: a compact JWS, ES256, iss = MAT_PUBLIC_URL else the
+                            StoreTicketService (the ticket of MatLauncher for the store on thixapps.de: a compact JWS, ES256, iss = MAT_PUBLIC_URL else the
                             public address – never the request's –, https only (else 503), sub = <installation>:<user id>, 5 minutes; only a launcher
                             device; the JWKS; for /Admin/Store the keys, the entry for the store {issuer, keys} and the rotation, administrators only),
                             StoreSigningKeys (singleton like CalendarKeys: one SystemSetting per key "Store.SigningKey.<kid>" {state next|active|retired,
@@ -106,7 +106,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             installation id "Store.Installation"; an active key made at the first need under a lock; one that cannot be read is
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
-                            See ThixLauncher docs/PERSONAL-APPS.md §4 and §8.
+                            See MatLauncher docs/PERSONAL-APPS.md §4 and §8.
                             MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
                             Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
                             the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,

@@ -42,7 +42,7 @@ public static class AppBrands
         [CloudApps.Calc] = new(CloudApps.Calc, "ThixCalc", "Thix", "thixcalc", "/img/apps/thixcalc.svg", "/img/apps/thixcalc-small.svg", "/img/apps/thixcalc-256.png", "/img/apps/thixcalc-512.png"),
         [CloudApps.Show] = new(CloudApps.Show, "ThixShow", "Thix", "thixshow", "/img/apps/thixshow.svg", "/img/apps/thixshow-small.svg", "/img/apps/thixshow-256.png", "/img/apps/thixshow-512.png"),
         [CloudApps.Tunnel] = new(CloudApps.Tunnel, "ThixTunnel", "Thix", "thixtunnel", "/img/apps/thixtunnel.svg", "/img/apps/thixtunnel.svg", null, null),
-        [CloudApps.Launcher] = new(CloudApps.Launcher, "ThixLauncher", "Thix", "thixlauncher", "/img/apps/thixlauncher.svg", "/img/apps/thixlauncher.svg", null, null),
+        [CloudApps.Launcher] = new(CloudApps.Launcher, "MatLauncher", "Mat", "matlauncher", "/img/apps/matlauncher.svg", "/img/apps/matlauncher.svg", null, null),
         [CloudApps.Fred] = new(CloudApps.Fred, "ThixFred", "Thix", "thixfred", "/img/apps/thixfred.svg", "/img/apps/thixfred-small.svg", "/img/apps/thixfred-256.png", "/img/apps/thixfred-512.png"),
         [CloudApps.Contacts] = new(CloudApps.Contacts, "ThixContacts", "Thix", "thixcontacts", "/img/apps/thixcontacts.svg", "/img/apps/thixcontacts-small.svg", "/img/apps/thixcontacts-256.png", "/img/apps/thixcontacts-512.png"),
         [CloudApps.Mail] = new(CloudApps.Mail, "ThixMail", "Thix", "thixmail", "/img/apps/thixmail.svg", "/img/apps/thixmail-small.svg", "/img/apps/thixmail-256.png", "/img/apps/thixmail-512.png"),

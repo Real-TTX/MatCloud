@@ -21,7 +21,7 @@ public enum StoreKeyState
 
 /// <summary>
 /// One signing key of the store tickets as it is stored: one <see cref="SystemSetting"/> per key under <c>Store.SigningKey.&lt;kid&gt;</c>, the value
-/// <c>{ "state", "createdAt", "retiredAt"?, "x", "y", "privateKey"? }</c> (ThixLauncher docs/PERSONAL-APPS.md §4.2). <see cref="PrivateKey"/> is the
+/// <c>{ "state", "createdAt", "retiredAt"?, "x", "y", "privateKey"? }</c> (MatLauncher docs/PERSONAL-APPS.md §4.2). <see cref="PrivateKey"/> is the
 /// PKCS#8 of the key, protected with Data Protection, Base64; a retired key has none.
 /// </summary>
 public sealed record StoreSigningKey(string Kid, StoreKeyState State, DateTimeOffset CreatedAt, DateTimeOffset? RetiredAt, string X, string Y, string? PrivateKey)
@@ -149,7 +149,7 @@ public static class StoreJwk
 
     /// <summary>
     /// At most this many keys are published: the store refuses an entry with more – and with it its whole setting "Vertrauenswürdige MatClouds"
-    /// (thix-store, ThixLauncher docs/PERSONAL-APPS.md §5.1). <see cref="StoreSigningKeys.Prepared"/> refuses a key beyond it; should there still be
+    /// (thix-store, MatLauncher docs/PERSONAL-APPS.md §5.1). <see cref="StoreSigningKeys.Prepared"/> refuses a key beyond it; should there still be
     /// more (keys made anew), the oldest retired ones are left out.
     /// </summary>
     public const int MaxKeys = 5;

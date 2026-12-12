@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MatCloud.Tests;
 
-/// <summary>The ticket of ThixLauncher for the store of the Thix apps (contract 1.16.0): format, keys, rotation – without a database.</summary>
+/// <summary>The ticket of MatLauncher for the store of the Thix apps (contract 1.16.0): format, keys, rotation – without a database.</summary>
 public sealed class StoreTicketUnitTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
@@ -443,7 +443,7 @@ public sealed class StoreTicketTests
 
         // the client of the contract asks the same
         var login = await TestApp.DeviceAsync(app, CloudApps.Launcher, "ANNA-MAC");
-        var client = new MatCloudClient(app.Server.BaseAddress.ToString(), login.Login.Token, "ThixLauncher/0.1.42 (windows)", app.Server.CreateHandler());
+        var client = new MatCloudClient(app.Server.BaseAddress.ToString(), login.Login.Token, "MatLauncher/0.1.42 (windows)", app.Server.CreateHandler());
         var again = await client.RequestStoreTicketAsync(new StoreTicketRequest(StoreContract.Audience), CancellationToken.None);
         Assert.Equal(claims.GetProperty("sub").GetString(), JsonDocument.Parse(StoreTicketUnitTests.Text(again.Ticket.Split('.')[1])).RootElement.GetProperty("sub").GetString());
     }

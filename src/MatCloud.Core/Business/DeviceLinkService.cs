@@ -18,7 +18,7 @@ public sealed record DeviceLinkView(string Code, string App, string DeviceName, 
 /// The sign-in of a device in the browser (like the device flow of OAuth): the device asks for a code (<see cref="StartAsync"/>), shows it and opens
 /// the page Connect; the person signs in there (with a password or through MatIdentity), compares the code and confirms it (<see cref="ApproveAsync"/>);
 /// the device asks every few seconds (<see cref="PollAsync"/>) and gets its token once. A code lives ten minutes and works once.
-/// ThixLauncher skips the browser for the apps it installs (<see cref="HandOffAsync"/>): a sign-in confirmed by its device, fetched by the app with
+/// MatLauncher skips the browser for the apps it installs (<see cref="HandOffAsync"/>): a sign-in confirmed by its device, fetched by the app with
 /// the same poll.
 /// </summary>
 public static class DeviceLinkService
@@ -26,7 +26,7 @@ public static class DeviceLinkService
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
     public const int PollSeconds = 2;
 
-    /// <summary>How long the sign-in ThixLauncher leaves for an app waits for the app's first start.</summary>
+    /// <summary>How long the sign-in MatLauncher leaves for an app waits for the app's first start.</summary>
     public static readonly TimeSpan HandoffLifetime = TimeSpan.FromDays(1);
 
     /// <summary>The letters of a code: no 0/O, 1/I/L, 5/S, 8/B, 2/Z that look alike.</summary>
@@ -177,9 +177,9 @@ public static class DeviceLinkService
     }
 
     /// <summary>
-    /// ThixLauncher hands its sign-in to an app it installs on its computer: a sign-in for the app, confirmed for the launcher's account, with the
+    /// MatLauncher hands its sign-in to an app it installs on its computer: a sign-in for the app, confirmed for the launcher's account, with the
     /// launcher's device name and platform. The app fetches it once with <see cref="PollAsync"/> within <see cref="HandoffLifetime"/>; its device
-    /// is made only then. Only a device of ThixLauncher may do this, and only for another app that is switched on.
+    /// is made only then. Only a device of MatLauncher may do this, and only for another app that is switched on.
     /// </summary>
     public static async Task<Outcome<DeviceHandoffStart>> HandOffAsync(AppDbContext db, Actor actor, DeviceHandoffRequest? request, string? ipAddress, CancellationToken ct = default)
     {
@@ -236,7 +236,7 @@ public static class DeviceLinkService
         return Outcome<DeviceHandoffStart>.Success(new DeviceHandoffStart(link.Token.ToString("D"), (int)HandoffLifetime.TotalSeconds));
     }
 
-    /// <summary>The app fetches the sign-in ThixLauncher left for it: its device is made now (the account still active, the app still on).</summary>
+    /// <summary>The app fetches the sign-in MatLauncher left for it: its device is made now (the account still active, the app still on).</summary>
     private static async Task<DeviceLinkPollResponse> FetchHandoffAsync(AppDbContext db, DeviceLink link, string serverVersion, CancellationToken ct)
     {
         // claimed in one statement: two polls at the same moment make one device

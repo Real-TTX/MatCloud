@@ -30,7 +30,7 @@ public static class CloudContract
     public const string DeviceLinkPoll = "/api/v1/devices/link/poll";
 
     /// <summary>
-    /// POST (only a device of <see cref="CloudApps.Launcher"/>): ThixLauncher hands its sign-in to an app it installs on its computer
+    /// POST (only a device of <see cref="CloudApps.Launcher"/>): MatLauncher hands its sign-in to an app it installs on its computer
     /// (<see cref="DeviceHandoffRequest"/> → <see cref="DeviceHandoffStart"/>; the hand-over goes through <see cref="CloudHandoff"/>).
     /// </summary>
     public const string DeviceHandoff = "/api/v1/devices/handoff";
@@ -160,7 +160,7 @@ public static class CloudApps
         new(Calc, "ThixCalc", "Tabellenkalkulation: Arbeitsmappen in der Ablage öffnen und speichern"),
         new(Show, "ThixShow", "Präsentationen: Foliensätze in der Ablage öffnen und speichern"),
         new(Tunnel, "ThixTunnel", "Verbindungen und Profile auf allen Geräten"),
-        new(Launcher, "ThixLauncher", "Die Thix-Apps und ihre Einstellungen"),
+        new(Launcher, "MatLauncher", "Die Mat- und Thix-Apps und ihre Einstellungen"),
         new(Fred, "ThixFred", "Der Launcher: Einstellungen, Themes, Websuchen, Skripte und Plugins"),
         new(Contacts, "ThixContacts", "Kontakte und Kontaktgruppen auf allen Geräten und im Browser"),
         new(Mail, "ThixMail", "E-Mail: Konten-Einstellungen, Kontakte und Kalender aus der Cloud"),

@@ -1,6 +1,6 @@
 # MatCloud
 
-> MatCloud is the self-hosted cloud of the Thix apps (desktop apps for Windows and macOS: ThixClip, ThixNote, ThixCalendar, ThixTunnel, ThixLauncher). It keeps the data of an account the same on every PC and Mac: apps with a module have their own pages here (ThixClip: the clipboard history, searchable, also the text recognised in pictures), every other app keeps its data in the general sync. It is an app of the Mat family (MatPlatform contract 2, optional sign-in through MatIdentity).
+> MatCloud is the self-hosted cloud of the Thix apps (desktop apps for Windows and macOS: ThixClip, ThixNote, ThixCalendar, ThixTunnel, MatLauncher). It keeps the data of an account the same on every PC and Mac: apps with a module have their own pages here (ThixClip: the clipboard history, searchable, also the text recognised in pictures), every other app keeps its data in the general sync. It is an app of the Mat family (MatPlatform contract 2, optional sign-in through MatIdentity).
 
 Every page needs an account; the content is private to its owner (administrators do not see the data of others). There is no public content to index. The interface is German.
 

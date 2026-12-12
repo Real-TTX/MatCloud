@@ -12,7 +12,7 @@
    The other Thix apps for their cards. */
 [data-app="thixclip"] { --mat-app-accent: #c026d3; }
 [data-app="thixcalendar"] { --mat-app-accent: #ae410c; }
-[data-app="thixlauncher"] { --mat-app-accent: #2f6fed; }
+[data-app="matlauncher"] { --mat-app-accent: #2f6fed; }
 [data-app="thixtunnel"] { --mat-app-accent: #4338ca; }
 [data-app="thixfred"] { --mat-app-accent: #5b33f0; }
 [data-app="thixnote"] { --mat-app-accent: #8c5f08; }

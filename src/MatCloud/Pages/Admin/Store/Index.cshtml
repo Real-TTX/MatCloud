@@ -3,7 +3,7 @@
 @using MatCloud.Contract.Store
 @{
     ViewData["Title"] = "Store";
-    ViewData["PageSub"] = "Die Anmeldung von ThixLauncher am Store der Thix-Apps (thixapps.de) für persönliche Apps.";
+    ViewData["PageSub"] = "Die Anmeldung von MatLauncher am Store der Thix-Apps (thixapps.de) für persönliche Apps.";
     ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", "/Admin"), ("Store", null) };
     var k = Model.Keys;
     static string StateText(StoreKeyInfo key) => key.State switch
@@ -23,7 +23,7 @@
     };
 }
 
-<p>Der Store auf thixapps.de prüft mit diesem Schlüssel, wer im ThixLauncher angemeldet ist. Den Eintrag für den Store in die Einstellung ‚Vertrauenswürdige MatClouds‘ des Plugins Thix-Store kopieren.</p>
+<p>Der Store auf thixapps.de prüft mit diesem Schlüssel, wer im MatLauncher angemeldet ist. Den Eintrag für den Store in die Einstellung ‚Vertrauenswürdige MatClouds‘ des Plugins Thix-Store kopieren.</p>
 
 @if (k.ActiveUnreadable)
 {

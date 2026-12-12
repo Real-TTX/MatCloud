@@ -24,10 +24,10 @@ public sealed record StoreKeyInfo(string Kid, StoreKeyState State, DateTimeOffse
 public sealed record StoreKeyOverview(IReadOnlyList<StoreKeyInfo> Keys, bool CanPrepare, bool CanActivate, bool CanRemoveRetired, bool ActiveUnreadable);
 
 /// <summary>
-/// The sign-in of ThixLauncher at the store of the Thix apps (thixapps.de, <see cref="StoreContract"/>): MatCloud vouches for the account of a launcher
+/// The sign-in of MatLauncher at the store of the Thix apps (thixapps.de, <see cref="StoreContract"/>): MatCloud vouches for the account of a launcher
 /// device with a ticket – a compact JWS with ES256, five minutes valid – that the store checks with the public key of this MatCloud (the entry for
 /// the store, <see cref="StoreEntryAsync"/>). The store never sees a device token. Tickets and private keys are never logged.
-/// See ThixLauncher docs/PERSONAL-APPS.md §4 and §8.
+/// See MatLauncher docs/PERSONAL-APPS.md §4 and §8.
 /// </summary>
 public static class StoreTicketService
 {
@@ -43,7 +43,7 @@ public static class StoreTicketService
     public const string NoPublicUrlText = "Für persönliche Apps braucht die MatCloud eine öffentliche Adresse (Administration › System).";
     public const string HttpPublicUrlText = "Für persönliche Apps braucht die MatCloud eine öffentliche Adresse mit https:// (Administration › System).";
     public const string UnknownStoreText = "Diesen Store kennt die MatCloud nicht.";
-    public const string OnlyLauncherText = "Nur ThixLauncher holt Anmeldungen für den Store.";
+    public const string OnlyLauncherText = "Nur MatLauncher holt Anmeldungen für den Store.";
     public const string UnreadableKeyText = "Der Signaturschlüssel der MatCloud lässt sich gerade nicht lesen. Bitte später noch einmal versuchen oder die Administration fragen.";
 
     /// <summary>The field of an outcome while the active signing key cannot be read (the route answers 503, like <see cref="IssuerField"/>).</summary>

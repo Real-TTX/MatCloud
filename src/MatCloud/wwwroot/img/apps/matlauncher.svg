@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!-- ThixLauncher: ein Raster aus vier Kacheln, die vierte hebt sich ab und startet (Play-Zeichen). Icon system (Matthix.Apps proposals/icon-system): main colour #2F6FED. -->
+  <!-- MatLauncher: ein Raster aus vier Kacheln, die vierte hebt sich ab und startet (Play-Zeichen). Icon system (Matthix.Apps proposals/icon-system): main colour #2F6FED. -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
       <stop offset="0" stop-color="#5FA4FF"/>

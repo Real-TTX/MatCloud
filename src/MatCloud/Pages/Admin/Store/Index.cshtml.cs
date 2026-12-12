@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace MatCloud.Pages.Admin.Store;
 
 /// <summary>
-/// The store of the Thix apps (administrators only): the issuer of the tickets of ThixLauncher, the entry for the store (issuer + public keys, to copy
-/// into the setting "Vertrauenswürdige MatClouds" of thix-store) and the signing keys with their rotation (ThixLauncher docs/PERSONAL-APPS.md §4.4, §8.3).
+/// The store of the Thix apps (administrators only): the issuer of the tickets of MatLauncher, the entry for the store (issuer + public keys, to copy
+/// into the setting "Vertrauenswürdige MatClouds" of thix-store) and the signing keys with their rotation (MatLauncher docs/PERSONAL-APPS.md §4.4, §8.3).
 /// </summary>
 public sealed class IndexModel(MatPlatformSettings platform, StoreSigningKeys keys) : AppPageModel
 {

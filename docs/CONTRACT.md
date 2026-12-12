@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today MatLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**, the display name MatLauncher of `launcher` (ThixLauncher was renamed on 12.12.2026, the id stays) with **1.28.0**.
 
 ## Rules
 
@@ -39,9 +39,9 @@ the store ticket landed first as 1.16.0 (already copied into ThixLauncher), and 
 | `POST /api/v1/devices/logout` | ends the token (204) |
 | `GET /api/v1/account` | `AccountInfo { userName, displayName, deviceName, app, serverVersion }` |
 
-### The hand-over of ThixLauncher
+### The hand-over of MatLauncher
 
-ThixLauncher signs in once; every app it installs is signed in too, without a browser:
+MatLauncher signs in once; every app it installs is signed in too, without a browser:
 
 1. Before it runs the app's setup, the launcher asks `POST /api/v1/devices/handoff` and leaves the answer for the app with
    `CloudHandoff.Write(app, new DeviceHandoff(serverUrl, pollToken, userName, expiresAt))`: one file per app in the local application data of the
@@ -55,14 +55,14 @@ ThixLauncher signs in once; every app it installs is signed in too, without a br
 
 ## Der Store der Thix-Apps (contract 1.16.0)
 
-The store of the Thix apps on thixapps.de (the MatCMS plugin thix-store) offers **personal apps** to signed-in accounts of ThixLauncher. It must know
+The store of the Thix apps on thixapps.de (the MatCMS plugin thix-store) offers **personal apps** to signed-in accounts of MatLauncher. It must know
 **who** is signed in, but never sees a device token: MatCloud vouches for the account with a short **ticket** that the store checks with MatCloud's
-public key. MatCloud knows nothing of apps, grants or GitHub. The binding description of all three parts is ThixLauncher `docs/PERSONAL-APPS.md`
+public key. MatCloud knows nothing of apps, grants or GitHub. The binding description of all three parts is MatLauncher `docs/PERSONAL-APPS.md`
 (§4 ticket, §8 MatCloud); types in `Store/StoreContract.cs`, the call in `Store/MatCloudClient.Store.cs`.
 
 | Route | What |
 |---|---|
-| `POST /api/v1/store/ticket` | only a device of `launcher`: `StoreTicketRequest { audience: "thixapps-store" }` → `StoreTicket { ticket, expiresAt, issuer }` (`Cache-Control: no-store`). 400 (`field` = `audience`) "Diesen Store kennt die MatCloud nicht." for another audience; 401 as every device route; 403 "Nur ThixLauncher holt Anmeldungen für den Store." for a device of another app, 403 while `launcher` is switched off; 503 "Für persönliche Apps braucht die MatCloud eine öffentliche Adresse (Administration › System)." without a public address, and "… eine öffentliche Adresse mit https:// …" for an `http://` one, "Der Signaturschlüssel der MatCloud lässt sich gerade nicht lesen. …" while the active key cannot be read; 429 "Zu viele Anfragen an die MatCloud. Bitte in einer Minute noch einmal versuchen." above 30 a minute per address. |
+| `POST /api/v1/store/ticket` | only a device of `launcher`: `StoreTicketRequest { audience: "thixapps-store" }` → `StoreTicket { ticket, expiresAt, issuer }` (`Cache-Control: no-store`). 400 (`field` = `audience`) "Diesen Store kennt die MatCloud nicht." for another audience; 401 as every device route; 403 "Nur MatLauncher holt Anmeldungen für den Store." for a device of another app, 403 while `launcher` is switched off; 503 "Für persönliche Apps braucht die MatCloud eine öffentliche Adresse (Administration › System)." without a public address, and "… eine öffentliche Adresse mit https:// …" for an `http://` one, "Der Signaturschlüssel der MatCloud lässt sich gerade nicht lesen. …" while the active key cannot be read; 429 "Zu viele Anfragen an die MatCloud. Bitte in einer Minute noch einmal versuchen." above 30 a minute per address. |
 | `GET /.well-known/jwks.json` | anonymous, without the protocol header, `Cache-Control: public, max-age=300`: `{"keys":[{"kty":"EC","crv":"P-256","x","y","kid","use":"sig","alg":"ES256"}]}` – every key that is prepared, active or retired (at most 5: the active, the prepared, then the retired ones retired last), never a private part. Answers also before the setup and during a forced password change. |
 
 **The ticket** is a compact JWS (RFC 7515), ES256 (ECDSA P-256, SHA-256), every part base64url without padding, the signature `r‖s` (IEEE P1363,

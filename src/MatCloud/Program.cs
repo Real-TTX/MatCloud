@@ -131,7 +131,7 @@ builder.Services.AddRazorPages(options =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
 
-// The sign-in (browser and devices): 10 attempts a minute per address; the tickets of ThixLauncher for the store: 30 a minute per address.
+// The sign-in (browser and devices): 10 attempts a minute per address; the tickets of MatLauncher for the store: 30 a minute per address.
 // An API caller gets the error as JSON, with the message of its route.
 builder.Services.AddRateLimiter(o =>
 {

@@ -40,7 +40,7 @@ public static class DeviceEndpoints
             Answer(await DeviceLinkService.HandOffAsync(db, ActorOf(http), request, ClientAddress(http), http.RequestAborted)));
         device.MapGet(CloudContract.Account,async (HttpContext http, AppDbContext db) => Answer(await AccountService.InfoAsync(db, ActorOf(http), ServerVersion)));
 
-        // The ticket of ThixLauncher for the store of the Thix apps (contract 1.16.0), and the public keys that check it (anonymous, no protocol header).
+        // The ticket of MatLauncher for the store of the Thix apps (contract 1.16.0), and the public keys that check it (anonymous, no protocol header).
         device.MapPost(StoreContract.Ticket, StoreTicketAsync).RequireRateLimiting(StoreTicketService.RateLimitPolicy);
         app.MapGet(StoreContract.Keys, async (HttpContext http, AppDbContext db) =>
         {
