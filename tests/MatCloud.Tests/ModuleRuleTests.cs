@@ -55,7 +55,9 @@ public sealed partial class ModuleRuleTests
         var allowed = BuiltIn.Select(m => $@"..\Apps\{m}\{m}.csproj").Append(@"..\MatCloud.Core\MatCloud.Core.csproj").ToHashSet();
         Assert.All(projects, p => Assert.Contains(p, allowed));
 
-        var folders = Directory.GetDirectories(Path.Combine(Root, "src", "Apps")).Select(Path.GetFileName).ToList();
+        // a folder with a project (a module that moved out may leave bin/obj behind on a computer)
+        var folders = Directory.GetDirectories(Path.Combine(Root, "src", "Apps")).Where(d => Directory.EnumerateFiles(d, "*.csproj").Any())
+            .Select(Path.GetFileName).ToList();
         Assert.All(folders, f => Assert.Contains(f, BuiltIn));
     }
 
