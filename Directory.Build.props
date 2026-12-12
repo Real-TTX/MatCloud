@@ -54,7 +54,7 @@
     the records and the rules of an app exist once, in the app's repository, and every module takes them by version. Raise a version to take a new one.
   -->
   <PropertyGroup>
-    <MatDoDomainVersion>1.1.0</MatDoDomainVersion>
+    <MatDoDomainVersion>1.2.0</MatDoDomainVersion>
     <ThixCalendarDomainVersion>1.0.0</ThixCalendarDomainVersion>
     <ThixContactsDomainVersion>1.0.0</ThixContactsDomainVersion>
     <ThixNoteDomainVersion>1.0.0</ThixNoteDomainVersion>
