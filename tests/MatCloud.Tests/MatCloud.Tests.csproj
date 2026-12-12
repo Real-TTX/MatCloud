@@ -20,6 +20,8 @@
   <ItemGroup>
     <!-- the shared fixtures of vCard and CSV (the same files are in ThixOffice's tests/ThixOffice.Pim.Tests) -->
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the fixtures of the package ThixNote.Domain, from the restored package (NoteCryptFixtureTests) -->
+    <None Include="$(NuGetPackageRoot)thixnote.domain/$(ThixNoteDomainVersion)/fixtures/*.json" Link="Fixtures/Note/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

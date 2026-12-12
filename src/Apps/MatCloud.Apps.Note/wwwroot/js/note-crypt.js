@@ -1,6 +1,5 @@
 /* MatCloud, ThixNote: a protected note (.txts) is opened and saved ONLY in the browser; the password and the text never go to the server.
-   The format is ThixNote's (NoteEncryption): "QNSEC1" | iterations (int32, little endian) | salt (16) | nonce (12) | tag (16) | ciphertext.
-   Key: PBKDF2-SHA256 of the password (UTF-8) with the salt and the iterations, 32 bytes. Cipher: AES-256-GCM with the nonce, the magic as additional data.
+   The format is ThixNote's (ThixNote.Domain NoteEncryption): note-crypt-core.js reads and writes it (loaded before this file).
    Saving keeps the salt and the iterations (the same password), takes a fresh nonce, and decrypts the result once more before it is sent. */
 (function () {
   'use strict';
@@ -8,8 +7,6 @@
   var root = document.querySelector('[data-note-crypt]');
   if (!root) { return; }
 
-  var MAGIC = new TextEncoder().encode('QNSEC1');
-  var HEADER = MAGIC.length + 4 + 16 + 12 + 16;
   var unlockForm = root.querySelector('[data-note-unlock]');
   var editor = root.querySelector('[data-note-editor]');
   var password = root.querySelector('[data-note-password]');
@@ -18,68 +15,8 @@
   var bytesField = root.querySelector('[data-note-bytes]');
   var state = null; // { key, iterations, salt } after the unlock
 
-  function fromBase64(text) {
-    var raw = atob(text);
-    var bytes = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
-    return bytes;
-  }
-
-  function toBase64(bytes) {
-    var raw = '';
-    for (var i = 0; i < bytes.length; i += 0x8000) { raw += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); }
-    return btoa(raw);
-  }
-
-  function parse(bytes) {
-    if (bytes.length < HEADER) { throw new Error('format'); }
-    for (var i = 0; i < MAGIC.length; i++) { if (bytes[i] !== MAGIC[i]) { throw new Error('format'); } }
-    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    var offset = MAGIC.length;
-    var iterations = view.getInt32(offset, true); offset += 4;
-    var salt = bytes.slice(offset, offset + 16); offset += 16;
-    var nonce = bytes.slice(offset, offset + 12); offset += 12;
-    var tag = bytes.slice(offset, offset + 16); offset += 16;
-    var cipher = bytes.slice(offset);
-    if (iterations <= 0) { throw new Error('format'); }
-    return { iterations: iterations, salt: salt, nonce: nonce, tag: tag, cipher: cipher };
-  }
-
-  function deriveKey(secret, salt, iterations) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']).then(function (base) {
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, base,
-        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
-  }
-
-  function decrypt(key, file) {
-    // WebCrypto wants the tag after the ciphertext
-    var data = new Uint8Array(file.cipher.length + file.tag.length);
-    data.set(file.cipher, 0);
-    data.set(file.tag, file.cipher.length);
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: file.nonce, additionalData: MAGIC, tagLength: 128 }, key, data)
-      .then(function (result) { return new TextDecoder('utf-8', { fatal: true }).decode(result); });
-  }
-
-  function encrypt(key, iterations, salt, text) {
-    var nonce = crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: MAGIC, tagLength: 128 }, key, new TextEncoder().encode(text))
-      .then(function (result) {
-        var sealed = new Uint8Array(result);
-        var cipher = sealed.subarray(0, sealed.length - 16);
-        var tag = sealed.subarray(sealed.length - 16);
-        var file = new Uint8Array(HEADER + cipher.length);
-        var view = new DataView(file.buffer);
-        var offset = 0;
-        file.set(MAGIC, offset); offset += MAGIC.length;
-        view.setInt32(offset, iterations, true); offset += 4;
-        file.set(salt, offset); offset += 16;
-        file.set(nonce, offset); offset += 12;
-        file.set(tag, offset); offset += 16;
-        file.set(cipher, offset);
-        return file;
-      });
-  }
+  var core = window.NoteCryptCore;
+  var fromBase64 = core.fromBase64, toBase64 = core.toBase64, parse = core.parse, deriveKey = core.deriveKey, decrypt = core.decrypt, encrypt = core.encrypt;
 
   function showError(text) {
     error.textContent = text;

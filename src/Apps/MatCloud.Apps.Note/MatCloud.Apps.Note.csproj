@@ -3,7 +3,10 @@
   <!--
     The ThixNote module of MatCloud: the notes of an account in the browser. ThixNote keeps its notes in the general sync (app note, collections
     "notes" and "folders"); this module is a web client of the same items (UsesGeneralSync): its pages list, show, write, rename, move and delete them, and
-    the devices see every change. A protected note (.txts) is decrypted and encrypted only in the browser (WebCrypto); the server never sees its text.
+    the devices see every change. A protected note (.txts) is decrypted and encrypted only in the browser (WebCrypto, note-crypt-core.js); the server never
+    sees its text. The items (NoteData, their JSON and hash) and the format of a protected note are ThixNote's domain package ThixNote.Domain
+    (ThixNote src/ThixNote.Domain, NuGet from GitHub Packages, MatDesign docs/DOMAIN-PACKAGES.md; version ThixNoteDomainVersion in Directory.Build.props);
+    the browser code passes its fixtures (MatCloud.Tests NoteCryptFixtureTests).
   -->
   <PropertyGroup>
     <RootNamespace>MatCloud.Apps.Note</RootNamespace>
@@ -23,6 +26,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\MatCloud.Core\MatCloud.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ThixNote.Domain" Version="$(ThixNoteDomainVersion)" />
+    <Using Include="ThixNote.Domain" />
   </ItemGroup>
 
   <ItemGroup>

@@ -46,17 +46,8 @@ public sealed record NoteListResult(IReadOnlyList<NoteItem> Items, int Total, IR
 public sealed record NoteInput(string? Key, string Title, string Folder, NoteKind Kind, string Content, string? BaseHash);
 
 /// <summary>
-/// The data of a note in the general sync, exactly as ThixNote writes it: the path and the text, or the encrypted bytes (base64).
-/// <see cref="Unprotected"/> (<c>"unprotected": true</c>) is set by ThixNote only on the one push of a deliberate "Schutz aufheben" of a protected note:
-/// without it the cloud does not let a protected note become plain text (<see cref="NoteService.AcceptsChange"/>). The cloud keeps it on the note while
-/// the note stays plain (<see cref="NoteService.CarryUnprotectedMarker"/>), so a device that was away still sees it. Left out otherwise (older clients
-/// ignore it).
-/// </summary>
-internal sealed record NoteData(string Path, string? Content = null, string? Bytes = null, bool? Unprotected = null);
-
-/// <summary>
 /// The notes of ThixNote in the browser. ThixNote keeps every note as an item of the general sync (app <c>note</c>, collection <c>notes</c>, key = a GUID,
-/// data = <see cref="NoteData"/>, hash = SHA-256 hex of the UTF-8 text or of the encrypted bytes) and every folder as an item of <c>folders</c> (key = its
+/// data = <see cref="NoteData"/> of the package ThixNote.Domain, hash = SHA-256 hex of the UTF-8 text or of the encrypted bytes) and every folder as an item of <c>folders</c> (key = its
 /// path). These functions read and write the same items through <see cref="SyncService"/>, so every device of ThixNote sees a change of the browser at
 /// once, and the rules are the same (the last change wins; a device that changed the note too keeps a conflict copy). Only the browser of the account
 /// uses them; a protected note is never decrypted here: the browser sends its new encrypted bytes.
@@ -64,8 +55,8 @@ internal sealed record NoteData(string Path, string? Content = null, string? Byt
 public static class NoteService
 {
     public const string App = CloudApps.Note;
-    public const string NotesCollection = "notes";
-    public const string FoldersCollection = "folders";
+    public const string NotesCollection = NoteItems.NotesCollection;
+    public const string FoldersCollection = NoteItems.FoldersCollection;
     public const int MaxTitleLength = 200;
 
     /// <summary>The longest text: what fits into one item of the sync with its path and JSON around it.</summary>
@@ -278,7 +269,7 @@ public static class NoteService
         }
 
         var data = new NoteData(note.Path, null, Convert.ToBase64String(bytes));
-        if (JsonSerializer.Serialize(data, CloudContract.Json).Length > SyncContract.MaxDataLength)
+        if (NoteItems.Serialize(data).Length > SyncContract.MaxDataLength)
         {
             return Outcome.Fail("Die Notiz ist zu lang für die Cloud.", "Bytes");
         }
@@ -417,19 +408,7 @@ public static class NoteService
     /// <summary>The data of a note, or null when it is none (no JSON, another shape).</summary>
     private static NoteData? Parse(string? data)
     {
-        if (string.IsNullOrEmpty(data))
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<NoteData>(data, CloudContract.Json);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
+        return NoteItems.Parse(data);
     }
 
     // ---- helpers ----
@@ -494,7 +473,7 @@ public static class NoteService
         return clean.Length > 500 ? null : clean;
     }
 
-    internal static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    internal static string Hash(byte[] bytes) => NoteItems.HashOf(bytes);
 
     internal static NoteItem? ToItem(SyncItem row)
     {
@@ -506,7 +485,7 @@ public static class NoteService
         NoteData? data;
         try
         {
-            data = JsonSerializer.Deserialize<NoteData>(row.Data, CloudContract.Json);
+            data = NoteItems.Parse(row.Data) ?? throw new JsonException("no note");
         }
         catch (JsonException)
         {
@@ -532,7 +511,7 @@ public static class NoteService
 
         var dot = file.LastIndexOf('.');
         var title = dot > 0 ? file[..dot] : file;
-        var hash = row.ContentHash ?? (data.Bytes is not null ? Hash(Convert.FromBase64String(data.Bytes)) : Hash(Encoding.UTF8.GetBytes(data.Content!)));
+        var hash = row.ContentHash ?? NoteItems.HashOf(data);
         return new NoteItem(row.Key, path, title, folder, kind, data.Content, data.Bytes, hash, row.ClientUpdateDate, row.Source, row.Size);
     }
 
@@ -586,8 +565,8 @@ public static class NoteService
     {
         Collection = NotesCollection,
         Key = key,
-        Data = JsonSerializer.Serialize(data, CloudContract.Json),
-        ContentHash = data.Bytes is not null ? Hash(Convert.FromBase64String(data.Bytes)) : Hash(Encoding.UTF8.GetBytes(data.Content ?? string.Empty)),
+        Data = NoteItems.Serialize(data),
+        ContentHash = NoteItems.HashOf(data),
         UpdatedAt = DateTimeOffset.UtcNow,
     };
 

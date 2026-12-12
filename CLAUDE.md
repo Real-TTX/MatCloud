@@ -146,7 +146,7 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             Business/NoteMarkdown (Markdig without HTML, the first heading that repeats the title left out; plain lines for cards);
                             Pages/Note (Index: cards, View: the note as a page, Edit: the editor), Pages/Shared/_NoteMenu (folders); wwwroot/js
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
-                            before unsaved text is left), note-view.js (E edits), note-crypt.js ("QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM, checked before it is sent)
+                            before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
 src/Apps/MatCloud.Apps.Calendar (Razor class library) the module ThixCalendar: CalendarModule (UsesGeneralSync, the worker); Data/CalendarModel
                             (CalendarConnection: the protected sign-in, state, next sync); Business/ CalendarItems (the items of the app), CalendarCloudSync
                             (one account: token, calendars, events → cloud-* items, tombstones; let go when the account went back to the computers),
