@@ -74,7 +74,7 @@
   <PropertyGroup>
     <ThixContactsModuleVersion>1.0.4</ThixContactsModuleVersion>
     <!-- ThixCalendar (Real-TTX/ThixCalendar): ThixCalendar.Web + ThixCalendar.CloudModule, tag ThixCalendar.Module/v<version> -->
-    <ThixCalendarModuleVersion>1.1.0</ThixCalendarModuleVersion>
+    <ThixCalendarModuleVersion>1.2.0</ThixCalendarModuleVersion>
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
     <ThixClipModuleVersion>1.1.0</ThixClipModuleVersion>
   </PropertyGroup>
