@@ -1,0 +1,73 @@
+@page "/Do/Completed"
+@model MatCloud.Apps.Do.Pages.Do.CompletedModel
+@{
+    ViewData["Title"] = "Erledigt";
+    ViewData["PageSub"] = Model.Total == 1 ? "1 Mal abgehakt" : $"{Model.Total} Mal abgehakt – das Neueste zuerst.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Erledigt", null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        @if (Model.Total == 0)
+        {
+            <partial name="_Empty" model="@(new EmptyStateModel("check-circle", "Noch nichts erledigt", "Was du abhakst – hier, in MatDo auf dem PC, Mac oder iPhone –, steht hier mit Tag und Uhrzeit.", false))" />
+        }
+        @foreach (var day in Model.Entries.GroupBy(e => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(e.At, Dates.Zone).DateTime)))
+        {
+            var hid = "h-" + DoText.Iso(day.Key);
+            <section class="mc-do-group" aria-labelledby="@hid">
+                <div class="mc-do-group__head"><h2 class="mc-do-group__title" id="@hid">@DoText.DayHeading(day.Key, Model.Today)</h2></div>
+                <ul class="mat-itemlist mat-itemlist--lines-inset mc-do-tasks" aria-label="@DoText.Long(day.Key)">
+                    @foreach (var e in day)
+                    {
+                        var t = e.Task;
+                        var at = TimeZoneInfo.ConvertTime(e.At, Dates.Zone);
+                        <li class="mat-item mat-item--top mc-do-task is-done">
+                            <div class="mat-item__row">
+                                @if (e.CanReopen && !DoList.IsReadOnly(t))
+                                {
+                                    <form class="mc-do-task__check" method="post" action="/Do/Act?handler=Reopen" data-do-toggle>
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                                        <button type="submit" class="mc-do-check mc-do-check--p@(t.Priority) is-checked" aria-label="Wieder öffnen: @t.Content" title="Wieder öffnen">@Ui.Icon("check")</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="mc-do-task__check"><span class="mc-do-check mc-do-check--p@(t.Priority) is-checked mc-do-check--fixed" aria-hidden="true">@Ui.Icon("check")</span></span>
+                                }
+                                <a class="mat-item__main mc-do-task__main" href="/Do/Task?id=@t.Id">
+                                    <span class="mat-item__body">
+                                        <span class="mc-do-task__title">@t.Content</span>
+                                        <span class="mc-do-task__meta">
+                                            <span class="mc-do-meta">@Ui.Icon("check")@at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)@(e.Completion?.By is { Length: > 0 } by ? " · " + by : "")</span>
+                                            @if (e.Completion?.DueDate is { } was)
+                                            {
+                                                <span class="mc-do-meta">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")für @DoText.Short(was)</span>
+                                            }
+                                        </span>
+                                    </span>
+                                    <span class="mc-do-task__project"><span>@DoList.NameOf(e.Project)</span><span class="mc-do-dot @(e.Project.IsInbox ? "" : DoText.ColorClass(e.Project.Color))" aria-hidden="true">@Ui.Icon(e.Project.IsInbox ? "inbox" : "hash")</span></span>
+                                </a>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+    @if (Model.Pager.Pages > 1)
+    {
+        <partial name="_Pager" model="Model.Pager" />
+    }
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

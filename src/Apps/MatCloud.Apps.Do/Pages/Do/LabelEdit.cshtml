@@ -1,0 +1,34 @@
+@page "/Do/LabelEdit"
+@model MatCloud.Apps.Do.Pages.Do.LabelEditModel
+@{
+    var isNew = Model.Label is null;
+    var title = isNew ? "Neues Label" : Model.Label!.Name;
+    ViewData["Title"] = title;
+    ViewData["PageSub"] = "Ein Label deiner Cloud-Liste: in MatDo auf allen Geräten.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Labels", "/Do/Labels"), (title, null) };
+    ViewData["Width"] = "narrow";
+    var colors = DoText.Colors.Select(c => new Choice(c.Hex, c.Name)).ToList();
+    var readOnly = Model.Label is not null && DoList.IsReadOnly(Model.Label);
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<form class="mat-form" method="post" asp-route-id="@Model.Label?.Id" novalidate>
+    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <input type="hidden" name="Shown" value="@Model.Shown" />
+    <input type="hidden" name="ShownRevision" value="@Model.ShownRevision" />
+    <div class="mat-card">
+        <div class="mat-card__body mat-form">
+            <mc-field name="Name" label="Name" required value="@Model.Name" maxlength="60" msg-required="Bitte einen Namen eingeben." hint="Ein Wort – in der Schnelleingabe mit @@ davor." full autofocus="@isNew" />
+            <mc-field name="Color" label="Farbe" kind="select" value="@Model.Color" options="colors" />
+            <mc-field name="IsFavorite" label="Favorit (oben in der Liste)" kind="switch" value="@Model.IsFavorite" />
+        </div>
+    </div>
+    @if (!readOnly)
+    {
+        <mc-buttons save="@(isNew ? "Anlegen" : "Speichern")" back="@(isNew ? "/Do/Labels" : "/Do/Label?id=" + Model.Label!.Id)" delete-handler="@(isNew ? null : "Delete")"
+                    delete-confirm="Dieses Label löschen? Die Aufgaben bleiben, sie verlieren nur das Label – auch auf deinen Geräten." />
+    }
+</form>

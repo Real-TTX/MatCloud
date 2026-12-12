@@ -1,0 +1,86 @@
+@model MatCloud.Apps.Do.Pages.Do.DoTaskListModel
+@*
+    A list of tasks (MatDesign LIST-15: rows that are ticked off one by one), like MatDo's: the round check in the colour of the priority (a form: it works
+    without the script; do.js sends it in the background and lets the row go), the task as a link to its page (title, the first line of the description,
+    date or repetition, deadline, sub-tasks, comments, labels), the project at the right. A sub-task stands indented under its task (data-depth).
+*@
+@if (Model.Rows.Count == 0)
+{
+    if (Model.Empty is not null)
+    {
+        <p class="mc-do-empty-line">@Model.Empty</p>
+    }
+}
+else
+{
+    <ul class="mat-itemlist mat-itemlist--lines-inset mc-do-tasks" aria-label="@(Model.Label ?? "Aufgaben")">
+        @foreach (var r in Model.Rows)
+        {
+            var t = r.Task;
+            var desc = t.Description?.Split('\n', 2)[0].Trim();
+            var readOnly = DoList.IsReadOnly(t);
+            <li class="mat-item mat-item--top mc-do-task @(t.IsCompleted ? "is-done" : "")" data-task="@t.Id" data-depth="@Math.Min(r.Depth, 4)">
+                <div class="mat-item__row">
+                    <form class="mc-do-task__check" method="post" action="/Do/Act?handler=@(t.IsCompleted ? "Reopen" : "Complete")" data-do-toggle>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="mc-do-check mc-do-check--p@(t.Priority) @(t.IsCompleted ? "is-checked" : "")" disabled="@readOnly"
+                                aria-label="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt"): @t.Content" title="@(t.IsCompleted ? "Wieder öffnen" : "Erledigt")">@Ui.Icon("check")</button>
+                    </form>
+                    <a class="mat-item__main mc-do-task__main" href="/Do/Task?id=@t.Id">
+                        <span class="mat-item__body">
+                            <span class="mc-do-task__title">@t.Content</span>
+                            @if (!string.IsNullOrEmpty(desc))
+                            {
+                                <span class="mc-do-task__desc">@desc</span>
+                            }
+                            <span class="mc-do-task__meta">
+                                @if (t.DueDate is { } due && (Model.ShowDate || t.DueTime is not null || t.Recurrence is not null))
+                                {
+                                    <span class="mc-do-meta mc-do-due @(t.IsCompleted ? "" : DoText.DueClass(due, Model.Today))">@Ui.Icon(t.Recurrence is null ? "calendar" : "repeat")@(Model.ShowDate ? DoText.Due(due, t.DueTime, Model.Today) : t.DueTime is { } tm ? DoText.Time(tm) : DoText.Repeat(t.Recurrence))</span>
+                                }
+                                @if (t.DeadlineDate is { } dl)
+                                {
+                                    <span class="mc-do-meta @(dl < Model.Today && !t.IsCompleted ? "mc-do-due--overdue" : "")">@Ui.Icon("target")Frist @DoText.Relative(dl, Model.Today)</span>
+                                }
+                                @if (r.SubTasks > 0)
+                                {
+                                    <span class="mc-do-meta" title="Unteraufgaben erledigt">@Ui.Icon("list-tree")@r.SubTasksDone/@r.SubTasks</span>
+                                }
+                                @if (t.Comments.Count > 0)
+                                {
+                                    <span class="mc-do-meta" title="Kommentare">@Ui.Icon("message-square")@t.Comments.Count</span>
+                                }
+                                @foreach (var l in r.Labels)
+                                {
+                                    <span class="mc-do-meta mc-do-label @DoText.ColorClass(l.Color)">@Ui.Icon("tag")@l.Name</span>
+                                }
+                                @if (t.AssigneeName is not null)
+                                {
+                                    <span class="mc-do-meta">@Ui.Icon("user")@t.AssigneeName</span>
+                                }
+                            </span>
+                        </span>
+                        @if (Model.ShowProject)
+                        {
+                            <span class="mc-do-task__project"><span>@r.ProjectName</span><span class="mc-do-dot @(r.InInbox ? "" : DoText.ColorClass(r.Project.Color))" aria-hidden="true">@Ui.Icon(r.InInbox ? "inbox" : "hash")</span></span>
+                        }
+                    </a>
+                    @if (!t.IsCompleted && !readOnly && (t.DueDate is null || t.DueDate <= Model.Today))
+                    {
+                        <div class="mat-item__aside mc-do-task__aside">
+                            <form method="post" action="/Do/Act?handler=Due" data-do-quiet>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@t.Id" />
+                                <input type="hidden" name="day" value="tomorrow" />
+                                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="Auf morgen: @t.Content" data-tip="Auf morgen">@Ui.Icon("sun")</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}

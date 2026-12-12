@@ -1,0 +1,152 @@
+@page "/Do/Task"
+@model MatCloud.Apps.Do.Pages.Do.TaskModel
+@using MatCloud.Apps.Do.Pages.Do
+@{
+    var t = Model.Task;
+    var project = Model.List.ProjectOf(t);
+    ViewData["Title"] = t.Content;
+    ViewData["PageSub"] = t.IsCompleted
+        ? "Erledigt" + (t.CompletedAt is { } done ? " am " + Dates.Stamp(done.UtcDateTime) : "")
+        : DoList.NameOf(project) + (t.DueDate is { } due ? " · " + DoText.Due(due, t.DueTime, Model.Today) : "");
+    var crumbs = new List<(string, string?)> { ("Aufgaben", "/Do"), (DoList.NameOf(project), project.IsInbox ? "/Do/Inbox" : "/Do/Project?id=" + project.Id) };
+    crumbs.AddRange(Model.Parents.Select(p => (p.Content, (string?)("/Do/Task?id=" + p.Id))));
+    crumbs.Add((t.Content, null));
+    ViewData["Crumbs"] = crumbs;
+    ViewData["Width"] = "narrow";
+    var readOnly = DoList.IsReadOnly(t);
+    var places = new List<Choice>();
+    foreach (var p in Model.List.Targets.Concat(Model.List.Project(t.ProjectId) is { IsArchived: true } archived ? [archived] : []))
+    {
+        places.Add(new Choice(p.Id + "|", DoList.NameOf(p)));
+        places.AddRange(p.Sections.OrderBy(s => s.SortOrder).Select(s => new Choice(p.Id + "|" + s.Id, DoList.NameOf(p) + " / " + s.Name)));
+    }
+    var priorities = new List<Choice> { new("1", "Priorität 1"), new("2", "Priorität 2"), new("3", "Priorität 3"), new("4", "Keine") };
+    var repeats = DoText.RepeatChoices(t.DueDate, t.Recurrence).Select(c => new Choice(c.Value, c.Label)).ToList();
+    var back = project.IsInbox ? "/Do/Inbox" : "/Do/Project?id=" + project.Id;
+    if (Model.Parents.Count > 0)
+    {
+        back = "/Do/Task?id=" + Model.Parents[^1].Id;
+    }
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+@if (readOnly)
+{
+    <div class="mat-alert mat-alert--info" role="status">@Ui.Icon("info")<div>Diese Aufgabe hat eine neuere Version von MatDo geschrieben – hier kann sie nur gelesen werden.</div></div>
+}
+
+<div class="mc-do-taskhead">
+    <form method="post" action="/Do/Act?handler=@(t.IsCompleted ? "Reopen" : "Complete")">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@t.Id" />
+        <input type="hidden" name="ReturnUrl" value="/Do/Task?id=@t.Id" />
+        <button type="submit" class="mat-btn @(t.IsCompleted ? "mat-btn--secondary" : "mat-btn--primary")" disabled="@readOnly">@Ui.Icon(t.IsCompleted ? "refresh" : "check")<span>@(t.IsCompleted ? "Wieder öffnen" : t.IsRepeating ? "Erledigt – weiter zum nächsten Termin" : "Erledigt")</span></button>
+    </form>
+    @if (t.IsRepeating)
+    {
+        <span class="mc-do-meta">@Ui.Icon("repeat")@(t.RecurrenceText ?? DoText.Repeat(t.Recurrence))</span>
+    }
+</div>
+
+<form class="mat-form" method="post" asp-route-id="@t.Id" novalidate>
+    <partial name="_FormSummary" model="ViewData.ModelState" />
+    <input type="hidden" name="Shown" value="@Model.Shown" />
+    <input type="hidden" name="ShownRevision" value="@Model.ShownRevision" />
+    <div class="mat-card">
+        <div class="mat-card__body mat-form">
+            <mc-field name="TaskTitle" label="Aufgabe" required value="@Model.TaskTitle" maxlength="500" msg-required="Gib der Aufgabe einen Namen." full disabled="@readOnly" />
+            <mc-field name="Description" label="Beschreibung" kind="textarea" rows="3" value="@Model.Description" maxlength="10000" optional full disabled="@readOnly" />
+            <mc-field name="Place" label="Projekt und Abschnitt" kind="select" value="@Model.Place" options="places" disabled="@readOnly" />
+            <div class="mc-do-formrow">
+                <mc-field name="DueDate" label="Datum" kind="date" value="@Model.DueDate" optional disabled="@readOnly" />
+                <mc-field name="DueTime" label="Uhrzeit" kind="time" value="@Model.DueTime" optional disabled="@readOnly" />
+            </div>
+            <mc-field name="Recurrence" label="Wiederholung" kind="select" value="@Model.Recurrence" options="repeats" disabled="@readOnly" hint="Abgehakt springt die Aufgabe zum nächsten Termin." />
+            <mc-field name="DeadlineDate" label="Frist" kind="date" value="@Model.DeadlineDate" optional disabled="@readOnly" hint="Bis wann es spätestens fertig sein muss – auch wenn das Datum ein anderes ist." />
+            <mc-field name="Priority" label="Priorität" kind="radios" value="@Model.Priority" options="priorities" disabled="@readOnly" />
+            <fieldset class="mat-fieldset mc-do-labels">
+                <legend class="mat-label">Labels</legend>
+                @if (Model.List.Labels.Count == 0)
+                {
+                    <p class="mat-hint">Noch keine Labels – schreib sie mit @@ in die Schnelleingabe oder lege sie unter <a href="/Do/Labels">Labels</a> an.</p>
+                }
+                @foreach (var l in Model.List.SortedLabels)
+                {
+                    <label class="mat-check"><input type="checkbox" name="Labels" value="@l.Id" checked="@Model.Labels.Contains(l.Id)" disabled="@readOnly" /><span class="mat-check__text"><span class="mc-do-label @DoText.ColorClass(l.Color)">@Ui.Icon("tag")@l.Name</span></span></label>
+                }
+            </fieldset>
+        </div>
+    </div>
+    @if (!readOnly)
+    {
+        <mc-buttons save="Speichern" back="@back" delete-handler="Delete" delete-confirm="Diese Aufgabe mit ihren Unteraufgaben löschen? Das gilt auch auf deinen Geräten." />
+    }
+</form>
+
+<h2 class="mc-section-title">Unteraufgaben</h2>
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="sub">
+        <partial name="_DoTasks" model="@(new DoTaskListModel(Model.SubTasks, Model.Today, Model.ReturnUrl, ShowProject: false, Label: "Unteraufgaben", Empty: "Keine Unteraufgaben."))" />
+    </div>
+    @if (!readOnly)
+    {
+        <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-sub", Model.ReturnUrl, new QuickAddDefaults(ParentId: t.Id), AddLabel: "Unteraufgabe hinzufügen", Placeholder: "z. B. Angebote vergleichen morgen"))" />
+    }
+
+    <h2 class="mc-section-title">Kommentare</h2>
+    <div data-live-part="comments">
+        @if (t.Comments.Count == 0)
+        {
+            <p class="mc-do-empty-line">Noch keine Kommentare.</p>
+        }
+        else
+        {
+            <ul class="mc-do-comments" aria-label="Kommentare">
+                @foreach (var c in t.Comments.OrderBy(c => c.CreatedAt))
+                {
+                    <li class="mc-do-comment">
+                        <div class="mc-do-comment__head">
+                            <strong>@c.Author</strong>
+                            <span class="mc-do-muted">@Dates.Stamp(c.CreatedAt.UtcDateTime)</span>
+                            @if (!readOnly)
+                            {
+                                <form method="post" asp-page-handler="DeleteComment" asp-route-id="@t.Id" class="mc-do-comment__delete">
+                                    <input type="hidden" name="commentId" value="@c.Id" />
+                                    <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="Kommentar löschen" data-tip="Löschen" data-confirm="Diesen Kommentar löschen?">@Ui.Icon("trash")</button>
+                                </form>
+                            }
+                        </div>
+                        <p class="mc-do-comment__text">@c.Text</p>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    @if (!readOnly)
+    {
+        <form class="mat-form mc-do-comment-add" method="post" asp-page-handler="Comment" asp-route-id="@t.Id" novalidate>
+            <mc-field name="Comment" label="Neuer Kommentar" kind="textarea" rows="2" maxlength="10000" required msg-required="Schreib einen Kommentar." full />
+            <div class="mat-actions">
+                <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("message-square")<span>Kommentieren</span></button>
+            </div>
+        </form>
+    }
+
+    @if (t.Completions.Count > 0)
+    {
+        <h2 class="mc-section-title">Verlauf</h2>
+        <ul class="mc-do-history" aria-label="Verlauf">
+            @foreach (var c in t.Completions)
+            {
+                <li>@Ui.Icon("check")<span>@Dates.Stamp(c.At.UtcDateTime)@(c.By.Length > 0 ? " · " + c.By : "")@(c.DueDate is { } was ? " · für " + DoText.Short(was) : "")@(c.NextDue is { } next ? " → " + DoText.Short(next) : "")</span></li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

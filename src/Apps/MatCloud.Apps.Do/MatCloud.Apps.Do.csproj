@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The MatDo module of MatCloud: the tasks of an account in the browser (app id "do"). MatDo for Windows and macOS (ThixDo) and MatDo for iPhone keep
+    their cloud list in the general sync (collections projects, labels, tasks, settings, libraries); this module is a web client of the same items
+    (UsesGeneralSync): Eingang, Heute, Demnächst, projects with sections and sub-tasks, labels, Erledigt and the quick add. The parser, the records and
+    the rules of tasks are a COPY of ThixDo's (ThixDo/, tools/thixdo-copy.js): never edit them here.
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatCloud.Apps.Do</RootNamespace>
+    <AssemblyName>MatCloud.Apps.Do</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <MatCloudWebUsings>true</MatCloudWebUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\MatCloud.Core\MatCloud.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MatCloud.Tests" />
+  </ItemGroup>
+
+</Project>

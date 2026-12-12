@@ -1,0 +1,21 @@
+@page "/Do/Inbox"
+@model MatCloud.Apps.Do.Pages.Do.ProjectModel
+@{
+    var name = DoList.NameOf(Model.Project);
+    ViewData["Title"] = name;
+    ViewData["PageSub"] = Model.Open == 1 ? "1 offene Aufgabe" : $"{Model.Open} offene Aufgaben";
+    ViewData["Crumbs"] = Model.Project.IsInbox
+        ? new List<(string, string?)> { ("Aufgaben", "/Do"), ("Eingang", null) }
+        : new List<(string, string?)> { ("Aufgaben", "/Do"), ("Projekte", "/Do/Projects"), (name, null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<partial name="_DoProject" model="Model" />
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

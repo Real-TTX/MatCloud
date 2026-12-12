@@ -1,0 +1,50 @@
+@page "/Do/Labels"
+@model MatCloud.Apps.Do.Pages.Do.LabelsModel
+@{
+    ViewData["Title"] = "Labels";
+    ViewData["PageSub"] = "Mit @Label in der Schnelleingabe – quer durch alle Projekte.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Labels", null) };
+    ViewData["Width"] = "narrow";
+    var open = Model.List.Tasks.Where(t => !t.IsCompleted).SelectMany(t => t.Labels).GroupBy(l => l).ToDictionary(g => g.Key, g => g.Count());
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        @if (Model.List.Labels.Count == 0)
+        {
+            <partial name="_Empty" model="@(new EmptyStateModel("tag", "Noch kein Label", "Labels markieren Aufgaben quer durch die Projekte: @einkaufen, @anrufen, @warten … Schreib sie einfach mit @ in die Schnelleingabe – oder lege sie hier an.", true, "/Do/LabelEdit", "Neues Label"))" />
+        }
+        else
+        {
+            <ul class="mat-itemlist mat-itemlist--lines-inset" aria-label="Labels">
+                @foreach (var l in Model.List.SortedLabels)
+                {
+                    var n = open.GetValueOrDefault(l.Id);
+                    <li class="mat-item">
+                        <div class="mat-item__row">
+                            <a class="mat-item__main" href="/Do/Label?id=@l.Id">
+                                <span class="mat-item__lead mc-do-dot @DoText.ColorClass(l.Color)" aria-hidden="true">@Ui.Icon("tag")</span>
+                                <span class="mat-item__body">
+                                    <span class="mat-item__title">@l.Name @if (l.IsFavorite) { <span class="mc-do-star" title="Favorit">@Ui.Icon("star")<span class="mat-sr-only">Favorit</span></span> }</span>
+                                    <span class="mat-item__text">@(n == 1 ? "1 offene Aufgabe" : $"{n} offene Aufgaben")</span>
+                                </span>
+                            </a>
+                            <div class="mat-item__aside"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Do/LabelEdit?id=@l.Id" aria-label="„@l.Name“ bearbeiten" data-tip="Bearbeiten">@Ui.Icon("edit")</a></div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="mat-actions">
+        <a class="mat-btn mat-btn--primary" href="/Do/LabelEdit">@Ui.Icon("plus")<span>Neues Label</span></a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

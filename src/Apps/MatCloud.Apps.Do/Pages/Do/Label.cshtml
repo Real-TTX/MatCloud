@@ -1,0 +1,27 @@
+@page "/Do/Label"
+@model MatCloud.Apps.Do.Pages.Do.LabelModel
+@using MatCloud.Apps.Do.Pages.Do
+@{
+    ViewData["Title"] = "@" + Model.Label.Name;
+    ViewData["PageSub"] = Model.Rows.Count == 1 ? "1 offene Aufgabe" : $"{Model.Rows.Count} offene Aufgaben";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Labels", "/Do/Labels"), (Model.Label.Name, null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Rows, Model.Today, Model.ReturnUrl, Label: Model.Label.Name, Empty: "Keine offene Aufgabe trägt dieses Label."))" />
+    </div>
+    <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-label", Model.ReturnUrl, new QuickAddDefaults(LabelId: Model.Label.Id)))" />
+    <div class="mat-actions">
+        <a class="mat-btn mat-btn--secondary" href="/Do/LabelEdit?id=@Model.Label.Id">@Ui.Icon("edit")<span>Label bearbeiten</span></a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

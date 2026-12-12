@@ -35,6 +35,16 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   `/Contacts` (list: search, filter Favoriten/Gruppe/Kategorie, sort Vorname/Nachname/Firma, letters, selection actions), `/Contacts/Contact` (tabs
   Allgemein | Details | Notizen), `/Contacts/Groups`, `/Contacts/Group`, `/Contacts/Import` (vCard at once, CSV with column mapping), `/Contacts/Duplicates`,
   `/Contacts/Merge`.
+- The sixth is **MatDo** (`MatCloud.Apps.Do`, app `do`, contract 1.26.0): a slim MatDo client on the general sync like ThixNote, no tables. MatDo's apps (ThixDo
+  on Windows and macOS, MatDo for iPhone) keep the account's cloud list there (ThixDo docs/FORMAT.md: `projects`, `labels`, `tasks`, `settings/settings`;
+  inbox id `inbox`); the pages read them into a `DoList` and write the same records in ThixDo's JSON (unknown fields kept, `revision` + 1, `updatedBy`
+  `MatCloud`, stamped after the item they replace). Every change runs through **`SyncService.ChangeAsync`** (under the lock of the stream, from the
+  records as they are then): the task page merges **per field** with what a device wrote meanwhile (ThixDo CONCEPT.md › Conflicts), check-offs follow
+  ThixDo's `TaskRules`, the quick add is MatDo's parser – `ThixDo/` is a COPY of ThixDo.Core's `Parsing/`, `Models/Tasks.cs` and `Business/TaskRules.cs`
+  (`node tools/thixdo-copy.js`, held by `thixdo.version`; never edit it here; the parser is MatDo's: change MatDo, ThixDo and the iPhone app together, then
+  copy). Pages `/Do` (Heute), `/Do/Inbox`, `/Do/Upcoming`, `/Do/Project`, `/Do/Projects`, `/Do/ProjectEdit` (+ sections), `/Do/Labels`, `/Do/Label`,
+  `/Do/LabelEdit`, `/Do/Search`, `/Do/Completed`, `/Do/Task` (fields, sub-tasks, comments, history), `/Do/Add`, `/Do/Act` (the row actions); 404 while the
+  app is off (the switcher leaves the menu out); browser only, never a device.
 - **Apps in the general sync** (everything else, ThixNote first): no code here. They keep items of their own choosing (collection + key + data) and
   MatCloud keeps them in step (last writer wins, tombstones, revisions, long poll).
 
@@ -96,7 +106,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
                             UserService (setup, sign-in, administration), SessionService (+ MatIdentity sid / ID token), ExternalSignInService (MatIdentity),
                             AccountService, DeviceService (devices per app, the token), DeviceLinkService (the sign-in in the browser), AppService (which
-                            apps are on, usage, delete an app's data), SyncService (the general sync), Revisions (+ RevisionSignals: streams per app and
+                            apps are on, usage, delete an app's data), SyncService (the general sync; ChangeAsync + ItemsAsync for a module's pages that merge), Revisions (+ RevisionSignals: streams per app and
                             account, advisory locks, long polls), SystemService (public address, numbers, housekeeping), Passwords, Actor/Outcome,
                             StoreTicketService (the ticket of MatLauncher for the store on thixapps.de: a compact JWS, ES256, iss = MAT_PUBLIC_URL else the
                             public address – never the request's –, https only (else 503), sub = <installation>:<user id>, 5 minutes; only a launcher
@@ -161,6 +171,16 @@ src/Apps/MatCloud.Apps.Contacts (Razor class library) the module ThixContacts: C
                             ContactDuplicates (find, merge), VCard, ContactCsv, ContactPhotos, ContactImports (CSV waiting for its mapping), ContactHousekeeping;
                             Api/ContactsEndpoints (/api/v1/contacts/photos, /live/contacts: revision, suggest, photo); Pages/Contacts (Index, Contact,
                             Groups, Group, Import, Duplicates, Merge; ContactsPages.cs), Pages/Shared (_ContactsMenu, _ContactsTopActions); wwwroot/js/contacts.js
+src/Apps/MatCloud.Apps.Do   (Razor class library) the module MatDo, no tables: DoModule (UsesGeneralSync); Business/ DoList (the cloud list read from the
+                            items: projects, labels, tasks, settings, the inbox – stored or the new one stamped 1970 –, stamps, ItemOf/Hash), DoViews (Heute,
+                            Demnächst, project tree with sections, label, search, Erledigt, counts: pure), DoBook (RequireAsync: browser + app on; load,
+                            wait, preview, quick add, save task merged per field, complete/reopen, due, delete, comments, projects, sections, labels – every
+                            change through SyncService.ChangeAsync), DoText (German dates, the palette's colours as classes, views); ThixDo/ (COPY of
+                            ThixDo.Core: Parsing, Models/Tasks.cs, Business/TaskRules.cs + thixdo.version; ThixDoStandIns.cs = LibraryFiles.Options,
+                            LibraryLayout.FormatVersion); Api/DoEndpoints (/live/do: revision, parse); Pages/Do (DoPages.cs: DoPageModel – 404 while the app
+                            is off –, the models of the partials; Index = Heute, Inbox/Project, Upcoming, Projects, ProjectEdit, Labels, Label, LabelEdit,
+                            Search, Completed, Task, Add, Act), Pages/Shared (_DoMenu, _DoTopActions, _DoTasks, _DoQuickAdd, _DoProject); wwwroot/js/do.js
+                            (row actions in the background, the quick add's chips and marks from /live/do/parse, Enter/Escape, live parts)
 src/MatCloud                the host: Program (composition: modules, MatPlatform, MatIdentity, cookie, rate limit, body limit), Modules.cs (the list of
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security
@@ -170,7 +190,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (matui, css/app.css, js, sw.js, manifest, img)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
 tests/e2e                   browser checks (see above)
-tools/                      contract-copy.js, render-icons.js
+tools/                      contract-copy.js, render-icons.js, thixdo-copy.js (ThixDo's parser, records and rules into the module MatDo)
 docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.md (the protocol for the apps), MODULES.md (how to write a module)
 ```
 
@@ -205,7 +225,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
   only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
-  `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`); icons of the sprite (MatCloud's
+  `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
   menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are

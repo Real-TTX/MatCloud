@@ -118,68 +118,109 @@ public static class SyncService
     public static async Task<SyncPushResponse> PushAsync(AppDbContext db, Actor actor, string app, SyncPushRequest request, CancellationToken ct = default)
     {
         Require(actor, app);
+        return await Revisions.ChangeAsync(db, app, actor.UserId, () => ApplyAsync(db, actor, app, request.Items, ct), ct);
+    }
+
+    /// <summary>
+    /// A change of a module's pages made from the items as they are: <paramref name="change"/> runs under the lock of the stream – it reads the current
+    /// items (<see cref="ItemsAsync"/>) and returns the items to store –, so no device's push slips in between what it read and what it writes: a web client
+    /// merges against what is really there (MatDo: per field). The items are stored like a push of the actor (a newer item is kept, the module reviews);
+    /// the change stamps them later than the items it read. Nothing returned: nothing stored. Any number of items (no batch limit: one change of a page,
+    /// a project with all its tasks deleted at once), each within the limits of an item.
+    /// </summary>
+    public static async Task<SyncPushResponse> ChangeAsync(AppDbContext db, Actor actor, string app, Func<Task<IReadOnlyList<SyncItemDto>>> change,
+        CancellationToken ct = default)
+    {
+        Require(actor, app);
         return await Revisions.ChangeAsync(db, app, actor.UserId, async () =>
         {
-            var keys = request.Items.Select(i => i.Collection + "\n" + i.Key).ToList();
-            var existing = await db.SyncItems
-                .Where(i => i.UserId == actor.UserId && i.App == app && keys.Contains(i.Collection + "\n" + i.Key))
-                .ToDictionaryAsync(i => (i.Collection, i.Key), ct);
-
-            var module = CloudModules.Find(app);
-            var results = new List<SyncPushResult>();
-            foreach (var item in request.Items)
+            var items = await change();
+            foreach (var item in items)
             {
-                var when = item.UpdatedAt.UtcDateTime;
-                existing.TryGetValue((item.Collection, item.Key), out var row);
-                if (actor.DeviceId is not null && SyncContract.IsServerCollection(item.Collection))
+                if (Validate(new SyncPushRequest([item])) is { } problem)
                 {
-                    // Only MatCloud writes these: the device keeps the item as it is.
-                    results.Add(new SyncPushResult(item.Collection, item.Key, row?.Revision ?? 0, false, row is null ? null : ToDto(row)));
-                    continue;
+                    throw new InvalidOperationException($"{item.Collection}/{item.Key}: {problem.Message}");
                 }
+            }
 
-                if (row is not null && row.ClientUpdateDate > when)
+            return items.Count == 0
+                ? new SyncPushResponse([], await LatestAsync(db, actor.UserId, app, ct))
+                : await ApplyAsync(db, actor, app, items, ct);
+        }, ct);
+    }
+
+    /// <summary>The live items of one collection of the app of the actor's account (no tombstones): for a module's pages, and inside <see cref="ChangeAsync"/>.</summary>
+    public static async Task<IReadOnlyList<SyncItemDto>> ItemsAsync(AppDbContext db, Actor actor, string app, string collection, CancellationToken ct = default)
+    {
+        RequireRead(actor, app);
+        var rows = await db.SyncItems.AsNoTracking()
+            .Where(i => i.UserId == actor.UserId && i.App == app && i.Collection == collection && i.UpdateState != SoftEntity.Deleted)
+            .ToListAsync(ct);
+        return [.. rows.Select(ToDto)];
+    }
+
+    /// <summary>Stores items of the actor (inside the lock of the stream): the last writer wins by UpdatedAt, the module reviews a change of an item it has.</summary>
+    private static async Task<SyncPushResponse> ApplyAsync(AppDbContext db, Actor actor, string app, IReadOnlyList<SyncItemDto> items, CancellationToken ct)
+    {
+        var keys = items.Select(i => i.Collection + "\n" + i.Key).ToList();
+        var existing = await db.SyncItems
+            .Where(i => i.UserId == actor.UserId && i.App == app && keys.Contains(i.Collection + "\n" + i.Key))
+            .ToDictionaryAsync(i => (i.Collection, i.Key), ct);
+
+        var module = CloudModules.Find(app);
+        var results = new List<SyncPushResult>();
+        foreach (var item in items)
+        {
+            var when = item.UpdatedAt.UtcDateTime;
+            existing.TryGetValue((item.Collection, item.Key), out var row);
+            if (actor.DeviceId is not null && SyncContract.IsServerCollection(item.Collection))
+            {
+                // Only MatCloud writes these: the device keeps the item as it is.
+                results.Add(new SyncPushResult(item.Collection, item.Key, row?.Revision ?? 0, false, row is null ? null : ToDto(row)));
+                continue;
+            }
+
+            if (row is not null && row.ClientUpdateDate > when)
+            {
+                // A newer change is there already: the device takes it.
+                results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, false, ToDto(row)));
+                continue;
+            }
+
+            var stored = item;
+            if (row is not null && module is not null)
+            {
+                if (module.ReviewSyncChange(ToDto(row), item) is not { } reviewed)
                 {
-                    // A newer change is there already: the device takes it.
+                    // The module keeps the item as it is (ThixNote: a protected note does not become plain text by accident): the device takes it.
                     results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, false, ToDto(row)));
                     continue;
                 }
 
-                var stored = item;
-                if (row is not null && module is not null)
-                {
-                    if (module.ReviewSyncChange(ToDto(row), item) is not { } reviewed)
-                    {
-                        // The module keeps the item as it is (ThixNote: a protected note does not become plain text by accident): the device takes it.
-                        results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, false, ToDto(row)));
-                        continue;
-                    }
-
-                    // what the module stores (ThixNote: the marker of "Schutz aufheben" carried forward); everything else as pushed
-                    stored = reviewed;
-                }
-
-                if (row is null)
-                {
-                    row = new SyncItem { UserId = actor.UserId, App = app, Collection = item.Collection, Key = item.Key };
-                    db.SyncItems.Add(row);
-                    existing[(item.Collection, item.Key)] = row;
-                }
-
-                row.Data = item.IsDeleted ? null : stored.Data;
-                row.ContentHash = item.IsDeleted ? null : stored.ContentHash;
-                row.Size = row.Data?.Length ?? 0;
-                row.ClientUpdateDate = when;
-                row.Source = Clip(actor.Source, 100);
-                row.UpdateState = item.IsDeleted ? SoftEntity.Deleted : row.Id == 0 ? SoftEntity.Created : SoftEntity.Updated;
-                row.Revision = await Revisions.NextAsync(db, AppDbContext.SyncRevisionSequence, ct);
-                results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, true));
+                // what the module stores (ThixNote: the marker of "Schutz aufheben" carried forward); everything else as pushed
+                stored = reviewed;
             }
 
-            // (the audit stamp keeps a tombstone a tombstone: it only marks live rows as updated)
-            await db.SaveChangesAsync(ct);
-            return new SyncPushResponse(results, await LatestAsync(db, actor.UserId, app, ct));
-        }, ct);
+            if (row is null)
+            {
+                row = new SyncItem { UserId = actor.UserId, App = app, Collection = item.Collection, Key = item.Key };
+                db.SyncItems.Add(row);
+                existing[(item.Collection, item.Key)] = row;
+            }
+
+            row.Data = item.IsDeleted ? null : stored.Data;
+            row.ContentHash = item.IsDeleted ? null : stored.ContentHash;
+            row.Size = row.Data?.Length ?? 0;
+            row.ClientUpdateDate = when;
+            row.Source = Clip(actor.Source, 100);
+            row.UpdateState = item.IsDeleted ? SoftEntity.Deleted : row.Id == 0 ? SoftEntity.Created : SoftEntity.Updated;
+            row.Revision = await Revisions.NextAsync(db, AppDbContext.SyncRevisionSequence, ct);
+            results.Add(new SyncPushResult(item.Collection, item.Key, row.Revision, true));
+        }
+
+        // (the audit stamp keeps a tombstone a tombstone: it only marks live rows as updated)
+        await db.SaveChangesAsync(ct);
+        return new SyncPushResponse(results, await LatestAsync(db, actor.UserId, app, ct));
     }
 
     /// <summary>What an account keeps in an app of the general sync (tombstones not counted).</summary>

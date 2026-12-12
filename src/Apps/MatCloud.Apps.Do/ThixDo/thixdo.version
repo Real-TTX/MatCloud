@@ -1,0 +1,7 @@
+ThixDo.Core – a copy from ThixDo 322fbbf (tools/thixdo-copy.js)
+7493ed376bb6264d125e661f47259512a0406f09bdd5a35ff53493c2ef4d25b1  Parsing/Dates.cs
+107c845f6cf761fe8e88f1d77399ae781bf3d5d47a7364105996832716e9459d  Parsing/QuickAddParser.cs
+2e45c0c75fdbf5fbac8cada9cb11867b8e173222bbd8aebbd252e7efd6b1b92b  Parsing/Recurrence.cs
+4909a5694aa0670366a23dca35216e6db271238dbbd2870bca094eb7c8ea3d37  Parsing/Texts.cs
+21db79320151b628782c6c6d0e900e9224474eca6c305dc76263b50b66a3f612  Models/Tasks.cs
+206cb71c3012590232c248efb0b1da966615a86f4f7c07ad40d97aae4d962773  Business/TaskRules.cs

@@ -157,6 +157,22 @@ GUID), `data` (text the app defines: JSON, a note, base64 of encrypted bytes —
   ThixNote versions before the marker do not take the refusal back (the note stays plain on that device only and its push is refused again every
   round). So MatCloud with this rule is deployed only after the ThixNote release that sends the marker has reached the devices.
 
+## MatDo (the module `do`): the pages write the items the apps write
+
+MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud list in the general sync (ThixDo docs/FORMAT.md › ThixCloud:
+`projects`, `labels`, `tasks` keyed by the record's id, `settings/settings`, `libraries`). Since the module `do` MatCloud's pages (`/Do`) read and write
+the same items; nothing changed for the devices (no new route, no new field). What the browser writes:
+
+- the record's JSON in ThixDo's format (compact, camelCase, no nulls), every property it does not know kept as it came; `revision` raised by one,
+  `updatedBy` = `MatCloud`, `updatedAt` = the item's `updatedAt` = now, or 1 ms after the item it replaces when a device's clock was ahead (so the merged
+  change wins); `contentHash` = SHA-256 hex of the compact text, as ThixDo computes it; `source` = `Web`.
+- every change is made under the lock of the account's stream from the records as they are then: the task page sends the fields it showed and merges per
+  field (a field the person changed wins, every other field stays what a device wrote; CONCEPT.md › Conflicts); a check-off, a reopen, a new comment
+  start from the current record. The rules are ThixDo's own code (a copy: `TaskRules`, the parser).
+- the first task into the inbox of a list that has none writes the inbox `projects/inbox` stamped 1970-01-01, so the inbox of any device wins over it.
+- deleting is a tombstone (a task with its sub-tasks, a project with its tasks); a label deleted is taken out of its tasks.
+- a record of a higher `formatVersion` is shown, never written.
+
 ## ThixClip (the module `clip`)
 
 ## ThixDrive (the module `drive`, contract 1.4.0) – also for ThixWrite, ThixCalc, ThixShow

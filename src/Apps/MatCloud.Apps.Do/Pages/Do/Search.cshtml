@@ -1,0 +1,30 @@
+@page "/Do/Search"
+@model MatCloud.Apps.Do.Pages.Do.SearchModel
+@using MatCloud.Apps.Do.Pages.Do
+@{
+    ViewData["Title"] = "Suche";
+    ViewData["PageSub"] = "Offene Aufgaben nach Titel und Beschreibung.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Suche", null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <form class="mc-do-search" method="get" role="search">
+        <mc-field name="q" id="do-q" kind="search" label="Aufgaben durchsuchen" value="@Model.Query" placeholder="Titel oder Beschreibung" maxlength="200" autofocus="true" />
+        <button type="submit" class="mat-btn mat-btn--secondary">Suchen</button>
+    </form>
+    <div data-live-part="main">
+        @if (Model.Query is not null)
+        {
+            <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Rows, Model.Today, Model.ReturnUrl, Label: "Gefundene Aufgaben", Empty: "Keine offene Aufgabe passt zu „" + Model.Query + "“."))" />
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

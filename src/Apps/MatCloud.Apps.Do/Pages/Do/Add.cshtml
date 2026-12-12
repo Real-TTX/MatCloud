@@ -1,0 +1,16 @@
+@page "/Do/Add"
+@model MatCloud.Apps.Do.Pages.Do.AddModel
+@{
+    ViewData["Title"] = "Aufgabe hinzufügen";
+    ViewData["PageSub"] = "Eine Zeile genügt – MatDo liest Datum, Projekt, Labels und Priorität heraus.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Aufgabe hinzufügen", null) };
+    ViewData["Width"] = "narrow";
+}
+
+<div class="mat-list mc-do-view">
+    <partial name="_DoQuickAdd" model="Model.Editor" />
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

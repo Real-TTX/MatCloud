@@ -1,0 +1,78 @@
+@model bool
+@using MatCloud.Apps.Do.Pages.Do
+@using MatCloud.Core.Data
+@inject AppDbContext Db
+@inject CurrentUser Me
+@*
+    The menu of MatDo (the module "do"), like the menu of MatDo itself: the quick add first, the views (Eingang, Heute, Demnächst, Labels, Erledigt) with
+    their numbers, then the favourite projects and the projects. The switcher shows it only while the app is on (Menu.Areas).
+    Model: whether it is the menu shown.
+*@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var id = Context.Request.Query["id"].ToString();
+    string Cls(bool active) => "mat-nav__item" + (active ? " is-active" : string.Empty);
+    string Cur(bool active) => active ? "page" : null!;
+    string Badge(int n) => n > 99 ? "99+" : n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    bool At(string page) => path.Equals(page, StringComparison.OrdinalIgnoreCase);
+    DoList? list = Context.Items[DoMenu.ListKey] as DoList;
+    if (Model && list is null)
+    {
+        try
+        {
+            list = await DoBook.LoadAsync(Db, Me.Actor, Context.RequestAborted);
+        }
+        catch (NotAllowedException)
+        {
+            list = null;
+        }
+    }
+
+    var today = DoClock.Today;
+    var counts = list is null ? null : DoViews.Counts(list, today);
+    var onProject = At("/Do/Project");
+    var inbox = At("/Do/Inbox") || (onProject && list is not null && id == list.Inbox.Id);
+}
+<nav class="mat-nav__scroll" aria-label="Aufgaben" data-nav-panel="@CloudApps.Do" hidden="@(!Model)">
+    <ul class="mat-nav__list">
+        <li><a class="mat-nav__item mat-nav__item--primary" href="/Do/Add?returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)">@Ui.Icon("plus")<span>Aufgabe hinzufügen</span></a></li>
+        <li><a class="@Cls(inbox)" href="/Do/Inbox" aria-current="@Cur(inbox)">@Ui.Icon("inbox")<span>Eingang</span>@if (counts?.Inbox > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(counts.Inbox)</span> }</a></li>
+        <li><a class="@Cls(At("/Do"))" href="/Do" aria-current="@Cur(At("/Do"))">@Ui.Icon("calendar-today")<span>Heute</span>@if (counts?.Today > 0) { <span class="mat-nav__badge @(counts.Overdue > 0 ? "" : "mat-nav__badge--plain")">@Badge(counts.Today)@if (counts.Overdue > 0) { <span class="mat-sr-only">, davon @counts.Overdue überfällig</span> }</span> }</a></li>
+        <li><a class="@Cls(At("/Do/Upcoming"))" href="/Do/Upcoming" aria-current="@Cur(At("/Do/Upcoming"))">@Ui.Icon("calendar-days")<span>Demnächst</span>@if (counts?.Upcoming > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(counts.Upcoming)</span> }</a></li>
+        <li><a class="@Cls(At("/Do/Search"))" href="/Do/Search" aria-current="@Cur(At("/Do/Search"))">@Ui.Icon("search")<span>Suche</span></a></li>
+        @{ var labels = At("/Do/Labels") || At("/Do/Label") || At("/Do/LabelEdit"); }
+        <li><a class="@Cls(labels)" href="/Do/Labels" aria-current="@Cur(labels)">@Ui.Icon("tag")<span>Labels</span></a></li>
+        <li><a class="@Cls(At("/Do/Completed"))" href="/Do/Completed" aria-current="@Cur(At("/Do/Completed"))">@Ui.Icon("check-circle")<span>Erledigt</span></a></li>
+
+        @if (list is not null)
+        {
+            var favorites = list.ActiveProjects.Where(p => p.IsFavorite).ToList();
+            if (favorites.Count > 0)
+            {
+                <li class="mat-nav__group" role="presentation">Favoriten</li>
+                foreach (var p in favorites)
+                {
+                    var active = onProject && id == p.Id;
+                    var open = counts!.PerProject.GetValueOrDefault(p.Id);
+                    <li><a class="@Cls(active)" href="/Do/Project?id=@p.Id" aria-current="@Cur(active)"><span class="mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("hash")</span><span>@p.Name</span>@if (open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(open)</span> }</a></li>
+                }
+            }
+
+            <li class="mat-nav__group mat-nav__group--action" role="presentation">
+                <span class="mat-nav__group-title">Meine Projekte</span>
+                @{ var manage = At("/Do/Projects") || At("/Do/ProjectEdit"); }
+                <a class="mat-nav__group-action @(manage ? "is-active" : "")" href="/Do/Projects" aria-label="Projekte verwalten" title="Projekte verwalten">@Ui.Icon("settings")</a>
+            </li>
+            foreach (var p in list.ActiveProjects)
+            {
+                var active = onProject && id == p.Id;
+                var open = counts!.PerProject.GetValueOrDefault(p.Id);
+                <li><a class="@Cls(active)" href="/Do/Project?id=@p.Id" aria-current="@Cur(active)"><span class="mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("hash")</span><span>@p.Name</span>@if (open > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(open)</span> }</a></li>
+            }
+            if (list.ActiveProjects.Count == 0)
+            {
+                <li><a class="mat-nav__item mc-do-muted" href="/Do/ProjectEdit">@Ui.Icon("folder-plus")<span>Projekt anlegen</span></a></li>
+            }
+        }
+    </ul>
+</nav>

@@ -1,0 +1,98 @@
+@page "/Do/ProjectEdit"
+@model MatCloud.Apps.Do.Pages.Do.ProjectEditModel
+@{
+    var isNew = Model.Project is null;
+    var inbox = Model.Project?.IsInbox == true;
+    var title = isNew ? "Neues Projekt" : inbox ? "Eingang" : Model.Project!.Name;
+    ViewData["Title"] = title;
+    ViewData["PageSub"] = isNew ? "Ein Projekt deiner Cloud-Liste: in MatDo auf allen Geräten." : inbox ? "Die Abschnitte des Eingangs." : "Name, Farbe, Ansicht und Abschnitte.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Projekte", "/Do/Projects"), (title, null) };
+    ViewData["Width"] = "narrow";
+    var colors = DoText.Colors.Select(c => new Choice(c.Hex, c.Name)).ToList();
+    var views = DoText.Views.Select(v => new Choice(v.Value, v.Label)).ToList();
+    var readOnly = Model.Project is not null && DoList.IsReadOnly(Model.Project);
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+@if (readOnly)
+{
+    <div class="mat-alert mat-alert--info" role="status">@Ui.Icon("info")<div>Dieses Projekt hat eine neuere Version von MatDo geschrieben – hier kann es nur gelesen werden.</div></div>
+}
+
+@if (!inbox)
+{
+    <form class="mat-form" method="post" asp-route-id="@Model.Project?.Id" novalidate>
+        <partial name="_FormSummary" model="ViewData.ModelState" />
+        <input type="hidden" name="Shown" value="@Model.Shown" />
+        <input type="hidden" name="ShownRevision" value="@Model.ShownRevision" />
+        <div class="mat-card">
+            <div class="mat-card__body mat-form">
+                <mc-field name="Name" label="Name" required value="@Model.Name" maxlength="60" msg-required="Bitte einen Namen eingeben." full autofocus="@isNew" />
+                <mc-field name="Color" label="Farbe" kind="select" value="@Model.Color" options="colors" />
+                <mc-field name="View" label="Ansicht in den Apps" kind="select" value="@Model.View" options="views" hint="Wie MatDo auf PC, Mac und iPhone das Projekt zeigt. Hier steht es immer als Liste." />
+                <mc-field name="IsFavorite" label="Favorit (oben im Menü)" kind="switch" value="@Model.IsFavorite" />
+                @if (!isNew)
+                {
+                    <mc-field name="IsArchived" label="Archiviert (nicht mehr im Menü)" kind="switch" value="@Model.IsArchived" />
+                }
+            </div>
+        </div>
+        @if (!readOnly)
+        {
+            <mc-buttons save="@(isNew ? "Anlegen" : "Speichern")" back="@(isNew ? "/Do/Projects" : "/Do/Project?id=" + Model.Project!.Id)" delete-handler="@(isNew ? null : "Delete")"
+                        delete-confirm="Dieses Projekt mit allen seinen Aufgaben löschen? Das gilt auch auf deinen Geräten." />
+        }
+    </form>
+}
+
+@if (!isNew)
+{
+    var p = Model.Project!;
+    var sections = p.Sections.OrderBy(s => s.SortOrder).ToList();
+    <h2 class="mc-section-title">Abschnitte</h2>
+    <div class="mc-do-sectionbox">
+        @if (sections.Count == 0)
+        {
+            <p class="mc-do-empty-line">Noch keine Abschnitte. Abschnitte gliedern ein Projekt (Planung, Einkauf, Erledigen …); in MatDo sind sie die Spalten des Boards.</p>
+        }
+        else
+        {
+            <ul class="mat-itemlist mat-itemlist--lines-inset mc-do-sections" aria-label="Abschnitte">
+                @for (var i = 0; i < sections.Count; i++)
+                {
+                    var s = sections[i];
+                    <li class="mat-item">
+                        <form class="mc-do-section" method="post" asp-page-handler="RenameSection" asp-route-id="@p.Id">
+                            <input type="hidden" name="sectionId" value="@s.Id" />
+                            <label class="mat-sr-only" for="s-@s.Id">Name des Abschnitts</label>
+                            <input class="mat-input mc-do-section__name" id="s-@s.Id" name="SectionName" value="@s.Name" maxlength="60" required disabled="@readOnly" />
+                            <span class="mc-do-section__tools">
+                                <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ umbenennen" data-tip="Umbenennen" disabled="@readOnly">@Ui.Icon("save")</button>
+                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=-1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach oben" data-tip="Nach oben" disabled="@(readOnly || i == 0)">@Ui.Icon("arrow-up")</button>
+                                <button type="submit" formaction="?handler=MoveSection&amp;id=@p.Id&amp;step=1" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="„@s.Name“ nach unten" data-tip="Nach unten" disabled="@(readOnly || i == sections.Count - 1)">@Ui.Icon("arrow-down")</button>
+                                <button type="submit" formaction="?handler=DeleteSection&amp;id=@p.Id" formnovalidate class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm mc-do-danger" aria-label="„@s.Name“ löschen" data-tip="Löschen"
+                                        data-confirm="Den Abschnitt „@s.Name“ löschen? Seine Aufgaben bleiben im Projekt." disabled="@readOnly">@Ui.Icon("trash")</button>
+                            </span>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+        @if (!readOnly)
+        {
+            <form class="mat-form mc-do-section-add" method="post" asp-page-handler="AddSection" asp-route-id="@p.Id" novalidate>
+                <mc-field name="SectionName" id="new-section" label="Neuer Abschnitt" required maxlength="60" msg-required="Bitte einen Namen eingeben." />
+                <div class="mat-actions">
+                    <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("plus")<span>Abschnitt hinzufügen</span></button>
+                </div>
+            </form>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

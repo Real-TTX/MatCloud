@@ -1,0 +1,77 @@
+@page "/Do/Projects"
+@model MatCloud.Apps.Do.Pages.Do.ProjectsModel
+@{
+    ViewData["Title"] = "Projekte";
+    ViewData["PageSub"] = "Die Projekte deiner Cloud-Liste – auf allen Geräten gleich.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Projekte", null) };
+    ViewData["Width"] = "narrow";
+    var counts = DoViews.Counts(Model.List, Model.Today);
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        <ul class="mat-itemlist mat-itemlist--lines-inset" aria-label="Projekte">
+            <li class="mat-item">
+                <div class="mat-item__row">
+                    <a class="mat-item__main" href="/Do/Inbox">
+                        <span class="mat-item__lead mc-do-dot" aria-hidden="true">@Ui.Icon("inbox")</span>
+                        <span class="mat-item__body"><span class="mat-item__title">Eingang</span><span class="mat-item__text">@Open(counts.Inbox)</span></span>
+                    </a>
+                </div>
+            </li>
+            @foreach (var p in Model.List.ActiveProjects)
+            {
+                <li class="mat-item">
+                    <div class="mat-item__row">
+                        <a class="mat-item__main" href="/Do/Project?id=@p.Id">
+                            <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("hash")</span>
+                            <span class="mat-item__body">
+                                <span class="mat-item__title">@p.Name @if (p.IsFavorite) { <span class="mc-do-star" title="Favorit">@Ui.Icon("star")<span class="mat-sr-only">Favorit</span></span> }</span>
+                                <span class="mat-item__text">@Open(counts.PerProject.GetValueOrDefault(p.Id)) · @(p.Sections.Count == 1 ? "1 Abschnitt" : $"{p.Sections.Count} Abschnitte") · @DoText.ViewName(p.View)</span>
+                            </span>
+                        </a>
+                        <div class="mat-item__aside"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Do/ProjectEdit?id=@p.Id" aria-label="„@p.Name“ bearbeiten" data-tip="Bearbeiten">@Ui.Icon("edit")</a></div>
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (Model.List.ActiveProjects.Count == 0)
+        {
+            <partial name="_Empty" model="@(new EmptyStateModel("folder-plus", "Noch kein Projekt", "Projekte ordnen deine Aufgaben: Arbeit, Haus und Garten, Urlaub … Sie gelten in MatDo auf allen Geräten.", true, "/Do/ProjectEdit", "Neues Projekt"))" />
+        }
+
+        @if (Model.List.ArchivedProjects.Count > 0)
+        {
+            <h2 class="mc-section-title">Archiviert</h2>
+            <ul class="mat-itemlist mat-itemlist--lines-inset" aria-label="Archivierte Projekte">
+                @foreach (var p in Model.List.ArchivedProjects)
+                {
+                    <li class="mat-item">
+                        <div class="mat-item__row">
+                            <a class="mat-item__main" href="/Do/ProjectEdit?id=@p.Id">
+                                <span class="mat-item__lead mc-do-dot @DoText.ColorClass(p.Color)" aria-hidden="true">@Ui.Icon("archive")</span>
+                                <span class="mat-item__body"><span class="mat-item__title">@p.Name</span><span class="mat-item__text">@Open(counts.PerProject.GetValueOrDefault(p.Id))</span></span>
+                            </a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="mat-actions">
+        <a class="mat-btn mat-btn--primary" href="/Do/ProjectEdit">@Ui.Icon("plus")<span>Neues Projekt</span></a>
+    </div>
+</div>
+
+@functions {
+    private static string Open(int n) => n == 1 ? "1 offene Aufgabe" : $"{n} offene Aufgaben";
+}
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

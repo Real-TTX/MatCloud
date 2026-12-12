@@ -1,0 +1,44 @@
+@page "/Do/Upcoming"
+@model MatCloud.Apps.Do.Pages.Do.UpcomingModel
+@using MatCloud.Apps.Do.Pages.Do
+@{
+    ViewData["Title"] = "Demnächst";
+    ViewData["PageSub"] = "Die nächsten " + DoViews.UpcomingDays + " Tage, Tag für Tag.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", "/Do"), ("Demnächst", null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        @if (Model.Overdue.Count > 0)
+        {
+            <section class="mc-do-group" aria-labelledby="h-overdue">
+                <div class="mc-do-group__head">
+                    <h2 class="mc-do-group__title mc-do-due--overdue" id="h-overdue">Überfällig <span class="mc-do-group__count">@Model.Overdue.Count</span></h2>
+                </div>
+                <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Overdue, Model.Today, Model.ReturnUrl, Label: "Überfällig"))" />
+            </section>
+        }
+    </div>
+    @foreach (var day in Model.Days)
+    {
+        var hid = "h-" + day.Key;
+        <section class="mc-do-group" aria-labelledby="@hid">
+            <div class="mc-do-group__head">
+                <h2 class="mc-do-group__title" id="@hid">@day.Title @if (day.Rows.Count > 0) { <span class="mc-do-group__count">@day.Rows.Count</span> }</h2>
+            </div>
+            <div data-live-part="@day.Key">
+                <partial name="_DoTasks" model="@(new DoTaskListModel(day.Rows, Model.Today, Model.ReturnUrl, ShowDate: false, Label: day.Title))" />
+            </div>
+            <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-" + day.Key, Model.ReturnUrl, new QuickAddDefaults(DueDate: day.Day)))" />
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,59 @@
+@model MatCloud.Apps.Do.Pages.Do.ProjectModel
+@using MatCloud.Apps.Do.Pages.Do
+@*
+    A project (the inbox too) as a list, like MatDo's: the tasks without a section first, then each section with its tasks and its own quick add;
+    sub-tasks under their task. A project that the apps show as a board or a calendar is a list here (the view stays the project's).
+*@
+@{
+    var p = Model.Project;
+}
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    @if (ProjectViews.Of(p.View) != ProjectViews.List)
+    {
+        <p class="mat-hint mc-do-viewhint">@Ui.Icon("info")<span>In den Apps zeigt dieses Projekt sich als @DoText.ViewName(p.View) – hier als Liste.</span></p>
+    }
+    @foreach (var g in Model.Groups)
+    {
+        var key = g.Key.Length == 0 ? "none" : g.Key;
+        var hid = "h-" + key;
+        <section class="mc-do-group" aria-labelledby="@(g.Section is null ? null : hid)" aria-label="@(g.Section is null ? DoList.NameOf(p) : null)">
+            @if (g.Section is { } s)
+            {
+                <div class="mc-do-group__head">
+                    <h2 class="mc-do-group__title" id="@hid">@s.Name <span class="mc-do-group__count">@g.Rows.Count</span></h2>
+                </div>
+            }
+            <div data-live-part="@key">
+                <partial name="_DoTasks" model="@(new DoTaskListModel(g.Rows, Model.Today, Model.ReturnUrl, ShowProject: false, Label: g.Section?.Name ?? DoList.NameOf(p),
+                    Empty: g.Section is null && Model.Groups.All(x => x.Rows.Count == 0) ? (p.IsInbox ? "Der Eingang ist leer. Was dir einfällt, schreibst du unten hinein." : "Noch keine Aufgabe in diesem Projekt.") : null))" />
+            </div>
+            <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-" + key, Model.ReturnUrl, new QuickAddDefaults(ProjectId: p.Id, SectionId: g.Section?.Id)))" />
+        </section>
+    }
+
+    <div class="mat-actions">
+        <button type="button" class="mat-btn mat-btn--secondary" data-dialog-open="do-section">@Ui.Icon("plus")<span>Abschnitt hinzufügen …</span></button>
+        <a class="mat-btn mat-btn--secondary" href="/Do/ProjectEdit?id=@p.Id">@Ui.Icon("edit")<span>@(p.IsInbox ? "Abschnitte" : "Projekt bearbeiten")</span></a>
+    </div>
+
+    <dialog class="mat-dialog mat-dialog--sm" id="do-section" aria-labelledby="do-section-title">
+        <form method="post" action="/Do/ProjectEdit?handler=AddSection&amp;id=@p.Id" class="mat-dialog__form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <div class="mat-dialog__head">
+                @Ui.Icon("list")
+                <h2 class="mat-dialog__title" id="do-section-title">Neuer Abschnitt</h2>
+                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="Schließen">@Ui.Icon("x")</button>
+            </div>
+            <div class="mat-dialog__body mat-form">
+                <mc-field name="SectionName" id="do-section-name" label="Name" required maxlength="60" msg-required="Bitte einen Namen eingeben." />
+            </div>
+            <div class="mat-dialog__foot">
+                <div class="mat-btn-row mat-btn-row--plain">
+                    <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("plus")<span>Anlegen</span></button>
+                    <button type="button" class="mat-btn mat-btn--secondary" data-dialog-close>Abbrechen</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+</div>

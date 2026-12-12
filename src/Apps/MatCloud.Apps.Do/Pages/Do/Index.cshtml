@@ -1,0 +1,53 @@
+@page "/Do"
+@model MatCloud.Apps.Do.Pages.Do.IndexModel
+@using MatCloud.Apps.Do.Pages.Do
+@{
+    ViewData["Title"] = "Heute";
+    var count = Model.Overdue.Count + Model.Due.Count;
+    ViewData["PageSub"] = DoText.Long(Model.Today) + " · " + (count == 1 ? "1 Aufgabe" : $"{count} Aufgaben");
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Aufgaben", null), ("Heute", null) };
+    ViewData["Width"] = "narrow";
+}
+
+@section TopActions {
+    <partial name="_DoTopActions" />
+}
+
+@* The page reloads its rows when a device changes the list (do.js waits on /live/do/revision). *@
+<div class="mat-list mc-do-view" data-live data-live-revision="@Model.List.Latest">
+    <div data-live-part="main">
+        @if (Model.Overdue.Count > 0)
+        {
+            <section class="mc-do-group" aria-labelledby="h-overdue">
+                <div class="mc-do-group__head">
+                    <h2 class="mc-do-group__title mc-do-due--overdue" id="h-overdue">Überfällig <span class="mc-do-group__count">@Model.Overdue.Count</span></h2>
+                    <form method="post" asp-page-handler="Reschedule">
+                        <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@Ui.Icon("calendar-today")<span>Auf heute</span></button>
+                    </form>
+                </div>
+                <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Overdue, Model.Today, Model.ReturnUrl, Label: "Überfällig"))" />
+            </section>
+        }
+
+        <section class="mc-do-group" aria-labelledby="h-today">
+            <div class="mc-do-group__head">
+                <h2 class="mc-do-group__title" id="h-today">@DoText.Short(Model.Today) · Heute <span class="mc-do-group__count">@Model.Due.Count</span></h2>
+            </div>
+            <partial name="_DoTasks" model="@(new DoTaskListModel(Model.Due, Model.Today, Model.ReturnUrl, ShowDate: false, Label: "Heute"))" />
+        </section>
+
+        @if (count == 0)
+        {
+            <div class="mat-empty">
+                <span class="mat-empty__icon">@Ui.Icon("check-circle")</span>
+                <div class="mat-empty__title">Alles erledigt für heute</div>
+                <p>Neue Aufgaben schreibst du unten – oder in MatDo auf dem PC, Mac oder iPhone. Hier steht alles, was heute dran ist.</p>
+            </div>
+        }
+    </div>
+    <partial name="_DoQuickAdd" model="@(new DoQuickAddModel("qa-today", Model.ReturnUrl, new QuickAddDefaults(DueDate: Model.Today)))" />
+</div>
+
+@section Scripts {
+    <script src="~/_content/MatCloud.Apps.Do/js/do.js" asp-append-version="true"></script>
+}
