@@ -150,6 +150,12 @@ public static class CloudApps
     /// <summary>MatDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
     public const string Do = "do";
 
+    /// <summary>MatBill as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection, MatDesign docs/CLOUD.md section 4): mail to customers and backups of its database; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Bill"/>).</summary>
+    public const string MatBillServer = "matbill";
+
+    /// <summary>MatPaper as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail (documents to the tax advisor) and backups of its database and files; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Paper"/>).</summary>
+    public const string MatPaperServer = "matpaper";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -181,6 +187,8 @@ public static class CloudApps
         new(Bill, "MatBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
         new(Desk, "MatDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
         new(Do, "MatDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
+        new(MatBillServer, "MatBill (Server)", "Die MatBill-Instanz deines Unternehmens: Rechnungen per Mail und Sicherungen"),
+        new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

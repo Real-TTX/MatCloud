@@ -318,6 +318,7 @@ public static class DeviceService
         "ios" => "iOS",
         "ipados" => "iPadOS",
         "android" => "Android",
+        "server" => "Server",
         "" => "Unbekannt",
         _ => platform,
     };
@@ -325,6 +326,7 @@ public static class DeviceService
     public static string PlatformIcon(string platform) => platform switch
     {
         "windows" or "macos" or "osx" or "linux" => "monitor",
+        "server" => "server",
         _ => "smartphone",
     };
 
