@@ -11,7 +11,8 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   The first is **ThixClip** (`MatCloud.Apps.Clip`): the clipboard history, searchable (also the text recognised in pictures), live in the browser.
   The second is **ThixNote** (`MatCloud.Apps.Note`), a module of another kind: a *web client of the general sync* (`UsesGeneralSync`): ThixNote's
   devices keep syncing through `/api/v1/sync`, and the pages read and write the same items (list, folders, Markdown view, write, rename, delete;
-  protected notes are decrypted and encrypted only in the browser with WebCrypto, in ThixNote's format).
+  protected notes are decrypted and encrypted only in the browser with WebCrypto, in ThixNote's format). **Feature stop since 12.12.2026: fixes of
+  faults and security only – features go into MatNote, its core product.**
 - The third is **ThixCalendar** (`MatCloud.Apps.Calendar`), a web client of the general sync that also **syncs on the server**: for the accounts the user lets
   MatCloud keep (sync mode Cloud) it holds the Microsoft / Google sign-in (Data Protection) in the table CalendarConnection, a worker (`CalendarWorker`)
   pulls their calendars and events with ThixCalendar's own providers (the NuGet package **ThixCalendar.Domain** of ThixCalendar, version
@@ -24,6 +25,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   in pieces; every new version only with `If-Match`. Its device API `/api/v1/drive` is **granted** to ThixWrite, ThixCalc, ThixShow, ThixSync (a source or target of its sync jobs) and ThixPdf (its PDFs)
   (`ICloudModule.GuestApps` = `DriveContract.GuestApps`): their devices reach the Drive of their account; nothing else is loosened. Pages `/Drive`
   (folder or search, list or tiles), `/Drive/Recent`, `/Drive/Starred`, `/Drive/Trash`, `/Drive/Item` (Allgemein), `/Drive/Item/Versions`.
+  **Feature stop since 12.12.2026: fixes of faults and security only – features go into MatDrive, its core product.**
 - The fifth is **ThixContacts** (app `contacts`, contract 1.5.0) – the first module that **comes from its product's repository** (MatDesign
   docs/PRODUCT-MODULES.md): ThixOffice `src/ThixContacts.Web` (pages, business layer, picture routes; knows nothing of MatCloud) and
   `src/ThixContacts.CloudModule` (the adapter `ThixContacts.CloudModule.ContactsModule` on MatCloud.Modules), taken as the package
@@ -58,9 +60,10 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
 **Every module comes from its product's repository (decided 12.12.2026, MatDesign `docs/PRODUCT-MODULES.md`; docs/MODULES.md).** A product builds
 its web side and an adapter against the module SDK **`MatCloud.Modules`** (`src/MatCloud.Modules`, published to GitHub Packages); MatCloud takes them
 as packages by version (`<Product>ModuleVersion`) and never writes a second implementation of a product. **New module code is never written into
-`src/Apps`**; the six modules there move out one at a time until it is empty. **Feature stop: `MatCloud.Apps.Do` gets only fixes of faults and
-security – a feature for `/Do` goes into MatDo**, which will deliver the module `do` itself. The same stop holds for Drive and Note once their core
-product is decided. A fault of a product's module is fixed in the product's repository, never here.
+`src/Apps`**; the six modules there move out one at a time until it is empty. **Feature stop: `MatCloud.Apps.Do`, `MatCloud.Apps.Drive` and
+`MatCloud.Apps.Note` get only fixes of faults and security – a feature for `/Do` goes into MatDo, for `/Drive` into MatDrive, for `/Note` into
+MatNote** (the owner named MatDrive and MatNote the core products of Drive and Note on 12.12.2026); each will deliver its module itself, as MatDo does.
+A fault of a product's module is fixed in the product's repository, never here.
 
 MatCloud is an app of the **Mat family** (MatDesign docs/PLATFORM.md, contract 2, MatPlatform 2.4): `/api` describes it to a broker (Mattiverse), it
 consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.smtp` (the mail of the apps through **MatSMTP**, optional), contributes the launcher MatCloud and two admin widgets, and works without any of
@@ -233,7 +236,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   deleting wins, the same content is merged. Never log clipboard contents, note contents, the texts of mails, passwords or tokens (store tickets and signing keys included).
 - **Modules:** a module is an `ICloudModule` of the SDK `MatCloud.Modules`. A module from a product comes as a package (adapter + web library) and
   compiles against the SDK only; MatCloud's own six under `src/Apps` keep everything of their app in their project (tables, business, routes, pages,
-  scripts, menu partial) until they move – **no new module code in `src/Apps`, `MatCloud.Apps.Do` fixes only**. The platform knows no module by name
+  scripts, menu partial) until they move – **no new module code in `src/Apps`; `MatCloud.Apps.Do`, `.Drive` and `.Note` fixes only**. The platform knows no module by name
   (only `Modules.cs` lists them). Device routes go through `ForApp` (`IDeviceRoutes` / `DeviceEndpoints.ForApp`). `ModuleRuleTests` holds the rules
   (PRODUCT-MODULES.md 1a, rules 1–4). A change of `src/MatCloud.Modules` needs a new `<Version>` (a changed member: a new major). See docs/MODULES.md.
   **One device token = one app**: the only way another app reaches a module's data is the module's explicit grant (`GuestApps`: the Drive for

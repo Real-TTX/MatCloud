@@ -18,7 +18,7 @@
   published as a package; the only thing of MatCloud a product's repository compiles its module against (docs/MODULES.md).
 - **Modules** – an app with its own tables, API and pages (ThixClip), or pages on the items of the general sync (ThixNote, `UsesGeneralSync`). Every
   module comes from its product's repository as a package (MatDesign `docs/PRODUCT-MODULES.md`); the six under `src/Apps` move out one at a time, and no
-  new module code is written there (`MatCloud.Apps.Do`: fixes only).
+  new module code is written there (`MatCloud.Apps.Do`, `.Drive`, `.Note`: fixes only; their core products are MatDo, MatDrive, MatNote).
 - **MatCloud** (host) – composition, the platform description (`/api`), the pages of the platform, the migrations, the files of the browser.
 
 ## Accounts and sign-in

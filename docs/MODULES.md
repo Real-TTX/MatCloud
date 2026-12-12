@@ -14,11 +14,12 @@ layer, data model) and a thin adapter against MatCloud's module SDK **`MatCloud.
 writes a second implementation of a product.
 
 - **No new module code is ever written into `src/Apps`.** A new module, and every feature of a module, lands in its product's repository. The six
-  modules under `src/Apps` move out one at a time (Clip, Calendar, Contacts, then Note; Do and Drive after their core products), until `src/Apps` is
-  empty. `ModuleRuleTests` holds the list of the six; it may only shrink.
-- **Feature stop for `MatCloud.Apps.Do`**: from 12.12.2026 it gets only fixes of faults and security, no new features. A feature for `/Do` goes into
-  **MatDo** (`Real-TTX/MatDo`), which will deliver the module `do` itself (PRODUCT-MODULES.md, section 6). The same stop holds for the Drive and the
-  Note module once the owner names MatDrive or MatNote their core product. Calendar and Clip carry on as before until they move.
+  modules under `src/Apps` move out one at a time (Clip, Calendar, Contacts into their Thix products' repositories; Do, Drive and Note come from their
+  core products MatDo, MatDrive and MatNote), until `src/Apps` is empty. `ModuleRuleTests` holds the list of the six; it may only shrink.
+- **Feature stop for `MatCloud.Apps.Do`, `MatCloud.Apps.Drive` and `MatCloud.Apps.Note`**: from 12.12.2026 they get only fixes of faults and
+  security, no new features. A feature for `/Do` goes into **MatDo** (`Real-TTX/MatDo`), for `/Drive` into **MatDrive**, for `/Note` into **MatNote**:
+  the owner named MatDrive and MatNote the core products of the Drive and the Note module (12.12.2026), and each will deliver its module itself after
+  MatDo's pattern (PRODUCT-MODULES.md, sections 6 and 7). Calendar and Clip carry on as before until they move.
 - **Contacts has moved** (12.12.2026): ThixOffice `src/ThixContacts.Web` + `src/ThixContacts.CloudModule`, taken by `ThixContactsModuleVersion`; the project
   `src/Apps/MatCloud.Apps.Contacts` is gone. Its data did not move (the general sync of app `contacts`, the pictures in `<data>/contacts/photos`).
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
@@ -142,7 +143,7 @@ A Razor class library under `src/Apps/MatCloud.Apps.<Name>` that references `Mat
 when it keeps tables in MatCloud's one model (Clip, Calendar, Drive: `ConfigureModel`, extension members `db.<Things>`, the migrations in the host:
 `dotnet ef migrations add <Name> -p src/MatCloud -o Data/Migrations`). Its business layer is static and takes the `AppDbContext` and the `Actor`; its
 pages use `AppPageModel`, the controls of `MatCloud.Core` and `Pages/_ViewStart.cshtml` (`Layout = "_Layout"`); it is referenced in
-`src/MatCloud/MatCloud.csproj` and listed in `InstalledModules.Install()`. These six stay as they are (the Do module: fixes only) until each moves into
+`src/MatCloud/MatCloud.csproj` and listed in `InstalledModules.Install()`. These six stay as they are (Do, Drive and Note: fixes only) until each moves into
 its product's repository: the files move (their history stays in MatCloud's log), the namespace changes, the adapter replaces the references to
 `MatCloud.Core` with the SDK's host services and a `DbContext` of its own, MatCloud takes the package, and the project leaves `src/Apps` (and the list
 in `ModuleRuleTests`).
