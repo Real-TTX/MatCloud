@@ -25,6 +25,9 @@ if (args.Contains("--healthcheck"))
 // The app modules first: the model of the database is built from them.
 InstalledModules.Install();
 
+// MatCloud speaks German (CLAUDE.md): MatUi's Razor helpers draw German whatever the culture of the computer or the request (MatUi.Razor.UiTexts).
+UiTexts.Language = "de";
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- the database (PostgreSQL): the default fits the compose files, so the container needs no variable; MATCLOUD_DB overrides it ----
