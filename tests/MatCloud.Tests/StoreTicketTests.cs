@@ -321,6 +321,37 @@ public sealed class StoreTicketTests
     }
 
     [DbFact]
+    public async Task ManyCallersAtOnceAlwaysGetOneInstallationId()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        for (var round = 0; round < 20; round++)
+        {
+            await test.NewContext().SystemSettings.Where(s => s.Key == StoreSigningKeys.InstallationKey).ExecuteDeleteAsync();
+            if (round % 2 == 1)
+            {
+                // a row that cannot be an id: replaced once, by one of them
+                var broken = test.NewContext();
+                broken.SystemSettings.Add(new SystemSetting { Key = StoreSigningKeys.InstallationKey, Value = "kaputt" });
+                await broken.SaveChangesAsync();
+            }
+
+            // started a little apart (0.25 ms each), so that one reads while another has just written
+            var ids = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => Task.Run(() =>
+            {
+                var start = System.Diagnostics.Stopwatch.StartNew();
+                while (start.Elapsed.TotalMilliseconds < i * 0.25 * (round % 4 + 1))
+                {
+                    Thread.SpinWait(10);
+                }
+
+                return StoreSigningKeys.InstallationAsync(test.NewContext());
+            })));
+            Assert.Single(ids.Distinct());
+            Assert.Equal(ids[0], await StoreSigningKeys.InstallationAsync(test.NewContext()));
+        }
+    }
+
+    [DbFact]
     public async Task AKeyThatCannotBeReadIsKeptAndOnlyAnAdministratorMakesANewOne()
     {
         await using var test = await TestDatabase.CreateAsync();

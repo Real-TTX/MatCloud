@@ -525,39 +525,44 @@ public sealed class StoreSigningKeys(IDataProtectionProvider protection, ILogger
     }
 
     /// <summary>
-    /// The installation id of this MatCloud (32 hex digits, lower case, random): the first part of a ticket's <c>sub</c>. Made at the first need; a
-    /// second instance making it at the same time fails at the unique index of the key and reads the stored one.
+    /// The installation id of this MatCloud (32 hex digits, lower case, random): the first part of a ticket's <c>sub</c>. Made at the first need. The
+    /// row is read once and every write is decided by what was read: a second caller making it at the same time fails at the unique index of the key,
+    /// a row that cannot be an id is replaced only while it still holds what was read – either way the loser reads the stored id. Never a value
+    /// overwritten that another caller has already returned (a second read of the row, then an overwrite, did exactly that: two ids at once).
     /// </summary>
     public static async Task<string> InstallationAsync(AppDbContext db, CancellationToken ct = default)
     {
-        var stored = await ReadInstallationAsync(db, ct);
-        if (stored is not null)
+        // null = no row; a row that is not an id is replaced below
+        var stored = await db.SystemSettings.AsNoTracking().Where(s => s.Key == InstallationKey).Select(s => s.Value).FirstOrDefaultAsync(ct);
+        if (IsInstallation(stored))
         {
-            return stored;
+            return stored!;
         }
 
         var fresh = RandomNumberGenerator.GetHexString(32, lowercase: true);
-        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == InstallationKey, ct);
-        if (row is not null)
+        if (stored is null)
         {
-            // a row that cannot be an id (nobody writes one): replaced
-            row.Value = fresh;
-            await db.SaveChangesAsync(ct);
-            return fresh;
+            var row = new SystemSetting { Key = InstallationKey, Value = fresh };
+            db.SystemSettings.Add(row);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return fresh;
+            }
+            catch (DbUpdateException)
+            {
+                // made meanwhile by another caller: its id counts
+                db.Entry(row).State = EntityState.Detached;
+            }
+        }
+        else
+        {
+            // a row that cannot be an id (nobody writes one): replaced by one caller only – the others find another value there and change nothing
+            await db.SystemSettings.Where(s => s.Key == InstallationKey && s.Value == stored)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Value, fresh).SetProperty(x => x.UpdateDate, DateTime.UtcNow), ct);
         }
 
-        row = new SystemSetting { Key = InstallationKey, Value = fresh };
-        db.SystemSettings.Add(row);
-        try
-        {
-            await db.SaveChangesAsync(ct);
-            return fresh;
-        }
-        catch (DbUpdateException)
-        {
-            db.Entry(row).State = EntityState.Detached;
-            return await ReadInstallationAsync(db, ct) ?? throw new InvalidOperationException("The installation id of the store tickets cannot be stored.");
-        }
+        return await ReadInstallationAsync(db, ct) ?? throw new InvalidOperationException("The installation id of the store tickets cannot be stored.");
     }
 
     public static bool IsInstallation(string? value) => value is { Length: 32 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
