@@ -11,8 +11,7 @@ using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using MatCloud.Core.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
-using ThixDo.Core.Files;
-using ThixDo.Core.Models;
+using MatDo.Domain.Records;
 
 namespace MatCloud.Tests;
 
@@ -31,21 +30,6 @@ public sealed class DoTests
     private static Actor Device(User user) => new(user.Id, user.IsAdmin, 7, "ANNA-PC", CloudApps.Do);
 
     // ---- without a database ----
-
-    [Fact]
-    public void The_parser_records_and_rules_are_the_copy_of_ThixDo_that_thixdo_version_names()
-    {
-        var folder = Path.Combine(Root(), "src", "Apps", "MatCloud.Apps.Do", "ThixDo");
-        var lines = File.ReadAllLines(Path.Combine(folder, "thixdo.version")).Skip(1).Where(l => l.Length > 0).ToList();
-        Assert.Contains(lines, l => l.EndsWith("Parsing/QuickAddParser.cs", StringComparison.Ordinal));
-        Assert.Contains(lines, l => l.EndsWith("Business/TaskRules.cs", StringComparison.Ordinal));
-        foreach (var line in lines)
-        {
-            var (hash, file) = (line[..64], line[66..]);
-            var text = File.ReadAllText(Path.Combine(folder, file)).Replace("\r\n", "\n", StringComparison.Ordinal);
-            Assert.True(hash == Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text))), $"ThixDo/{file} was edited here: copy it again from ThixDo (tools/thixdo-copy.js).");
-        }
-    }
 
     [Fact]
     public void A_list_is_read_from_the_items_and_a_record_keeps_the_fields_a_newer_client_wrote()
@@ -115,7 +99,7 @@ public sealed class DoTests
         Assert.Equal(["date", "project", "label", "priority"], preview.Chips.Select(c => c.Kind));
         Assert.Equal("Morgen 09:00", preview.Chips[0].Text);
         Assert.Equal("Haus", preview.Chips[1].Text);
-        Assert.Contains(preview.Tokens, t => t.Kind == ThixDo.Core.Parsing.TokenKind.Label);
+        Assert.Contains(preview.Tokens, t => t.Kind == MatDo.Domain.Parsing.TokenKind.Label);
     }
 
     [Fact]
@@ -168,7 +152,7 @@ public sealed class DoTests
         var shown = (await DoBook.LoadAsync(test.NewContext(), Browser(anna))).Task(id)!;
 
         // meanwhile ThixDo changes the description (and writes a field this MatCloud does not know), with a clock that is ahead
-        var json = JsonNode.Parse(JsonSerializer.Serialize(shown with { Description = "vom PC", Revision = shown.Revision + 1 }, LibraryFiles.Options))!.AsObject();
+        var json = JsonNode.Parse(JsonSerializer.Serialize(shown with { Description = "vom PC", Revision = shown.Revision + 1 }, RecordFormat.Options))!.AsObject();
         json["newField"] = "bleibt";
         var ahead = DateTimeOffset.UtcNow.AddMinutes(5);
         json["updatedAt"] = ahead.ToString("O");
@@ -366,7 +350,7 @@ public sealed class DoTests
     private static SyncItemDto Item(string collection, string key, string data)
         => new() { Collection = collection, Key = key, Data = data, UpdatedAt = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero) };
 
-    private static T Read<T>(SyncItemDto item) => JsonSerializer.Deserialize<T>(item.Data!, LibraryFiles.Options)!;
+    private static T Read<T>(SyncItemDto item) => JsonSerializer.Deserialize<T>(item.Data!, RecordFormat.Options)!;
 
     private static async Task Push(TestDatabase test, User user, params SyncItemDto[] items)
     {

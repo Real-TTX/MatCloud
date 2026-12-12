@@ -4,7 +4,7 @@ using MatCloud.Core.Web;
 using MatCloud.Contract;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using ThixDo.Core.Models;
+using MatDo.Domain.Records;
 
 namespace MatCloud.Apps.Do.Pages.Do;
 

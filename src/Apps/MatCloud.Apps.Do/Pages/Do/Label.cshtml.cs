@@ -1,6 +1,6 @@
 using MatCloud.Apps.Do.Business;
 using Microsoft.AspNetCore.Mvc;
-using ThixDo.Core.Models;
+using MatDo.Domain.Records;
 
 namespace MatCloud.Apps.Do.Pages.Do;
 

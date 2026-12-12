@@ -1,4 +1,4 @@
-using ThixDo.Core.Models;
+using MatDo.Domain.Records;
 
 namespace MatCloud.Apps.Do.Business;
 

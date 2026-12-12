@@ -49,4 +49,12 @@
     <AssemblyMetadata Include="MatCloudRepository" Value="Real-TTX/MatCloud" />
   </ItemGroup>
 
+  <!--
+    The domain packages of the apps whose modules MatCloud carries (MatDesign docs/DOMAIN-PACKAGES.md), from GitHub Packages (nuget.config): the parser,
+    the records and the rules of an app exist once, in the app's repository, and every module takes them by version. Raise a version to take a new one.
+  -->
+  <PropertyGroup>
+    <MatDoDomainVersion>1.0.2</MatDoDomainVersion>
+  </PropertyGroup>
+
 </Project>

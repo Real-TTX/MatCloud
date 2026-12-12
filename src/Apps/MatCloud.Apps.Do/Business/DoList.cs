@@ -3,8 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MatCloud.Contract;
-using ThixDo.Core.Files;
-using ThixDo.Core.Models;
+using MatDo.Domain.Records;
 
 namespace MatCloud.Apps.Do.Business;
 
@@ -30,7 +29,7 @@ public sealed class DoList
     /// <summary>What MatCloud writes into <c>updatedBy</c> (a device writes its computer name).</summary>
     public const string WrittenBy = "MatCloud";
 
-    internal static readonly JsonSerializerOptions Compact = new(LibraryFiles.Options) { WriteIndented = false };
+    internal static readonly JsonSerializerOptions Compact = new(RecordFormat.Options) { WriteIndented = false };
 
     private readonly Dictionary<string, DateTimeOffset> _stamps;
 
@@ -98,7 +97,7 @@ public sealed class DoList
     public static string NameOf(TaskProject project) => project.IsInbox ? InboxName : project.Name;
 
     /// <summary>A record of a newer format than this MatCloud knows: shown, not written.</summary>
-    public static bool IsReadOnly(ITaskRecord record) => record.FormatVersion > LibraryLayout.FormatVersion;
+    public static bool IsReadOnly(ITaskRecord record) => record.FormatVersion > RecordFormat.FormatVersion;
 
     /// <summary>The time the item of a record was written (null: not stored yet).</summary>
     internal DateTimeOffset? StampOf(string collection, string id) => _stamps.TryGetValue(collection + "/" + id, out var at) ? at : null;
@@ -148,7 +147,7 @@ public sealed class DoList
                     case TaskCollection when Read<TaskItem>(item) is { } task:
                         tasks.Add(task);
                         break;
-                    case SettingsCollection when item.Key == ListSettings.SettingsId && JsonSerializer.Deserialize<ListSettings>(item.Data, LibraryFiles.Options) is { } read:
+                    case SettingsCollection when item.Key == ListSettings.SettingsId && JsonSerializer.Deserialize<ListSettings>(item.Data, RecordFormat.Options) is { } read:
                         settings = read;
                         break;
                     default:
@@ -169,7 +168,7 @@ public sealed class DoList
     /// <summary>A record whose id is the key of its item (another id: not a record of this list).</summary>
     private static T? Read<T>(SyncItemDto item)
         where T : class, ITaskRecord
-        => JsonSerializer.Deserialize<T>(item.Data!, LibraryFiles.Options) is { } record && record.Id == item.Key ? record : null;
+        => JsonSerializer.Deserialize<T>(item.Data!, RecordFormat.Options) is { } record && record.Id == item.Key ? record : null;
 
     // ---- writing ----
 

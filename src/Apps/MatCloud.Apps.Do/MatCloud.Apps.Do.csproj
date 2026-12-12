@@ -4,7 +4,8 @@
     The MatDo module of MatCloud: the tasks of an account in the browser (app id "do"). MatDo for Windows and macOS (ThixDo) and MatDo for iPhone keep
     their cloud list in the general sync (collections projects, labels, tasks, settings, libraries); this module is a web client of the same items
     (UsesGeneralSync): Eingang, Heute, Demnächst, projects with sections and sub-tasks, labels, Erledigt and the quick add. The parser, the records and
-    the rules of tasks are a COPY of ThixDo's (ThixDo/, tools/thixdo-copy.js): never edit them here.
+    the rules of tasks are MatDo's domain package MatDo.Domain (MatDo src/MatDo.Domain, NuGet from GitHub Packages, MatDesign docs/DOMAIN-PACKAGES.md):
+    its version is MatDoDomainVersion in Directory.Build.props.
   -->
   <PropertyGroup>
     <RootNamespace>MatCloud.Apps.Do</RootNamespace>
@@ -19,6 +20,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\MatCloud.Core\MatCloud.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MatDo.Domain" Version="$(MatDoDomainVersion)" />
   </ItemGroup>
 
   <ItemGroup>

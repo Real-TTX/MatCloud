@@ -13,7 +13,7 @@ ARG BuildDate=
 WORKDIR /src
 
 # Restore first (better layer caching).
-COPY ["global.json", "Directory.Build.props", "Directory.Build.targets", "./"]
+COPY ["global.json", "Directory.Build.props", "Directory.Build.targets", "nuget.config", "./"]
 COPY ["src/MatCloud.Contract/MatCloud.Contract.csproj", "src/MatCloud.Contract/"]
 COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
 COPY ["src/Apps/MatCloud.Apps.Calendar/MatCloud.Apps.Calendar.csproj", "src/Apps/MatCloud.Apps.Calendar/"]
@@ -23,7 +23,10 @@ COPY ["src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj", "src/Apps/MatCloud.Ap
 COPY ["src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj", "src/Apps/MatCloud.Apps.Drive/"]
 COPY ["src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj", "src/Apps/MatCloud.Apps.Note/"]
 COPY ["src/MatCloud/MatCloud.csproj", "src/MatCloud/"]
-RUN dotnet restore "src/MatCloud/MatCloud.csproj"
+# The domain packages (MatDo.Domain …) come from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
+RUN --mount=type=secret,id=nuget_auth_token,required=false \
+    NUGET_AUTH_TOKEN="$(cat /run/secrets/nuget_auth_token 2>/dev/null || true)" \
+    dotnet restore "src/MatCloud/MatCloud.csproj"
 
 COPY ["src", "src"]
 # Fall back to today's date when BuildDate is not supplied, so the version never ends in "-".

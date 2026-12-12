@@ -2,9 +2,9 @@ using System.Globalization;
 using MatCloud.Contract;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
-using ThixDo.Core.Business;
-using ThixDo.Core.Models;
-using ThixDo.Core.Parsing;
+using MatDo.Domain.Records;
+using MatDo.Domain.Parsing;
+using MatDo.Domain.Texts;
 
 namespace MatCloud.Apps.Do.Business;
 
@@ -53,7 +53,7 @@ public static class DoClock
 /// change of the browser with its next round. Every change runs under the lock of the account's stream (<see cref="SyncService.ChangeAsync"/>) and is
 /// made from the records as they are then: a task page that was open while a device changed the task merges per field (what the page changed wins,
 /// every other field is the device's – ThixDo docs/CONCEPT.md › Conflicts), a check-off counts from the current state. The rules are ThixDo's own code
-/// (<see cref="TaskRules"/>, <see cref="QuickAddParser"/>: the copy in ThixDo/). Every function checks the actor first: the browser of the account
+/// (<see cref="TaskRules"/>, <see cref="QuickAddParser"/>: the package MatDo.Domain). Every function checks the actor first: the browser of the account
 /// (no device: MatDo's devices use the general sync), and the app switched on.
 /// </summary>
 public static class DoBook

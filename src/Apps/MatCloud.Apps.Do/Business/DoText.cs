@@ -1,9 +1,10 @@
-using ThixDo.Core.Models;
-using ThixDo.Core.Parsing;
+using MatDo.Domain.Records;
+using MatDo.Domain.Parsing;
+using MatDo.Domain.Texts;
 
 namespace MatCloud.Apps.Do.Business;
 
-/// <summary>Dates, priorities and repetitions of tasks in words, German (the parser copy's texts: "Heute", "Morgen", "Fr. 11. Dez.").</summary>
+/// <summary>Dates, priorities and repetitions of tasks in words, German (the texts of MatDo.Domain: "Heute", "Morgen", "Fr. 11. Dez.").</summary>
 public static class DoText
 {
     public static string Iso(DateOnly date) => Dates.Iso(date);

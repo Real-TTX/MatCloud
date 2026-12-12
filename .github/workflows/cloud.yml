@@ -43,6 +43,8 @@ env:
   DOTNET_VERSION: '10.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # nuget.config reads it for GitHub Packages (the domain packages: MatDo.Domain of Real-TTX/MatDo …)
+  NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/matcloud
 
 jobs:
@@ -170,6 +172,7 @@ jobs:
           # Without it the server can still get it at run time from MATCLOUD_CALENDAR_GOOGLE_SECRET; the new run number busts the cache of this step.
           secrets: |
             thixcalendar_google_secret=${{ secrets.THIXCALENDAR_GOOGLE_CLIENT_SECRET }}
+            nuget_auth_token=${{ secrets.GITHUB_TOKEN }}
           tags: ${{ steps.tags.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
