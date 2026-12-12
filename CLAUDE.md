@@ -24,7 +24,12 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   are changed at the provider first. Pages `/Calendar` (MatUI's schedule: day, week, month, agenda; the events as JSON from `?handler=Events`, in the colours of their
   calendars; a click into the grid starts an event there; the calendars are switched beside it), `/Calendar/Events`, `/Calendar/Event`, `/Calendar/Accounts` (sync mode, Microsoft
   with a code, Google through the web client the administrator enters, ICS), `/Calendar/Settings`.
-- The fourth is **MatDrive** (`MatCloud.Apps.Drive`, app `drive`): the files of an account (ported from the MatDrive web app, without MatOffice): a personal drive per
+- The fourth is **ThixDrive** (app `drive`) – since 12.12.2026 **a module from its core product MatDrive** (packages `MatDrive.Web` + `MatDrive.CloudModule`
+  from `Real-TTX/MatDrive`, version `MatDriveModuleVersion`; its data in MatDrive's schema `matdrive`, its bytes in `/data/drive/files`; pages
+  `/Drive/drive/…`, the old addresses of `/Drive` redirect there). At its first start it moves the old Drive in (the same ids and ETags, the bytes
+  hard-linked, once per account); the API for the apps and the grant below are the same on the wire (`DriveApiTests`, `DriveModuleTests`). The old module
+  `MatCloud.Apps.Drive` is **retired** (`CloudModules.Retire`: its tables stay read only for the move, its pages, API and worker are off; deleted later).
+  What the old module was: the files of an account (ported from MatDrive, without MatOffice): a personal drive per
   account, folders and files with a materialized path, versions, trash, stars, recent, quota; the bytes once per content in `/data/drive/blobs`; uploads
   in pieces; every new version only with `If-Match`. Its device API `/api/v1/drive` is **granted** to ThixWrite, ThixCalc, ThixShow, ThixSync (a source or target of its sync jobs) and ThixPdf (its PDFs)
   (`ICloudModule.GuestApps` = `DriveContract.GuestApps`): their devices reach the Drive of their account; nothing else is loosened. Pages `/Drive`
@@ -74,8 +79,8 @@ consumes `identity.oidc` (sign-in through **MatIdentity**, optional) and `mail.s
 the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI language German; code, comments and identifiers English.
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.18.1** (the NuGet package `MatUi`,
-`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy; `Program` pins its texts to German: `UiTexts.Language = "de"`), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.17.0** (the NuGet package `MatUi`,
+`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
 plain JavaScript, Docker-first.
 
 ## Build / run / test
@@ -108,26 +113,24 @@ plain JavaScript, Docker-first.
 |---|---|---|---|
 | Administrator | `admin` | `MatCloud-Admin-2026` | created by the setup assistant (tests/e2e) |
 | User | `anna` | `Anna-Test-2026` | created by the administrator; must choose a new password at the first sign-in |
-| Self-registered | any e-mail address | your choice | through the welcome page (/Account/Register) while the registration is open |
 
 ## Map
 
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do, matbill, matpaper – contract 1.30.0 (matbill and matpaper: the web apps on a server, MatPlatform MatCloudConnection, platform `server`); photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.28.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
                             audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
                             Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
-                            MailSent; MatCloudClient.Mail.cs: mail for every app), Backups/ (contract 1.29.0: BackupContract – GET /api/v1/backups, PUT /{name}?keep=&encrypted=,
-                            GET/DELETE /{id}, keep 10, 2 GB –, BackupInfo, BackupList; MatCloudClient.Backups.cs: backups for every app),
+                            MailSent; MatCloudClient.Mail.cs: mail for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
                             new <Version>, tag MatCloud.Modules/v<x>): ICloudModule (1.2: Stylesheets/Scripts in the head of its pages, _Head), AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
                             NotAllowedException, SyncEntry/SyncWrite, AppPage (ViewData keys), the host services ICloudAccounts, ICloudAppSwitch, IDeviceRoutes,
-                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync, 1.4: EditorPages (inline styles only there, SecurityHeaders.EditorPolicy), 1.3: FileHandler/ICloudFileSource/ICloudFiles (files one module offers and another opens, docs/OFFICE-IN-MATCLOUD.md; the host side is Modules/CloudFiles). .NET and ASP.NET Core only: no implementation, entity, page or product
+                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync. .NET and ASP.NET Core only: no implementation, entity, page or product
 src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
@@ -145,22 +148,13 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             device; the JWKS; for /Admin/Store the keys, the entry for the store {issuer, keys} and the rotation, administrators only),
                             StoreSigningKeys (singleton like CalendarKeys: one SystemSetting per key "Store.SigningKey.<kid>" {state next|active|retired,
                             createdAt, retiredAt?, x, y, privateKey? (PKCS#8 under Data Protection, gone when retired)}, kid = RFC 7638 thumbprint, the
-                            installation id "Store.Installation"; an active key made at the first need and every change of the administration under a lock in the process and in the
-                            database (pg_advisory_xact_lock, so several instances make one key); one that cannot be read is
+                            installation id "Store.Installation"; an active key made at the first need under a lock; one that cannot be read is
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
                             See MatLauncher docs/PERSONAL-APPS.md §4 and §8.
-                            RegistrationService (the registration with the confirmation of the address, the mail with the link), MailSpooler (the spool of
-                            MatCloud's own mails, table SpooledMail: EnqueueAsync writes and wakes, DeliverDueAsync sends what is due through the server in
-                            force after claiming the row (several instances never send twice), pauses 1 min … 8 h then Failed, a 5xx refused recipient/sender
-                            fails at once, no server = the mails wait without an attempt; the text goes once sent; records 30 days; Administration › Warteschlange
-                            › Warteschlange: counts, list, send waiting now, remove failed; the worker MailSpoolWorker every 30 s or when woken,
-                            MATCLOUD_MAIL_SPOOL=off switches it off; the mails of the apps stay direct: a device learns at once whether its mail went out),
                             MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
                             Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
-                            the test mail, numbers for the administration, 90 days), BackupService + BackupStore (backups for every app: files in <data>/backups/<user>/<app>/<id>.bin + .json, no table;
-                            a device only its own app, every device of it; the last keep per app and device; MATCLOUD_BACKUP_QUOTA_GB per account (default 10); removed with the app's data
-                            (Apps/Detail) and the account (Admin/Users/Edit)), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
+                            the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
                             MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
@@ -189,7 +183,9 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
                             before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
 (ThixCalendar)              NOT here any more: the packages ThixCalendar.Web + ThixCalendar.CloudModule (Real-TTX/ThixCalendar), ThixCalendarModuleVersion
-src/Apps/MatCloud.Apps.Drive (Razor class library) the module MatDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
+(package) MatDrive.CloudModule + MatDrive.Web  the module ThixDrive from MatDrive (MatDriveModuleVersion): pages /Drive/drive/…, the device API
+                            /api/v1/drive, its own MatDriveDb in the schema "matdrive", the move of the old Drive at the first start
+src/Apps/MatCloud.Apps.Drive (Razor class library, RETIRED: only its tables for the move and the deletion of data) the old module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
                             Data/DriveModel (DriveSpace, DriveNode, DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload, sequence DriveRevision);
                             Business/ DriveAccess (who reaches the Drive: RequireAsync first in every function; DriveOutcome/DriveFailure), DriveItems (lists,
                             the tree: folder, rename, move, copy, trash, restore, delete, star; everything under Revisions.ChangeAsync), DriveFiles (new
@@ -214,7 +210,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
-                            MatCloudIdentityUsers), Data/Migrations, Pages (the welcome page – / for a visitor: _Welcome.cshtml + css/welcome.css in _LayoutAuth, the apps that are on, three steps, the ways to register and sign in –, Account/Register – an account of one's own with an e-mail address as the user name, rate limit "signin", a hidden trap field; only while Administration › System keeps it open (SystemSetting "Registration.Open") AND a mail server is set up (RegistrationService.AvailableAsync); the account stays User.EmailUnconfirmed (no sign-in, no device) until the link of its mail is opened –, Account/Confirm – "Prüfe dein Postfach" with a new mail (once a minute), and the link (?token=: Data Protection "MatCloud.Registration.Confirm", 48 h) that confirms and signs in; registering again before the confirmation renews name, password and link; never confirmed: gone after 7 days (housekeeping); with MatIdentity both go on to its sign-in –, Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
+                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
                             (System, Benutzer, Apps, Mail – the server of the mail of the apps, fixed while MatSMTP is bound, a test mail, numbers –, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (css/app.css, js, sw.js, offline.html, manifest, img; MatUi comes from the package)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
@@ -257,13 +253,13 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `<mat-tabs>`, `_MatToolbar`,
   `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
-  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, MatDrive `#0f766e`, ThixWrite
+  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
   menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are
   copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `ThixNote/assets`, `ThixOffice/branding/thix{write,calc,show}` …); a new app
-  gets its entry in `AppBrands` and its logo there. The logo of MatDrive (still the files `thixdrive.svg`, `-small.svg`, the PNGs: the addresses stay) is drawn here.
+  gets its entry in `AppBrands` and its logo there. ThixDrive has no repository of its own: its logo (`thixdrive.svg`, `-small.svg`, the PNGs) is drawn here.
 - Edit text files with the editor tools (Windows PowerShell 5.1 `Get-Content`/`Set-Content` double-encode umlauts).
 
 ## Versioning, branches, CI
