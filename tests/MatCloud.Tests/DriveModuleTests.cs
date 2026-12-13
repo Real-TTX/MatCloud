@@ -84,7 +84,7 @@ public sealed class DriveModuleTests
             var page = await browser.GetAsync(path);
             var html = await page.Content.ReadAsStringAsync();
             Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path}: {(int)page.StatusCode} {html[..Math.Min(400, html.Length)]}");
-            Assert.Contains("data-app=\"thixdrive\"", html);
+            Assert.Contains("data-app=\"matdrive\"", html);
             Assert.Contains("/_content/MatDrive.Web/css/app.css", html);
             Assert.Contains("data-matdrive-base=\"/Drive/\"", html);
         }
