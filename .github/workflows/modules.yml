@@ -9,10 +9,10 @@ name: modules
 on:
   push:
     branches: [main, dev]
-    paths: ['src/MatCloud.Modules/**', 'tests/MatCloud.Tests/ModuleRuleTests.cs', 'Directory.Build.props', 'global.json', '.github/workflows/modules.yml']
+    paths: ['src/MatCloud.Modules/**', 'tests/MatCloud.Tests/ModuleRuleTests.cs', 'Directory.Build.props', 'global.json', 'nuget.config', '.github/workflows/modules.yml']
   pull_request:
     branches: [main, dev]
-    paths: ['src/MatCloud.Modules/**', 'tests/MatCloud.Tests/ModuleRuleTests.cs', 'Directory.Build.props', 'global.json', '.github/workflows/modules.yml']
+    paths: ['src/MatCloud.Modules/**', 'tests/MatCloud.Tests/ModuleRuleTests.cs', 'Directory.Build.props', 'global.json', 'nuget.config', '.github/workflows/modules.yml']
   workflow_dispatch:
 
 permissions:
