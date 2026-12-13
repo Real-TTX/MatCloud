@@ -1,6 +1,6 @@
 # Office in MatCloud, and files from the Drive opened in their app
 
-Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (MatCloud.Modules 1.3.0) is live; phase 2 (view from the Drive) is built (section 5).
+Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (MatCloud.Modules 1.3.0) and phase 2 (view from the Drive) are live since 13.12.2026; phase 3 (edit, save, new files, shared drives) is built (section 5).
 
 The owner (13.12.2026): the office apps go into MatCloud; a file opened in the Drive opens in its cloud app (pptx, xlsx, sqlite …);
 later a local Drive installation connects a NAS and shares that connection with MatCloud, so the NAS at home is reachable through MatCloud.
@@ -169,7 +169,7 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 | **1 Contract** | `MatCloud.Modules` 1.3: `FileHandler`, `ICloudFileSource`, `ICloudFiles`, host implementation, package validation against 1.2.0, tests (routing, signed tokens, rights, rank) | MatCloud | ✅ 1.3 published, **live 13.12.2026** (0.1.151) |
 | **2 View** | MatOffice.Web split (RCL + `IOfficeFiles` + `IOfficeHost`, after ThixContacts), `MatOffice.CloudModule` with handlers `View` only; Drive implements `ICloudFileSource` and builds click + "Öffnen in" from `HandlersFor` | MatOffice, MatDrive | ✅ built 13.12.2026 (see "Phase 2 as built" below), on the branch `feature/office-in-drive` with PR #8 |
 | **2b Engines** | `ThixOffice.Formats` packages; MatOffice's `IKindHandler`s on them; round-trip corpus | ThixOffice, MatOffice | ODF in, xlsx charts survive |
-| **3 Edit** Texte, Tabellen, Präsentationen | `Edit` + `Create`, drafts, save with If-Match, conflict choice, fidelity guard, open-sessions notice | MatOffice, MatDrive | edit → Drive version with app `office`; conflict test with a desktop save in between |
+| **3 Edit** Texte, Tabellen, Präsentationen | `Edit` + `Create`, drafts, save with If-Match, conflict choice, fidelity guard, open-sessions notice | MatOffice, MatDrive | ✅ built 13.12.2026 (see "Phase 3 as built"; no server drafts, no open-sessions notice yet) |
 | **4 Datenbanken** | ThixData.Core in MatOffice Base: accdb/mdb/sqlite open in a SQLite working copy per session, saved back whole with If-Match; big files (> 200 MB) view only | ThixOffice, MatOffice | accdb from the Drive: view, edit a row, save, Jackcess check as in ThixData |
 | **5 Pdf** (D4) | Drive's pdf preview stays; annotate/fill/sign as `ThixPdf.Web` module | ThixPdf | – |
 | **6 Later** | lock in the Drive contract (D5), "Standard-App" per person, NAS (section 6) | – | – |
@@ -185,12 +185,34 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
   MatDrive.Web has `Pages/Office`.
 - **MatDrive** (dev, MatDrive.Module 1.2.0): `DriveModule.FileSource` over `AppItems` (the person's own drive), the seam `IFileOpeners` – the list, the preview
   and the menu offer "In Texte öffnen", a click on a Word, Excel or PowerPoint file opens it there (`/drive/open/{id}` → MatCloud's signed address).
-- Shared drives are not offered yet (the source is the person's own drive, like `DriveContract`). Phase 3 (edit, save with If-Match) uses the same seams:
-  `ICloudFileSource.SaveAsync`/`CreateAsync` are built and tested already.
+- Shared drives came with phase 3 (below).
 
 | The Drive | Texte | Tabellen | Präsentationen (dark) |
 | --- | --- | --- | --- |
 | ![](images/office-drive-list.png) | ![](images/office-texte.png) | ![](images/office-tabellen.png) | ![](images/office-praesentationen-dark.png) |
+
+### Phase 3 as built (13.12.2026)
+
+- **Save** (MatOffice.Module 1.1.0): the editor saves about 1.2 s after a change, as for MatOffice's own documents, straight into the Drive
+  (`PUT /live/office/files/{token}` → `IOfficeFiles.SaveAsync` → `ICloudFiles.SaveAsync` with the ETag the editor started from). The Drive keeps the saves
+  of one person from the module within 10 minutes as one version (source "MatOffice" in the list of versions), so autosave does not flood the history.
+- **Conflict**: a file saved elsewhere meanwhile (a desktop app, another person, another tab) answers 412; the editor asks: **Neuen Stand öffnen**,
+  **Als Kopie speichern** ("Bericht (Kopie).docx" next to it, the editor goes on there) or **Überschreiben** (a second question; the other state stays in the
+  versions). Never a silent overwrite.
+- **Fidelity guard** (`OfficeFidelity`): a docx/xlsx/pptx with charts, SmartArt, embedded objects, video or audio, macros, pivot tables, links to other
+  workbooks or tracked changes opens **read-only** with a notice and **Als Kopie bearbeiten** (an editable copy of what the editor shows). Pictures, comments,
+  footnotes, headers and footers are read and written by MatOffice's formats and need no guard.
+- **New files**: the Drive's "Neu" lists **Neues Dokument / Neue Tabelle / Neue Präsentation** (the handlers' `NewLabel`); the Drive makes an empty file with a
+  free name and opens it; the editor writes a blank file of the type at once.
+- **Shared drives** (MatDrive.Module 1.3.0): the source runs on MatDrive's own rights (`DriveAccess`): My Drive, the shared drives the person is a member of
+  and what was shared with them; a viewer reads, an editor saves. The ETag is the checksum of the current version.
+- **Not built (deviations from 4.1/4.2)**: no draft on the server – the working copy is the editor's and, while the network is gone, the browser's
+  (`localStorage`, sent when it is back); a tab closed offline keeps its changes on that device only. No "Auch geöffnet von …" notice yet. Both can come
+  with a table of the module if they are missed.
+
+| Konflikt | Mit Diagramm (dunkel) | Neu | Handy |
+| --- | --- | --- | --- |
+| ![](images/office-p3-conflict.png) | ![](images/office-p3-readonly-dark.png) | ![](images/office-p3-new.png) | ![](images/office-p3-phone.png) |
 
 Each phase on `dev` with tests and screenshots; MatCloud takes a module only by version; main and live only with the owner's yes, backup of
 server1 before every rollout. Matthix.Apps catalogue: `office` as a new MatCloud app id and the new connection Drive → Office after phase 2.
