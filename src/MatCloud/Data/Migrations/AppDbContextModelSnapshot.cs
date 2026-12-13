@@ -774,6 +774,49 @@ namespace MatCloud.Data.Migrations
                     b.ToTable("SpooledMail", (string)null);
                 });
 
+            modelBuilder.Entity("MatCloud.Core.Data.StoragePlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<long?>("QuotaBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("UpdateUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsDefault")
+                        .IsUnique()
+                        .HasFilter("\"IsDefault\"");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("StoragePlan", (string)null);
+                });
+
             modelBuilder.Entity("MatCloud.Core.Data.SyncItem", b =>
                 {
                     b.Property<long>("Id")
@@ -935,6 +978,9 @@ namespace MatCloud.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<long?>("StoragePlanId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Theme")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -959,6 +1005,8 @@ namespace MatCloud.Data.Migrations
                     b.HasIndex("ExternalSubject")
                         .IsUnique()
                         .HasFilter("\"ExternalSubject\" IS NOT NULL");
+
+                    b.HasIndex("StoragePlanId");
 
                     b.HasIndex("UserName")
                         .IsUnique()
@@ -1132,6 +1180,16 @@ namespace MatCloud.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MatCloud.Core.Data.User", b =>
+                {
+                    b.HasOne("MatCloud.Core.Data.StoragePlan", "StoragePlan")
+                        .WithMany()
+                        .HasForeignKey("StoragePlanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("StoragePlan");
                 });
 
             modelBuilder.Entity("MatCloud.Core.Data.UserSession", b =>

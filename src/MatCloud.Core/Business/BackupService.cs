@@ -108,8 +108,11 @@ public static class BackupService
     /// <summary>
     /// Stores a backup of the device's app from <paramref name="content"/> (<paramref name="length"/>: the announced size, if any), then removes the
     /// oldest of this app and device beyond <paramref name="keep"/>. Only a device: the browser restores nothing and backs nothing up.
+    /// <paramref name="planFreeBytes"/>: what the plan of the account still has free (StorageService; null: no limit) – the backup fits into it and into
+    /// <see cref="BackupStore.QuotaBytes"/>.
     /// </summary>
-    public static async Task<BackupResult> UploadAsync(BackupStore store, Actor actor, string? name, int? keep, bool encrypted, long? length, Stream content, CancellationToken ct)
+    public static async Task<BackupResult> UploadAsync(BackupStore store, Actor actor, string? name, int? keep, bool encrypted, long? length, Stream content, CancellationToken ct,
+        long? planFreeBytes = null)
     {
         if (actor.DeviceId is null || actor.App is null)
         {
@@ -138,11 +141,20 @@ public static class BackupService
         {
             // the space: what the account has now, the oldest of this device that this upload will push out counted as free already
             var free = long.MaxValue;
-            if (store.QuotaBytes is { } quota)
+            if (store.QuotaBytes is not null || planFreeBytes is not null)
             {
                 var leaving = Records(store, actor.UserId, actor.App).Where(r => r.DeviceId == actor.DeviceId)
                     .OrderByDescending(r => r.CreatedAt).Skip(kept - 1).Sum(r => r.Size);
-                free = quota - UsedBytes(store, actor.UserId) + leaving;
+                if (store.QuotaBytes is { } quota)
+                {
+                    free = quota - UsedBytes(store, actor.UserId) + leaving;
+                }
+
+                if (planFreeBytes is { } plan)
+                {
+                    free = Math.Min(free, plan + leaving);
+                }
+
                 if (length > free || free <= 0)
                 {
                     return SpaceFull();
@@ -262,7 +274,7 @@ public static class BackupService
         BackupResult.Fail(413, $"Die Sicherung ist größer als {BackupContract.MaxBackupBytes / (1024 * 1024 * 1024)} GB.");
 
     private static BackupResult SpaceFull() =>
-        BackupResult.Fail(507, "Der Platz für Sicherungen in diesem Konto ist voll. Alte Sicherungen unter Apps und Daten löschen oder die Administration fragen.");
+        BackupResult.Fail(507, "Für diese Sicherung ist der Speicher des Kontos zu voll. Alte Sicherungen unter Apps und Daten löschen oder die Administration um mehr Speicher bitten.");
 
     private static bool IsId(string? id) => id is { Length: 32 } && id.All(char.IsAsciiHexDigitLower);
 

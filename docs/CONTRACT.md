@@ -116,6 +116,20 @@ a document of MatPaper) without SMTP settings of its own. No grant, no code per 
 - **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (MatBill → MatBill), else MatCloud when `available`, else its own
   SMTP, else the mail program; the app says where a mail goes.
 
+## Plans – the space of an account (13.12.2026)
+
+Every account has a **plan** (Tarif): the space for **everything** it keeps in the cloud – the data of every app (the general sync and every module,
+an app switched off too) and its backups –, like the space of a phone's cloud. **Free (1 GB) is the default** of every account without a plan of its
+own (made by an administrator, registered, or through MatIdentity); **for now only an administrator gives an account another plan** (Administration ›
+Tarife: plans with a name and a space in GB or no limit, one is the default; Administration › Benutzer › the account › Speicher). The migration made
+Free and Unbegrenzt and gave the administrators of then Unbegrenzt. The person sees the space on the overview and under Apps und Daten.
+
+- **507** with `{ "message", "field": "quota" }` (German: used, space, plan) for an upload that does not fit: a backup (counting what it pushes out as
+  free), a push of the general sync with more than 256 KB of data, any POST/PUT/PATCH larger than 256 KB on a module's device routes (`/api/v1/<app>/…`)
+  and in the browser (`/live/…` as JSON, a page as the error page "Speicher voll"). Smaller requests and every delete pass, so a full account can still
+  tidy up. A module that stores files also asks itself (`ICloudStorage`, docs/MODULES.md) – the only way to weigh an upload in pieces.
+- An app shows the 507's message as it is and offers to delete something; nothing is lost on the device.
+
 ## Backups (contract 1.29.0) – every app
 
 A service of the platform like mail: every signed-in device of every app keeps backups of its data in its account, without a module and without code
@@ -129,8 +143,9 @@ widens it), but those of **every device** of that app: a new computer restores w
 | `GET /api/v1/backups/{id}` | the bytes (404 unknown, or of another app or account) |
 | `DELETE /api/v1/backups/{id}` | 204 |
 
-- **Keeping:** after an upload only the last `keep` (1–10, default 10) of this app **and device** stay; the oldest go. The space of an account (all apps)
-  is `MATCLOUD_BACKUP_QUOTA_GB` (default 10, 0 = none): an upload that does not fit, counting what it pushes out as free, is **507**.
+- **Keeping:** after an upload only the last `keep` (1–10, default 10) of this app **and device** stay; the oldest go. The backups fit into the plan of the account (above, "Plans") and into their own limit: the space for backups of an account (all apps)
+  is `MATCLOUD_BACKUP_QUOTA_GB` (default 10, 0 = none). An upload that does not fit, counting what it pushes out as free, is **507**; `quotaBytes` of the
+  list is the smaller of the two (what the backups take now plus what is free).
 - **Answers:** 400 with `field` `name` (empty, longer than 150, `/ \ : * ? " < > |` or control characters) or `keep`, 400 when fewer bytes came than
   announced, 413 above 2 GB, 507 the space is full; 401/403 as every route (an app switched off backs nothing up).
 - **Encryption** is the app's: it may encrypt before the upload and says so (`encrypted=true`); the cloud stores the bytes as they come and never sees a password.

@@ -70,12 +70,19 @@
             </a>
         }
 
-        @if (data.Apps.Count > 0)
+        @if (data.Apps.Count > 0 || Model.Storage is { QuotaBytes: not null })
         {
             <a class="mc-card mc-card--wide" href="/Apps">
                 <span class="mc-card__head"><strong>Speicher</strong><span class="mc-card__more">Apps und Daten @UiHtml.Icon("chevron-right")</span></span>
-                <span class="mc-card__big"><strong>@UiHtml.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>
-                <partial name="_UsageBar" model="data" />
+                @if (data.Apps.Count > 0)
+                {
+                    <span class="mc-card__big"><strong>@UiHtml.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>
+                    <partial name="_UsageBar" model="data" />
+                }
+                @if (Model.Storage is { } storage)
+                {
+                    <partial name="_StorageMeter" model="storage" />
+                }
             </a>
         }
 

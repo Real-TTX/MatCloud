@@ -147,3 +147,20 @@ public interface IModuleDatabase
     /// <summary>The connection string of the host's PostgreSQL (Npgsql). Never log it.</summary>
     string ConnectionString { get; }
 }
+
+/// <summary>The space of an account: what it keeps in the whole cloud (every app, the backups), the space of its plan (null: no limit) and the plan's name.</summary>
+public sealed record CloudStorage(long UsedBytes, long? QuotaBytes, string PlanName);
+
+/// <summary>
+/// The space of the accounts (their plans): one space per account for everything it keeps in the cloud. A module that stores files asks before it takes
+/// more (<see cref="ProblemAsync"/>) and shows the space where it shows its own; the host also refuses a device upload of a module that would not fit
+/// (507), but only a module knows the size of an upload in pieces. Since 1.5.
+/// </summary>
+public interface ICloudStorage
+{
+    /// <summary>The space of the account and what it keeps now.</summary>
+    Task<CloudStorage> OfAsync(long userId, CancellationToken ct = default);
+
+    /// <summary>Why <paramref name="bytes"/> more do not fit into the account's space (German, for the person: answer it with 507), or null when they do.</summary>
+    Task<string?> ProblemAsync(long userId, long bytes, CancellationToken ct = default);
+}

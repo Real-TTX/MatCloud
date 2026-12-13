@@ -1,0 +1,36 @@
+@page "/Admin/Plans/Edit"
+@model MatCloud.Pages.Admin.Plans.EditModel
+@{
+    var title = Model.IsNew ? "Neuer Tarif" : Model.Name;
+    ViewData["Title"] = title;
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Tarife", "/Admin/Plans"), (Model.IsNew ? "Neu" : Model.Name, null) };
+    ViewData["Width"] = "narrow";
+}
+
+<form class="mat-form" method="post" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <div class="mat-card">
+        <div class="mat-card__body mat-form">
+            <mat-field name="Name" label="Name" required value="@Model.Name" maxlength="60" autocomplete="off"
+                      hint="So steht der Tarif beim Konto, zum Beispiel Free, Plus oder Familie." msg-required="Bitte einen Namen eingeben." />
+            <mat-field name="QuotaGb" label="Speicher in GB" optional value="@Model.QuotaGb" maxlength="12" inputmode="decimal" autocomplete="off"
+                      hint="Für alles eines Kontos zusammen: die Daten aller Apps und die Sicherungen. Leer: unbegrenzt." />
+            @if (Model.WasDefault)
+            {
+                <input type="hidden" name="IsDefault" value="true" />
+                <p class="mat-hint">Das ist der Standardtarif: Ihn hat jedes Konto, dem du keinen anderen gibst. Er bleibt es, bis du einen anderen Tarif zum Standard machst.</p>
+            }
+            else
+            {
+                <mat-field name="IsDefault" kind="switch" label="Standardtarif" value="@Model.IsDefault.ToString()"
+                          hint="Ihn haben alle Konten ohne eigenen Tarif – auch neue." />
+            }
+            @if (!Model.IsNew)
+            {
+                <p class="mat-hint">@(Model.Accounts == 1 ? "1 Konto hat" : $"{Model.Accounts} Konten haben") diesen Tarif.</p>
+            }
+        </div>
+    </div>
+    <mat-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="/Admin/Plans" delete-handler="@(Model.IsNew || Model.WasDefault ? null : "Delete")"
+                delete-confirm="@($"Tarif {Model.Name} löschen? Seine Konten bekommen den Standardtarif.")" />
+</form>

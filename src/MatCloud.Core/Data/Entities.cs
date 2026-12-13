@@ -62,6 +62,27 @@ public sealed class User : SoftEntity
     public DateTime? LockoutUntil { get; set; }
 
     public DateTime? LastLoginDate { get; set; }
+
+    /// <summary>The plan of the account (its space in the cloud); null: the default plan of this MatCloud (<see cref="StoragePlan.IsDefault"/>).</summary>
+    public long? StoragePlanId { get; set; }
+
+    public StoragePlan? StoragePlan { get; set; }
+}
+
+/// <summary>
+/// A plan: the space an account has in the cloud for everything it keeps (every app and its backups). One plan is the default of every account without
+/// one of its own (a new account, the registration, MatIdentity); only an administrator gives an account another one. Seeded: Free (1 GB, the default)
+/// and Unbegrenzt.
+/// </summary>
+public sealed class StoragePlan : Entity
+{
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The space in bytes; null: no limit.</summary>
+    public long? QuotaBytes { get; set; }
+
+    /// <summary>The plan of every account without one of its own; exactly one plan is it.</summary>
+    public bool IsDefault { get; set; }
 }
 
 /// <summary>A signed-in browser. The cookie carries the <see cref="Token"/>; the session lives in the database.</summary>

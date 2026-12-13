@@ -62,13 +62,17 @@ public static class DeviceEndpoints
         });
 
         // Backups to the cloud (contract 1.29.0): a service for every app, no module, no grant; a device reaches only the backups of its own app.
-        device.MapGet(BackupContract.List, (HttpContext http, BackupStore store) =>
+        device.MapGet(BackupContract.List, async (HttpContext http, AppDbContext db, BackupStore store) =>
         {
             http.Response.Headers.CacheControl = "no-store";
             var actor = ActorOf(http);
-            return Json(BackupService.List(store, actor, actor.App!));
+            var list = BackupService.List(store, actor, actor.App!);
+            // the space the backups may still take: the smaller of the backups' own limit and what the plan of the account leaves
+            var plan = await StorageService.OfAsync(db, store, actor.UserId, http.RequestAborted);
+            var quota = plan.FreeBytes is { } free ? list.UsedBytes + free : (long?)null;
+            return Json(list with { QuotaBytes = quota is null ? list.QuotaBytes : Math.Min(quota.Value, list.QuotaBytes ?? long.MaxValue) });
         });
-        device.MapPut(BackupContract.List + "/{name}", async (HttpContext http, BackupStore store, string name, int? keep, bool? encrypted) =>
+        device.MapPut(BackupContract.List + "/{name}", async (HttpContext http, AppDbContext db, BackupStore store, string name, int? keep, bool? encrypted) =>
         {
             var feature = http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
             if (feature is { IsReadOnly: false })
@@ -76,7 +80,10 @@ public static class DeviceEndpoints
                 feature.MaxRequestBodySize = BackupContract.MaxBackupBytes + 64 * 1024;
             }
 
-            var result = await BackupService.UploadAsync(store, ActorOf(http), name, keep, encrypted ?? false, http.Request.ContentLength, http.Request.Body, http.RequestAborted);
+            var actor = ActorOf(http);
+            var plan = await StorageService.OfAsync(db, store, actor.UserId, http.RequestAborted);
+            var result = await BackupService.UploadAsync(store, actor, name, keep, encrypted ?? false, http.Request.ContentLength, http.Request.Body, http.RequestAborted,
+                plan.FreeBytes);
             return result.Ok ? Results.Json(result.Backup, CloudContract.Json, statusCode: StatusCodes.Status201Created) : Error(result.Status, result.Error!, result.Field);
         });
         device.MapGet(BackupContract.List + "/{id}", (HttpContext http, BackupStore store, string id) =>
@@ -116,7 +123,15 @@ public static class DeviceEndpoints
             }
 
             var actor = ActorOf(http);
-            return Json(await SyncService.PushAsync(db, actor, TargetApp(http), request!, http.RequestAborted));
+            // the space of the plan: a push that brings more than a small change must fit (a delete always does)
+            var incoming = request!.Items.Where(i => !i.IsDeleted).Sum(i => (long)(i.Data?.Length ?? 0));
+            if (incoming > StorageService.SmallRequestBytes
+                && await StorageService.ProblemAsync(db, http.RequestServices.GetRequiredService<BackupStore>(), actor.UserId, incoming, http.RequestAborted) is { } full)
+            {
+                return Error(StatusCodes.Status507InsufficientStorage, full, "quota");
+            }
+
+            return Json(await SyncService.PushAsync(db, actor, TargetApp(http), request, http.RequestAborted));
         });
     }
 
@@ -135,7 +150,8 @@ public static class DeviceEndpoints
     /// with <c>?app=</c>; a module's own routes (ThixCalendar's sign-in handover, sync now, event change) answer 403 to a guest.
     /// </summary>
     public static RouteGroupBuilder ForApp(IEndpointRouteBuilder app, string appId, bool guests = false)
-        => Base(app).MapGroup(string.Empty).AddEndpointFilter(DeviceAsync).AddEndpointFilter((context, next) => RequireAppAsync(context, next, appId, guests));
+        => Base(app).MapGroup(string.Empty).AddEndpointFilter(DeviceAsync).AddEndpointFilter((context, next) => RequireAppAsync(context, next, appId, guests))
+            .AddEndpointFilter(SpaceAsync);
 
     public static IResult Error(int status, string message, string? field = null) => Results.Json(new ApiError(message, field), CloudContract.Json, statusCode: status);
 
@@ -317,6 +333,21 @@ public static class DeviceEndpoints
     /// The routes of a module are for the devices of its app, and – in a group mapped with guests – for the devices of the apps it lets in while the
     /// module's app is on (the filter of the device checked the device's own app already).
     /// </summary>
+    /// <summary>
+    /// The space of the account (its plan, <see cref="StorageService"/>) before a module's device route takes an upload: a POST, PUT or PATCH larger than
+    /// <see cref="StorageService.SmallRequestBytes"/> that would not fit is 507 with the German message. A smaller request and every delete pass.
+    /// </summary>
+    private static async ValueTask<object?> SpaceAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var http = context.HttpContext;
+        if (await StorageService.UploadProblemAsync(http, ActorOf(http).UserId) is { } full)
+        {
+            return Error(StatusCodes.Status507InsufficientStorage, full, "quota");
+        }
+
+        return await next(context);
+    }
+
     private static async ValueTask<object?> RequireAppAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next, string appId, bool guests)
     {
         var http = context.HttpContext;
