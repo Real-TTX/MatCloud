@@ -1,6 +1,6 @@
 # Office in MatCloud, and files from the Drive opened in their app
 
-Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (the contract, MatCloud.Modules 1.3.0) is built; the rest is not.
+Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (MatCloud.Modules 1.3.0) is live; phase 2 (view from the Drive) is built (section 5).
 
 The owner (13.12.2026): the office apps go into MatCloud; a file opened in the Drive opens in its cloud app (pptx, xlsx, sqlite …);
 later a local Drive installation connects a NAS and shares that connection with MatCloud, so the NAS at home is reachable through MatCloud.
@@ -166,13 +166,31 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 
 | Phase | What | Repos | Done when |
 | --- | --- | --- | --- |
-| **1 Contract** | `MatCloud.Modules` 1.3: `FileHandler`, `ICloudFileSource`, `ICloudFiles`, host implementation, package validation against 1.2.0, tests (routing, signed tokens, rights, rank) | MatCloud | 1.3 published, existing modules unchanged |
-| **2 View** | MatOffice.Web split (RCL + `IOfficeFiles` + `IOfficeHost`, after ThixContacts), `MatOffice.CloudModule` with handlers `View` only; Drive implements `ICloudFileSource` and builds click + "Öffnen in" from `HandlersFor` | MatOffice, MatDrive | docx/xlsx/pptx/odt… open read-only from the Drive in MatCloud; screenshots |
+| **1 Contract** | `MatCloud.Modules` 1.3: `FileHandler`, `ICloudFileSource`, `ICloudFiles`, host implementation, package validation against 1.2.0, tests (routing, signed tokens, rights, rank) | MatCloud | ✅ 1.3 published, **live 13.12.2026** (0.1.151) |
+| **2 View** | MatOffice.Web split (RCL + `IOfficeFiles` + `IOfficeHost`, after ThixContacts), `MatOffice.CloudModule` with handlers `View` only; Drive implements `ICloudFileSource` and builds click + "Öffnen in" from `HandlersFor` | MatOffice, MatDrive | ✅ built 13.12.2026 (see "Phase 2 as built" below), on the branch `feature/office-in-drive` with PR #8 |
 | **2b Engines** | `ThixOffice.Formats` packages; MatOffice's `IKindHandler`s on them; round-trip corpus | ThixOffice, MatOffice | ODF in, xlsx charts survive |
 | **3 Edit** Texte, Tabellen, Präsentationen | `Edit` + `Create`, drafts, save with If-Match, conflict choice, fidelity guard, open-sessions notice | MatOffice, MatDrive | edit → Drive version with app `office`; conflict test with a desktop save in between |
 | **4 Datenbanken** | ThixData.Core in MatOffice Base: accdb/mdb/sqlite open in a SQLite working copy per session, saved back whole with If-Match; big files (> 200 MB) view only | ThixOffice, MatOffice | accdb from the Drive: view, edit a row, save, Jackcess check as in ThixData |
 | **5 Pdf** (D4) | Drive's pdf preview stays; annotate/fill/sign as `ThixPdf.Web` module | ThixPdf | – |
 | **6 Later** | lock in the Drive contract (D5), "Standard-App" per person, NAS (section 6) | – | – |
+
+### Phase 2 as built (13.12.2026)
+
+- **MatCloud.Modules 1.4.0**: `ICloudModule.EditorPages` – only those pages answer with the editor policy (inline styles, fonts as `data:`, never an inline script).
+  Contract 1.31.0: the app id `office`. MatCloud runs with ICU (`InvariantGlobalization` false): the modules set the UI culture "de", which invariant
+  globalization refused (every page of the Drive module answered 500 – that was already the case on PR #8's branch).
+- **MatOffice** (dev): MatUi from the package (0.18.1 instead of the copy of 0.13.1); `MatOffice.Web` = formats, texts, editors, `_LayoutEditor` behind
+  `IOfficeShell`, a host's file to read behind `IOfficeFiles` (`/Office/Open?file=`, `/live/office/files/{token}`); `MatOffice.CloudModule` 1.0.1 with the
+  handlers Texte (docx), Tabellen (xlsx, csv, tsv), Präsentationen (pptx). The pages are in `Pages/OfficeHost`: page paths are one namespace in a host and
+  MatDrive.Web has `Pages/Office`.
+- **MatDrive** (dev, MatDrive.Module 1.2.0): `DriveModule.FileSource` over `AppItems` (the person's own drive), the seam `IFileOpeners` – the list, the preview
+  and the menu offer "In Texte öffnen", a click on a Word, Excel or PowerPoint file opens it there (`/drive/open/{id}` → MatCloud's signed address).
+- Shared drives are not offered yet (the source is the person's own drive, like `DriveContract`). Phase 3 (edit, save with If-Match) uses the same seams:
+  `ICloudFileSource.SaveAsync`/`CreateAsync` are built and tested already.
+
+| The Drive | Texte | Tabellen | Präsentationen (dark) |
+| --- | --- | --- | --- |
+| ![](images/office-drive-list.png) | ![](images/office-texte.png) | ![](images/office-tabellen.png) | ![](images/office-praesentationen-dark.png) |
 
 Each phase on `dev` with tests and screenshots; MatCloud takes a module only by version; main and live only with the owner's yes, backup of
 server1 before every rollout. Matthix.Apps catalogue: `office` as a new MatCloud app id and the new connection Drive → Office after phase 2.

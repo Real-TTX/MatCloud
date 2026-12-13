@@ -52,6 +52,7 @@ public static class AppBrands
         [CloudApps.Pdf] = new(CloudApps.Pdf, "ThixPdf", "Thix", "thixpdf", "/img/apps/thixpdf.svg", "/img/apps/thixpdf-small.svg", "/img/apps/thixpdf-256.png", "/img/apps/thixpdf-512.png"),
         [CloudApps.Scribe] = new(CloudApps.Scribe, "ThixScribe", "Thix", "thixscribe", "/img/apps/thixscribe.svg", "/img/apps/thixscribe-small.svg", "/img/apps/thixscribe-256.png", "/img/apps/thixscribe-512.png"),
         [CloudApps.Dock] = new(CloudApps.Dock, "ThixDock", "Thix", "thixdock", "/img/apps/thixdock.svg", "/img/apps/thixdock-small.svg", "/img/apps/thixdock-256.png", "/img/apps/thixdock-512.png"),
+        [CloudApps.Office] = new(CloudApps.Office, "MatOffice", "Mat", "matoffice", "/img/apps/matoffice.svg", "/img/apps/matoffice-small.svg", "/img/apps/matoffice-192.png", "/img/apps/matoffice-512.png"),
         [CloudApps.Komma] = new(CloudApps.Komma, "KommasKorrektus", "Kommas", "kommaskorrektus", "/img/apps/kommaskorrektus.svg", "/img/apps/kommaskorrektus-small.svg", "/img/apps/kommaskorrektus-256.png", "/img/apps/kommaskorrektus-512.png"),
         [CloudApps.Photo] = new(CloudApps.Photo, "MatPhoto", "Mat", "matphoto", "/img/apps/matphoto.svg", "/img/apps/matphoto-small.svg", "/img/apps/matphoto-256.png", "/img/apps/matphoto-512.png"),
         [CloudApps.Flash] = new(CloudApps.Flash, "ThixFlash", "Thix", "thixflash", "/img/apps/thixflash.svg", "/img/apps/thixflash-small.svg", "/img/apps/thixflash-256.png", "/img/apps/thixflash-512.png"),

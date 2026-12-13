@@ -17,7 +17,8 @@ public static class InstalledModules
 {
     public static void Install()
     {
-        CloudModules.Install(new ClipModule(), new NoteModule(), new CalendarModule(), new MatDrive.CloudModule.DriveModule(), new ContactsModule(), new DoModule());
+        CloudModules.Install(new ClipModule(), new NoteModule(), new CalendarModule(), new MatDrive.CloudModule.DriveModule(), new ContactsModule(), new DoModule(),
+            new MatOffice.CloudModule.OfficeModule());
         CloudModules.Retire(new MatCloud.Apps.Drive.DriveModule());
     }
 }

@@ -20,6 +20,7 @@
 [data-app="matdrive"] { --mat-app-accent: #0f766e; }
 [data-app="thixwrite"] { --mat-app-accent: #185abd; }
 [data-app="thixcalc"] { --mat-app-accent: #107c41; }
+[data-app="matoffice"] { --mat-app-accent: #205a8e; }
 [data-app="thixshow"] { --mat-app-accent: #c43e1c; }
 /* ThixContacts violet (white text 4.6:1), ThixMail blue (5.4:1). */
 [data-app="thixcontacts"] { --mat-app-accent: #8764b8; }
