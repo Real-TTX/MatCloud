@@ -51,6 +51,12 @@ public sealed class ModuleHostTests
         Assert.True((await AppService.SetEnabledAsync(test.NewContext(), new Actor(admin.Id, true), CloudApps.Komma, true)).Ok);
         AppService.Forget();
 
+        // the files of other modules (1.3): no installed module opens or offers files yet
+        var cloudFiles = services.GetRequiredService<ICloudFiles>();
+        Assert.Empty(await cloudFiles.HandlersForAsync("Bericht.docx"));
+        Assert.Null(await cloudFiles.OpenUrlAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1"), "Bericht.docx"));
+        Assert.Null(await cloudFiles.InfoAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1")));
+
         // the shell around the pages
         var shell = services.GetRequiredService<IModuleShell>();
         Assert.Equal("_Layout", shell.Layout);
