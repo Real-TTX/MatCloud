@@ -98,7 +98,7 @@ public sealed class DriveApiTests
     }
 
     [DbFact]
-    public async Task Only_ThixDrive_and_the_office_apps_reach_the_Drive_and_switching_it_off_stops_them()
+    public async Task Only_MatDrive_and_the_office_apps_reach_the_Drive_and_switching_it_off_stops_them()
     {
         await using var test = await TestDatabase.CreateAsync();
         await test.AddUserAsync("anna", password: "anna-password");
@@ -130,7 +130,7 @@ public sealed class DriveApiTests
         Assert.True((await AppService.SetEnabledAsync(test.NewContext(), new Actor(admin.Id, true), CloudApps.Drive, false)).Ok);
         var off = await Assert.ThrowsAsync<CloudException>(() => write.ListDriveFolderAsync(null, ct));
         Assert.Equal(HttpStatusCode.Forbidden, off.StatusCode);
-        Assert.Contains("ThixDrive", off.Message);
+        Assert.Contains("MatDrive", off.Message);
 
         // ThixWrite itself is still on: its account and its general sync work
         Assert.Equal(CloudApps.Write, (await write.GetAccountAsync(ct)).App);

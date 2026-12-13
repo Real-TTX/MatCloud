@@ -16,8 +16,8 @@
 [data-app="thixtunnel"] { --mat-app-accent: #4338ca; }
 [data-app="thixfred"] { --mat-app-accent: #5b33f0; }
 [data-app="thixnote"] { --mat-app-accent: #8c5f08; }
-/* ThixDrive (the module Drive) teal, white text 5.5:1; the office apps their own colours: ThixWrite 6.4:1, ThixCalc 5.3:1, ThixShow 5.2:1. */
-[data-app="thixdrive"] { --mat-app-accent: #0f766e; }
+/* MatDrive (the module Drive) teal, white text 5.5:1; the office apps their own colours: ThixWrite 6.4:1, ThixCalc 5.3:1, ThixShow 5.2:1. */
+[data-app="matdrive"] { --mat-app-accent: #0f766e; }
 [data-app="thixwrite"] { --mat-app-accent: #185abd; }
 [data-app="thixcalc"] { --mat-app-accent: #107c41; }
 [data-app="thixshow"] { --mat-app-accent: #c43e1c; }
@@ -367,7 +367,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 /* A form around one button inside a row of text or buttons (the Drive). */
 .mc-inline { display: inline; margin: 0; }
 
-/* ---- The module ThixDrive: the files ------------------------------------------------------------------------------ */
+/* ---- The module MatDrive: the files ------------------------------------------------------------------------------ */
 .mc-drive__check { width: 36px; }
 .mc-drive__box { width: 18px; height: 18px; accent-color: var(--mat-accent); cursor: pointer; }
 .mc-drive__name { min-width: 0; }

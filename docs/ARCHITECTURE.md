@@ -40,7 +40,7 @@
 | `AppSetting`, `SystemSetting` | apps switched off; the public address |
 | `SyncItem` + sequence `SyncRevision` | the general sync: `UserId`, `App`, `Collection`, `Key`, `Data`, `ContentHash`, `Size`, `ClientUpdateDate`, `Source`, `Revision`, `UpdateState` |
 | `clip.ClipEntry`, `clip.ClipImage`, `clip.ClipAccount` + sequence `clip.ClipRevision` | the module ThixClip – not MatCloud's model: its own `ClipDb` from the package ThixClip.Web, schema `clip`, history `clip.__EFMigrationsHistory` (until 12.12.2026 in `public`; its first migration took them over) |
-| `DriveSpace`, `DriveNode`, `DriveNodeVersion`, `DriveBlob`, `DriveStar`, `DriveVisit`, `DriveUpload` + sequence `DriveRevision` | the module ThixDrive (below) |
+| `DriveSpace`, `DriveNode`, `DriveNodeVersion`, `DriveBlob`, `DriveStar`, `DriveVisit`, `DriveUpload` + sequence `DriveRevision` | the module MatDrive (below) |
 
 A **stream** is the data of one app of one account. Every change of a stream takes its revisions inside a transaction that holds the stream's advisory
 lock, so the revisions of a stream are committed in order and "everything above N" never misses a change; after the commit the long polls of the stream

@@ -24,7 +24,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   are changed at the provider first. Pages `/Calendar` (MatUI's schedule: day, week, month, agenda; the events as JSON from `?handler=Events`, in the colours of their
   calendars; a click into the grid starts an event there; the calendars are switched beside it), `/Calendar/Events`, `/Calendar/Event`, `/Calendar/Accounts` (sync mode, Microsoft
   with a code, Google through the web client the administrator enters, ICS), `/Calendar/Settings`.
-- The fourth is **ThixDrive** (`MatCloud.Apps.Drive`, app `drive`): the files of an account (ported from MatDrive, without MatOffice): a personal drive per
+- The fourth is **MatDrive** (`MatCloud.Apps.Drive`, app `drive`): the files of an account (ported from the MatDrive web app, without MatOffice): a personal drive per
   account, folders and files with a materialized path, versions, trash, stars, recent, quota; the bytes once per content in `/data/drive/blobs`; uploads
   in pieces; every new version only with `If-Match`. Its device API `/api/v1/drive` is **granted** to ThixWrite, ThixCalc, ThixShow, ThixSync (a source or target of its sync jobs) and ThixPdf (its PDFs)
   (`ICloudModule.GuestApps` = `DriveContract.GuestApps`): their devices reach the Drive of their account; nothing else is loosened. Pages `/Drive`
@@ -188,7 +188,7 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
                             before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
 (ThixCalendar)              NOT here any more: the packages ThixCalendar.Web + ThixCalendar.CloudModule (Real-TTX/ThixCalendar), ThixCalendarModuleVersion
-src/Apps/MatCloud.Apps.Drive (Razor class library) the module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
+src/Apps/MatCloud.Apps.Drive (Razor class library) the module MatDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
                             Data/DriveModel (DriveSpace, DriveNode, DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload, sequence DriveRevision);
                             Business/ DriveAccess (who reaches the Drive: RequireAsync first in every function; DriveOutcome/DriveFailure), DriveItems (lists,
                             the tree: folder, rename, move, copy, trash, restore, delete, star; everything under Revisions.ChangeAsync), DriveFiles (new
@@ -256,13 +256,13 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `_MatToolbar`,
   `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
-  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
+  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, MatDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
   menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are
   copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `ThixNote/assets`, `ThixOffice/branding/thix{write,calc,show}` …); a new app
-  gets its entry in `AppBrands` and its logo there. ThixDrive has no repository of its own: its logo (`thixdrive.svg`, `-small.svg`, the PNGs) is drawn here.
+  gets its entry in `AppBrands` and its logo there. The logo of MatDrive (still the files `thixdrive.svg`, `-small.svg`, the PNGs: the addresses stay) is drawn here.
 - Edit text files with the editor tools (Windows PowerShell 5.1 `Get-Content`/`Set-Content` double-encode umlauts).
 
 ## Versioning, branches, CI
