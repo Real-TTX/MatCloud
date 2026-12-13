@@ -78,6 +78,8 @@
     <ThixCalendarModuleVersion>1.2.0</ThixCalendarModuleVersion>
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
     <ThixClipModuleVersion>1.1.0</ThixClipModuleVersion>
+    <!-- MatDo (Real-TTX/MatDo): MatDo.Web + MatDo.CloudModule, tag MatDo.Module/v<version>; the module "do" (MatCloud.Apps.Do is switched off) -->
+    <MatDoModuleVersion>1.1.2</MatDoModuleVersion>
   </PropertyGroup>
 
 </Project>

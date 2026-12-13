@@ -20,7 +20,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MatCloud.Core\MatCloud.Core.csproj" />
-    <ProjectReference Include="..\Apps\MatCloud.Apps.Do\MatCloud.Apps.Do.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Drive\MatCloud.Apps.Drive.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Note\MatCloud.Apps.Note.csproj" />
   </ItemGroup>
@@ -36,6 +35,8 @@
     <PackageReference Include="ThixCalendar.CloudModule" Version="$(ThixCalendarModuleVersion)" />
     <!-- ThixClip (ThixClip src/ThixClip.Web + src/ThixClip.CloudModule): the module Clip, its tables in its own schema "clip" -->
     <PackageReference Include="ThixClip.CloudModule" Version="$(ThixClipModuleVersion)" />
+    <!-- MatDo (MatDo src/MatDo.Web + src/MatDo.CloudModule): the module "do", MatDo's own pages, business layer and tables (schema "matdo") -->
+    <PackageReference Include="MatDo.CloudModule" Version="$(MatDoModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>
