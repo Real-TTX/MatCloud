@@ -80,7 +80,7 @@ the platform variables. Port **4950** (pgAdmin 4951, local Postgres 4952). UI la
 Accent sky blue `#0369a1` (white text 5.9:1). It replaced ThixClip.Cloud (the server that lived in the ThixClip repository); there was no data migration.
 
 Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages** + tag helpers, EF Core + **PostgreSQL 17**, **MatUi 0.18.1** (the NuGet package `MatUi`,
-`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
+`MatUiVersion`: the toolkit's files under `/_content/MatUi/` and its Razor helpers; no copy; `Program` pins its texts to German: `UiTexts.Language = "de"`), **MatPlatform 2.4.0** (copied into `src/MatCloud.Core/MatPlatform`, never edited here),
 plain JavaScript, Docker-first.
 
 ## Build / run / test
@@ -91,7 +91,7 @@ plain JavaScript, Docker-first.
   the real one). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
 - **Run it: always rebuild and redeploy the stack:** `./scripts/redeploy.ps1` (`-Clean` drops the volumes: an empty database, the setup assistant comes
   again). App http://localhost:4950, pgAdmin :4951, Postgres :4952. `dotnet run --project src/MatCloud` (Development) uses the Postgres of the local stack.
-- **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright with the installed Edge): setup, a second account,
+- **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright's own headless shell): setup, a second account,
   ThixClip devices over the API (push, pictures, merge, live list, OCR search, tombstones), ThixNote through the sign-in in the browser and the general
   sync, the overview, the apps, switching an app off (403) and on, removing a device (401), 390 px light and dark, offline, the forced password change.
   Screenshots in `tests/e2e/shots` – LOOK at them.
@@ -113,24 +113,26 @@ plain JavaScript, Docker-first.
 |---|---|---|---|
 | Administrator | `admin` | `MatCloud-Admin-2026` | created by the setup assistant (tests/e2e) |
 | User | `anna` | `Anna-Test-2026` | created by the administrator; must choose a new password at the first sign-in |
+| Self-registered | any e-mail address | your choice | through the welcome page (/Account/Register) while the registration is open |
 
 ## Map
 
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do – contract 1.28.0; photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do, matbill, matpaper – contract 1.30.0 (matbill and matpaper: the web apps on a server, MatPlatform MatCloudConnection, platform `server`); photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
                             audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
                             Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
-                            MailSent; MatCloudClient.Mail.cs: mail for every app),
+                            MailSent; MatCloudClient.Mail.cs: mail for every app), Backups/ (contract 1.29.0: BackupContract – GET /api/v1/backups, PUT /{name}?keep=&encrypted=,
+                            GET/DELETE /{id}, keep 10, 2 GB –, BackupInfo, BackupList; MatCloudClient.Backups.cs: backups for every app),
                             MatCloudClient (partial: HttpClient of all of it, CloudException)
 src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
                             new <Version>, tag MatCloud.Modules/v<x>): ICloudModule (1.2: Stylesheets/Scripts in the head of its pages, _Head), AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
                             NotAllowedException, SyncEntry/SyncWrite, AppPage (ViewData keys), the host services ICloudAccounts, ICloudAppSwitch, IDeviceRoutes,
-                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync. .NET and ASP.NET Core only: no implementation, entity, page or product
+                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync, 1.4: EditorPages (inline styles only there, SecurityHeaders.EditorPolicy), 1.3: FileHandler/ICloudFileSource/ICloudFiles (files one module offers and another opens, docs/OFFICE-IN-MATCLOUD.md; the host side is Modules/CloudFiles). .NET and ASP.NET Core only: no implementation, entity, page or product
 src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
@@ -148,13 +150,22 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             device; the JWKS; for /Admin/Store the keys, the entry for the store {issuer, keys} and the rotation, administrators only),
                             StoreSigningKeys (singleton like CalendarKeys: one SystemSetting per key "Store.SigningKey.<kid>" {state next|active|retired,
                             createdAt, retiredAt?, x, y, privateKey? (PKCS#8 under Data Protection, gone when retired)}, kid = RFC 7638 thumbprint, the
-                            installation id "Store.Installation"; an active key made at the first need under a lock; one that cannot be read is
+                            installation id "Store.Installation"; an active key made at the first need and every change of the administration under a lock in the process and in the
+                            database (pg_advisory_xact_lock, so several instances make one key); one that cannot be read is
                             never retired on its own – 503 for tickets until the Data Protection keys are back or an administrator presses "Neuen
                             Schlüssel erzeugen"; at most 5 keys (StoreJwk.MaxKeys: the store refuses more); the rules of a change are pure functions).
                             See MatLauncher docs/PERSONAL-APPS.md §4 and §8.
+                            RegistrationService (the registration with the confirmation of the address, the mail with the link), MailSpooler (the spool of
+                            MatCloud's own mails, table SpooledMail: EnqueueAsync writes and wakes, DeliverDueAsync sends what is due through the server in
+                            force after claiming the row (several instances never send twice), pauses 1 min … 8 h then Failed, a 5xx refused recipient/sender
+                            fails at once, no server = the mails wait without an attempt; the text goes once sent; records 30 days; Administration › Warteschlange
+                            › Warteschlange: counts, list, send waiting now, remove failed; the worker MailSpoolWorker every 30 s or when woken,
+                            MATCLOUD_MAIL_SPOOL=off switches it off; the mails of the apps stay direct: a device learns at once whether its mail went out),
                             MailService (mail for every app: status, checks, send, the record SentMail without text, the limits (per account 24 h / 30 days, the whole cloud, recipients per mail; MailLimit = an account's own limits or its stop, set on Benutzer), the own settings of
                             Administration › Mail in SystemSetting "Mail.*" with the password under Data Protection, MatSMTP first when MATSMTP_* are set,
-                            the test mail, numbers for the administration, 90 days), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
+                            the test mail, numbers for the administration, 90 days), BackupService + BackupStore (backups for every app: files in <data>/backups/<user>/<app>/<id>.bin + .json, no table;
+                            a device only its own app, every device of it; the last keep per app and device; MATCLOUD_BACKUP_QUOTA_GB per account (default 10); removed with the app's data
+                            (Apps/Detail) and the account (Admin/Users/Edit)), MailTransport (IMailTransport, SmtpMailTransport with MailKit,
                             MailServer, MailSetup: the singleton of transport, MatSmtpSettings and protector; the tests replace the transport).
   Api/DeviceEndpoints       /api/v1: sign-in, link, account, the general sync, the store ticket (POST /api/v1/store/ticket, rate limit "store-ticket" 30/min
                             per address) and GET /.well-known/jwks.json (anonymous, no protocol header); ForApp(app, id) = the guarded group for a module's device routes
@@ -213,7 +224,7 @@ src/MatCloud                the host: Program (composition: modules, MatPlatform
                             modules), Infrastructure (health check, migrations, design-time factory, setup redirect and forced password change – both let
                             /.well-known through –, security
                             headers, housekeeping every hour, SeedAdminAsync: MATCLOUD_ADMIN_PASSWORD makes the first administrator), Platform/ (MatCloudPlatform: the MatApiDefinition, state, configure, actions, health;
-                            MatCloudIdentityUsers), Data/Migrations, Pages (Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
+                            MatCloudIdentityUsers), Data/Migrations, Pages (the welcome page – / for a visitor: _Welcome.cshtml + css/welcome.css in _LayoutAuth, the apps that are on, three steps, the ways to register and sign in –, Account/Register – an account of one's own with an e-mail address as the user name, rate limit "signin", a hidden trap field; only while Administration › System keeps it open (SystemSetting "Registration.Open") AND a mail server is set up (RegistrationService.AvailableAsync); the account stays User.EmailUnconfirmed (no sign-in, no device) until the link of its mail is opened –, Account/Confirm – "Prüfe dein Postfach" with a new mail (once a minute), and the link (?token=: Data Protection "MatCloud.Registration.Confirm", 48 h) that confirms and signs in; registering again before the confirmation renews name, password and link; never confirmed: gone after 7 days (housekeeping); with MatIdentity both go on to its sign-in –, Übersicht – a greeting, a large tile per app with pages in its colour (how much it keeps, the latest change), Speicher, Geräte (DeviceService.ComputersAsync: the apps of one computer are one device), Gerät verbinden, the apps of the general sync with the person's data –, Apps und Daten (only the apps with the person's own data, the bar of what is kept; HomeUi + Shared/_UsageBar, css/home.css: widths as SVG attributes, colours from data-app, no inline styles) (+ Detail), Gerät verbinden, Account/* (+ Gesendete Mails), Admin/
                             (System, Benutzer, Apps, Mail – the server of the mail of the apps, fixed while MatSMTP is bound, a test mail, numbers –, Store – issuer, the entry for the store to copy, the signing keys: prepare, activate, remove retired
                             ones 10 min after –, Verbindungen), About, Error), wwwroot (css/app.css, js, sw.js, offline.html, manifest, img; MatUi comes from the package)
 tests/MatCloud.Tests        unit tests; business layer, API and platform against PostgreSQL (MATCLOUD_TEST_DB)
