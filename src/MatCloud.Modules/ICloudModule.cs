@@ -98,6 +98,19 @@ public interface ICloudModule
     SyncEntry? ReviewSyncChange(SyncEntry current, SyncEntry incoming) => incoming;
 
     /// <summary>
+    /// The kinds of files the module opens (an editor, a viewer): the host lists them where a file is shown in another module ("Öffnen in …") and
+    /// hands the file over through <see cref="ICloudFiles"/>. Each <see cref="FileHandler.OpenPath"/> is under <see cref="Home"/>; the start refuses one
+    /// that is not well-formed. Empty by default. Since 1.3.
+    /// </summary>
+    IReadOnlyList<FileHandler> FileHandlers => [];
+
+    /// <summary>
+    /// The files the module offers to the handlers of other modules (the Drive), made on the request's <paramref name="services"/>; null (the default):
+    /// it offers none. The host calls it, never another module. Since 1.3.
+    /// </summary>
+    ICloudFileSource? FileSource(IServiceProvider services) => null;
+
+    /// <summary>
     /// The <c>DbContext</c> types the module brings (registered by it in <see cref="AddServices"/>, on the connection of
     /// <see cref="IModuleDatabase"/>). Each keeps its tables in a schema of its own with its own migration history in that schema
     /// (<c>MigrationsHistoryTable("__EFMigrationsHistory", "&lt;schema&gt;")</c>, never <c>public</c>); its migrations are made in the module's

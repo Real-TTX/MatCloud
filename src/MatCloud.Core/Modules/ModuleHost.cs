@@ -26,6 +26,8 @@ public static class ModuleHost
         services.AddScoped<ICloudAccounts, HostCloudAccounts>();
         services.AddScoped<ICloudAppSwitch, HostCloudAppSwitch>();
         services.AddScoped<IGeneralSync, HostGeneralSync>();
+        services.AddScoped<ICloudFiles>(sp => new CloudFiles.Host(sp, sp.GetRequiredService<ICloudAppSwitch>(),
+            sp.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()));
         return services;
     }
 

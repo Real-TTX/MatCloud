@@ -45,6 +45,8 @@ public static class CloudModules
 
         var problems = modules.SelectMany(Problems)
             .Concat(modules.GroupBy(m => m.AppId).Where(g => g.Count() > 1).Select(g => $"Two modules for the app '{g.Key}'."))
+            .Concat(modules.SelectMany(m => m.FileHandlers).GroupBy(h => h.Id, StringComparer.Ordinal).Where(g => g.Count() > 1)
+                .Select(g => $"Two file handlers '{g.Key}'."))
             .ToList();
         if (problems.Count > 0)
         {
@@ -65,6 +67,7 @@ public static class CloudModules
             .. Problems(name, assembly.GetReferencedAssemblies(), repository, module is IBuiltInCloudModule, module.DbContexts),
             .. module.Stylesheets.Concat(module.Scripts).Where(path => !IsOwnFile(path))
                 .Select(path => $"{name}: '{path}' is no file of a module (a path under /_content/<assembly>/)."),
+            .. CloudFiles.Problems(module),
         ];
     }
 

@@ -1,6 +1,6 @@
 # Office in MatCloud, and files from the Drive opened in their app
 
-Status: **concept, 13.12.2026, waiting for the owner's yes.** Nothing below is built yet.
+Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (the contract, MatCloud.Modules 1.3.0) is built; the rest is not.
 
 The owner (13.12.2026): the office apps go into MatCloud; a file opened in the Drive opens in its cloud app (pptx, xlsx, sqlite …);
 later a local Drive installation connects a NAS and shares that connection with MatCloud, so the NAS at home is reachable through MatCloud.
@@ -61,58 +61,54 @@ Rule 4 forbids anything Drive- or Office-specific in the contract, and rule 3 fo
 **general** ideas: a module may *offer* files (a file source) and a module may *open* files (a file handler). The host joins them.
 Everything is new members with defaults; no existing signature changes (binary compatibility, package validation against 1.2.0).
 
+**Built in 1.3.0** (13.12.2026, `src/MatCloud.Modules/Files.cs`, host `src/MatCloud.Core/Modules/CloudFiles.cs`, tests `CloudFilesTests`):
+
 ```csharp
-// A file one module offers and another may open. Opaque to the handler; the host routes it back to the source.
-public sealed record CloudFileRef(string Source, string Id);          // Source = app id of the offering module ("drive"; later "nas:<id>")
-
-public sealed record CloudFileInfo(CloudFileRef Ref, string Name, long Size, string ETag, bool CanWrite, string? ParentLabel);
-
+public sealed record CloudFileRef(string Source, string Id);        // Source = app id of the offering module ("drive"); Id is the source's own
+public sealed record CloudFileInfo(CloudFileRef Ref, string Name, long Size, string ETag, bool CanWrite, string? Place = null, string? PlaceUrl = null);
 [Flags] public enum FileAction { View = 1, Edit = 2, Create = 4 }
+public sealed record FileHandler(string Id /* "office.text" */, string Label, IReadOnlyList<string> Extensions /* "docx" */, FileAction Actions,
+    string OpenPath /* "/Office/Open" */, string? Icon = null, int Rank = 0, string? NewLabel = null, string? NewExtension = null);
 
-// What a module opens. Extensions without the dot, lower case.
-public sealed record FileHandler(
-    string Id,                       // "office.text"
-    string Label,                    // "In Texte öffnen" (the module's language via IModuleShell)
-    IReadOnlyList<string> Extensions,
-    FileAction Actions,
-    string OpenPath,                 // "/Office/Open" – the host appends ?file=<token>
-    int Rank = 0,                    // the highest rank is the default for a click
-    string? NewLabel = null,         // "Neues Dokument" for Create
-    string? NewExtension = null);    // "docx"
-
-public interface ICloudModule                      // new defaults only
+public interface ICloudModule                                         // new defaults only
 {
     IReadOnlyList<FileHandler> FileHandlers => [];
-    ICloudFileSource? FileSource(IServiceProvider services) => null;   // a module that offers files (the Drive)
+    ICloudFileSource? FileSource(IServiceProvider services) => null;  // a module that offers files (the Drive)
 }
 
-// Implemented by the offering module, called only by the host.
-public interface ICloudFileSource
+public interface ICloudFileSource                                     // the offering module; only the host calls it
 {
     Task<CloudFileInfo?> InfoAsync(Actor actor, string id, CancellationToken ct);
     Task<Stream?> OpenReadAsync(Actor actor, string id, CancellationToken ct);
-    Task<Outcome<CloudFileInfo>> SaveAsync(Actor actor, string id, Stream content, string ifMatch, string app, CancellationToken ct);
-    Task<Outcome<CloudFileInfo>> CreateAsync(Actor actor, string parentId, string name, Stream content, string app, CancellationToken ct);
+    Task<CloudFileSave> SaveAsync(Actor actor, string id, Stream content, string ifMatch, string app, CancellationToken ct);
+    Task<CloudFileSave> CreateAsync(Actor actor, string placeId, string name, Stream content, string app, CancellationToken ct);  // into a folder / next to a file
 }
 
-// What a handler module gets from the host (registered by the host, like ICloudAccounts).
-public interface ICloudFiles
+public sealed record CloudFileSave(CloudFileInfo? Saved, CloudFileInfo? Current = null, string? Error = null, bool NotFound = false);
+//  Success(saved) · Changed(current) = conflict · Fail(message) · Missing()
+
+public interface ICloudFiles                                          // host service (scoped), browser only
 {
-    IReadOnlyList<FileHandler> HandlersFor(string fileName);                 // for "Öffnen in" menus
-    string OpenUrl(CloudFileRef file, string? handlerId = null);              // "/Office/Open?file=…", signed, bound to the actor
-    CloudFileRef? Resolve(string token, Actor actor);                         // the handler reads its ?file= back
-    Task<CloudFileInfo?> InfoAsync(CloudFileRef file, Actor actor, CancellationToken ct);
-    Task<Stream?> OpenReadAsync(CloudFileRef file, Actor actor, CancellationToken ct);
-    Task<Outcome<CloudFileInfo>> SaveAsync(CloudFileRef file, Actor actor, Stream content, string ifMatch, CancellationToken ct);
-    Task<Outcome<CloudFileInfo>> SaveAsNewAsync(CloudFileRef nextTo, Actor actor, string name, Stream content, CancellationToken ct);
+    Task<IReadOnlyList<FileHandler>> HandlersForAsync(string fileName, FileAction action = FileAction.View, CancellationToken ct = default);
+    Task<IReadOnlyList<FileHandler>> CreatorsAsync(CancellationToken ct = default);
+    Task<string?> OpenUrlAsync(Actor actor, CloudFileRef file, string fileName, string? handlerId = null, CancellationToken ct = default);
+    CloudFileRef? Resolve(string? token, Actor actor, string app);
+    Task<CloudFileInfo?> InfoAsync(Actor actor, CloudFileRef file, CancellationToken ct = default);
+    Task<Stream?> OpenReadAsync(Actor actor, CloudFileRef file, CancellationToken ct = default);
+    Task<CloudFileSave> SaveAsync(Actor actor, CloudFileRef file, Stream content, string ifMatch, string app, CancellationToken ct = default);
+    Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default);
 }
 ```
+
+- The start refuses a handler that is not well-formed: id `<app>.<name>`, a label, extensions lower case without the dot, `View` at least,
+  `OpenPath` under the module's `Home` without a query, `Create` only with `NewLabel` and a `NewExtension` among the extensions; no id twice.
+- Later NAS files (section 6) come through the Drive as their source: `CloudFileRef("drive", "<the Drive's id of a shared NAS file>")`.
 
 - The **host** checks every call: the actor must be the person in the browser, the source module checks its own rights again (the Drive's
   `DriveAccess`). The token in `?file=` is DataProtection-signed, bound to the person and the file, 12 h, never a bare id in a URL.
 - `SaveAsync` returns the Drive's existing outcomes: success with the new ETag, **conflict** (the ETag moved; carries the current info), quota,
   missing, not allowed. The saving app is recorded in the Drive version as `office` (like `write` from the desktop).
-- **The Drive** implements `ICloudFileSource` in `MatDrive.CloudModule` over its business layer, and asks `ICloudFiles.HandlersFor(name)` to
+- **The Drive** implements `ICloudFileSource` in `MatDrive.CloudModule` over its business layer, and asks `ICloudFiles.HandlersForAsync(name)` to
   build its click and its "Öffnen in" menu. Standalone MatDrive keeps `IOfficeBindings` (`office.edit`): the product sees one seam
   `IFileOpeners` with two implementations (MatPlatform binding standalone, `ICloudFiles` in the adapter).
 - **MatOffice** gets one seam `IOfficeFiles` in `MatOffice.Web` (read, save with If-Match, save as new, info). Standalone it is today's
@@ -128,8 +124,8 @@ public interface ICloudFiles
 
 ### 4.1 Flow
 
-1. Drive list: a click on `Bericht.docx` → the Drive asks `ICloudFiles.HandlersFor("Bericht.docx")` → default handler `office.text` →
-   `ICloudFiles.OpenUrl(drive:<id>)` → `/Office/Open?file=<token>`. The context menu shows **Öffnen in › Texte / Herunterladen / Vorschau**.
+1. Drive list: a click on `Bericht.docx` → the Drive asks `ICloudFiles.HandlersForAsync("Bericht.docx")` → default handler `office.text` →
+   `ICloudFiles.OpenUrlAsync(drive:<id>)` → `/Office/Open?file=<token>`. The context menu shows **Öffnen in › Texte / Herunterladen / Vorschau**.
 2. `/Office/Open` resolves the token, reads `InfoAsync` + `OpenReadAsync`, converts (engine), opens the editor in the **MatCloud shell**
    (`IModuleShell.Layout`, crumbs: Drive › folder › file), read-only if `CanWrite` is false or the format is import-only.
 3. Editing: autosave as today (about 1.2 s after a change) into the module's **draft** (schema `office`), not into the Drive.
@@ -141,7 +137,7 @@ public interface ICloudFiles
 ### 4.2 Conflicts, locks, versions, editing together
 
 - **Conflicts:** If-Match with the Drive's ETag, as the desktop guests do today. A conflict shows MatOffice's existing choice, worded for a
-  file: **"Neu laden"** (drop mine), **"Als Kopie speichern"** (`SaveAsNewAsync`, "Bericht (Konflikt 14.02).docx" next to it),
+  file: **"Neu laden"** (drop mine), **"Als Kopie speichern"** (`CreateAsync` next to the file, "Bericht (Konflikt 14.02).docx" next to it),
   **"Überschreiben"** (only with a second question). Never a silent overwrite.
 - **Locks: none in the first steps.** The Drive API has none and the desktop apps take none. Instead a **soft notice**: the module tells
   the Drive through `ICloudFileSource` nothing new; it keeps its own list of open sessions per file and shows "Auch geöffnet von Anna (Browser)"
@@ -200,8 +196,8 @@ exist (`StorageLocation`, `SmbProvider`, admin-managed). The owner shares one su
 - **Not** Matgate's `TunnelPlugin` (`tcp.open` to the NAS's SMB port): MatCloud would hold the NAS password and speak SMB to the home
   network; a fault in MatCloud would reach every share. At file level the NAS password never leaves home and MatCloud can only do what the
   local side allows.
-- In MatCloud it is just another file source: `CloudFileRef("nas:<connectionId>", <path token>)`. Office opens NAS files through the same
-  `ICloudFiles` as Drive files (section 3) – this is why the contract uses sources and not "the Drive".
+- In MatCloud it is just another file source: `CloudFileRef("drive", <the Drive's id of the shared NAS file>)`. Office opens NAS files through the same
+  `ICloudFiles` as Drive files (section 3) – the Drive stays the one source; the relay is its business.
 
 ### 6.2 Sharing per connection
 

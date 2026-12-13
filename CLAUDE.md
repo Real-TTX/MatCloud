@@ -127,7 +127,7 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
 src/MatCloud.Modules        THE module SDK (package MatCloud.Modules, own SemVer, assembly version <major>.0.0.0; .github/workflows/modules.yml publishes a
                             new <Version>, tag MatCloud.Modules/v<x>): ICloudModule (1.2: Stylesheets/Scripts in the head of its pages, _Head), AppUsage, ModuleSdk (Major), Actor (+ GuestOf/ReadingGuestOf), Outcome,
                             NotAllowedException, SyncEntry/SyncWrite, AppPage (ViewData keys), the host services ICloudAccounts, ICloudAppSwitch, IDeviceRoutes,
-                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync. .NET and ASP.NET Core only: no implementation, entity, page or product
+                            IRevisionSignals, IModuleShell, IModuleDatabase, IModuleFiles (1.1: the folder of an app in /data), IGeneralSync, 1.3: FileHandler/ICloudFileSource/ICloudFiles (files one module offers and another opens, docs/OFFICE-IN-MATCLOUD.md; the host side is Modules/CloudFiles). .NET and ASP.NET Core only: no implementation, entity, page or product
 src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
