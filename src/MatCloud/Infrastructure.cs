@@ -183,10 +183,18 @@ public sealed class SecurityHeaders(RequestDelegate next)
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
         "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
+    /// <summary>
+    /// The policy of the pages a module names as an editor (<c>ICloudModule.EditorPages</c>, MatOffice's editors): a document carries its fonts, colours and the
+    /// place of its shapes and cells as inline styles. Inline styles and fonts as data: there, still never an inline script.
+    /// </summary>
+    public const string EditorPolicy =
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
+        "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
     public Task InvokeAsync(HttpContext context)
     {
         var headers = context.Response.Headers;
-        headers["Content-Security-Policy"] = Policy;
+        headers["Content-Security-Policy"] = CloudModules.IsEditorPage(context.Request.Path.Value) ? EditorPolicy : Policy;
         headers["X-Content-Type-Options"] = "nosniff";
         headers["X-Frame-Options"] = "DENY";
         headers["Referrer-Policy"] = "same-origin";

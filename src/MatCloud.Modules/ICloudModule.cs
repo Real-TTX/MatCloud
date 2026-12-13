@@ -50,6 +50,13 @@ public interface ICloudModule
     IReadOnlyList<string> Scripts => [];
 
     /// <summary>
+    /// The pages of the module that are an editor whose document carries its look as inline styles (fonts, colours, the place of a shape or a cell): paths
+    /// under <see cref="Home"/> (a page and everything under it). Only there the host allows inline styles (<c>style-src 'unsafe-inline'</c>) and fonts as
+    /// <c>data:</c>; never inline scripts. Every other page keeps the strict policy. Empty by default. Since 1.4.
+    /// </summary>
+    IReadOnlyList<string> EditorPages => [];
+
+    /// <summary>
     /// The largest body of a request the module takes (pictures), or null for the default. It raises the limit of the whole server, so keep it small; a
     /// route that takes more raises its own.
     /// </summary>

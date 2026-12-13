@@ -168,6 +168,31 @@ public sealed class CloudFilesTests
         await Assert.ThrowsAsync<NotAllowedException>(() => files.OpenUrlAsync(device, file, "Bericht.docx"));
     }
 
+    [Fact]
+    public void Only_the_editor_pages_a_module_names_allow_inline_styles()
+    {
+        var office = new Handlers(CloudApps.Komma, "/Komma", Text()) { Editors = ["/Komma/Open"] };
+        ICloudModule[] modules = [office, new Handlers(CloudApps.Drive, "/Drive")];
+
+        Assert.DoesNotContain(CloudModules.Problems(office), p => p.Contains("editor page", StringComparison.Ordinal));
+        Assert.True(CloudModules.IsEditorPage(modules, "/Komma/Open"));
+        Assert.True(CloudModules.IsEditorPage(modules, "/komma/open"));
+        Assert.False(CloudModules.IsEditorPage(modules, "/Komma"));
+        Assert.False(CloudModules.IsEditorPage(modules, "/Komma/OpenX"));
+        Assert.False(CloudModules.IsEditorPage(modules, "/Drive"));
+        Assert.False(CloudModules.IsEditorPage(modules, null));
+
+        // a page outside the module is refused at the start and never loosens the policy
+        var greedy = new Handlers(CloudApps.Komma, "/Komma") { Editors = ["/Drive", "/Komma/../Admin", "/Komma/Open?x=1"] };
+        Assert.Equal(3, CloudModules.Problems(greedy).Count(p => p.Contains("editor page", StringComparison.Ordinal)));
+        Assert.False(CloudModules.IsEditorPage([greedy], "/Drive"));
+
+        // the policies: the editor's allows inline styles, never inline scripts; the installed modules name no other page
+        Assert.Contains("style-src 'self' 'unsafe-inline'", SecurityHeaders.EditorPolicy, StringComparison.Ordinal);
+        Assert.Contains("script-src 'self';", SecurityHeaders.EditorPolicy, StringComparison.Ordinal);
+        Assert.All(CloudModules.All, m => Assert.All(m.EditorPages, p => Assert.True(CloudModules.IsPageOf(m, p))));
+    }
+
     private static CloudFiles.Host Host(Switches switches, out FakeSource source)
     {
         source = new FakeSource();
@@ -236,6 +261,10 @@ public sealed class CloudFilesTests
     private sealed class Handlers(string appId, string home, params FileHandler[] handlers) : ICloudModule
     {
         public ICloudFileSource? Source { get; init; }
+
+        public IReadOnlyList<string> Editors { get; init; } = [];
+
+        public IReadOnlyList<string> EditorPages => Editors;
 
         public string AppId => appId;
 
