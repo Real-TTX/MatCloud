@@ -202,7 +202,7 @@ the same items; nothing changed for the devices (no new route, no new field). Wh
 
 ## ThixClip (the module `clip`)
 
-## ThixDrive (the module `drive`, contract 1.4.0) – also for ThixWrite, ThixCalc, ThixShow
+## MatDrive (the module `drive`, contract 1.4.0) – also for ThixWrite, ThixCalc, ThixShow
 
 The files and folders of an account (`Drive/DriveContract.cs`, the calls in `Drive/MatCloudClient.Drive.cs`). Devices of `drive`, `write`, `calc` and
 `show` may call these routes (see the rules above); every item has a stable `id` (a number that never changes, also when it is renamed or moved),

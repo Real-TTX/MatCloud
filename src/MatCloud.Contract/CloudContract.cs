@@ -77,7 +77,7 @@ public static class CloudApps
     public const string Note = "note";
     public const string Calendar = "calendar";
 
-    /// <summary>ThixDrive: the files of the account (<see cref="Drive.DriveContract"/>), also reached by <see cref="Write"/>, <see cref="Calc"/> and <see cref="Show"/>.</summary>
+    /// <summary>MatDrive: the files of the account (<see cref="Drive.DriveContract"/>), also reached by <see cref="Write"/>, <see cref="Calc"/> and <see cref="Show"/>.</summary>
     public const string Drive = "drive";
 
     /// <summary>ThixWrite (word processing): opens and saves its documents in the Drive (<see cref="Drive.DriveContract.GuestApps"/>).</summary>
@@ -164,7 +164,7 @@ public static class CloudApps
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
         new(Note, "ThixNote", "Notizen auf allen Geräten"),
         new(Calendar, "ThixCalendar", "Kalender und Termine auf allen Geräten und im Browser"),
-        new(Drive, "ThixDrive", "Deine Dateien und Dokumente – im Browser und in ThixWrite, ThixCalc und ThixShow"),
+        new(Drive, "MatDrive", "Deine Dateien und Dokumente – im Browser und in ThixWrite, ThixCalc und ThixShow"),
         new(Write, "ThixWrite", "Textverarbeitung: Dokumente in der Ablage öffnen und speichern"),
         new(Calc, "ThixCalc", "Tabellenkalkulation: Arbeitsmappen in der Ablage öffnen und speichern"),
         new(Show, "ThixShow", "Präsentationen: Foliensätze in der Ablage öffnen und speichern"),
@@ -174,7 +174,7 @@ public static class CloudApps
         new(Contacts, "ThixContacts", "Kontakte und Kontaktgruppen auf allen Geräten und im Browser"),
         new(Mail, "ThixMail", "E-Mail: Konten-Einstellungen, Kontakte und Kalender aus der Cloud"),
         new(Space, "ThixSpace", "Speicheranalyse: Quellen und Analysen auf allen Geräten"),
-        new(Sync, "ThixSync", "Synchronisation und Backup: Aufträge und Verbindungen auf allen Geräten, ThixDrive als Ziel"),
+        new(Sync, "ThixSync", "Synchronisation und Backup: Aufträge und Verbindungen auf allen Geräten, MatDrive als Ziel"),
         new(Gate, "MatGate", "Remote-Verbindungen (RDP, VNC, SSH): Ordner und Verbindungen auf allen Geräten"),
         new(Pdf, "ThixPdf", "PDFs ansehen, kommentieren, ausfüllen und unterschreiben: Dokumente in der Ablage, Signaturen und Stempel auf allen Geräten"),
         new(Scribe, "ThixScribe", "Schreiben für Autorinnen und Autoren: Projekte, Manuskript, Figuren, Orte, Zeitstrahl und Denkbrett auf allen Geräten"),

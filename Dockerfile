@@ -57,7 +57,7 @@ EXPOSE 4950
 
 COPY --from=build /app/publish .
 
-# One volume for what the app keeps in files: the keys that protect the sessions, the bindings of the platform, the files of ThixDrive (/data/drive), the pictures of ThixContacts (/data/contacts).
+# One volume for what the app keeps in files: the keys that protect the sessions, the bindings of the platform, the files of MatDrive (/data/drive), the pictures of ThixContacts (/data/contacts).
 # The database is the other container.
 RUN mkdir -p /data/keys && chown -R $APP_UID:$APP_UID /data
 VOLUME /data
