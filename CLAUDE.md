@@ -88,7 +88,8 @@ plain JavaScript, Docker-first.
 - `dotnet build MatCloud.slnx` – expected: 0 warnings, 0 errors.
 - `dotnet test tests/MatCloud.Tests` – unit tests always; the business layer, the API over HTTP (`WebApplicationFactory`) and the platform contract
   run when **`MATCLOUD_TEST_DB`** names a PostgreSQL with the right to create databases (each test makes and drops its own database, migrated like
-  the real one). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
+  the real one). Temporary folders only through `TempFolders.Create("matcloud-…")`: the run deletes them at its end (`CleaningTestFramework`; VSTest ends the
+  test host before `ProcessExit`) and the next run those an aborted run left (older than a day). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
 - **Run it: always rebuild and redeploy the stack:** `./scripts/redeploy.ps1` (`-Clean` drops the volumes: an empty database, the setup assistant comes
   again). App http://localhost:4950, pgAdmin :4951, Postgres :4952. `dotnet run --project src/MatCloud` (Development) uses the Postgres of the local stack.
 - **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright's own headless shell): setup, a second account,

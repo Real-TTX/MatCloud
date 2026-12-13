@@ -19,7 +19,7 @@ public sealed class DriveTests
 
     private static Actor Device(User user, string app, string name = "ANNA-PC") => CloudModules.DeviceActor(user.Id, user.IsAdmin, 7, name, app);
 
-    private static DriveStore NewStore() => new(Directory.CreateTempSubdirectory("matcloud-drive-").FullName);
+    private static DriveStore NewStore() => new(TempFolders.Create("matcloud-drive-"));
 
     private static MemoryStream Bytes(string text) => new(System.Text.Encoding.UTF8.GetBytes(text));
 

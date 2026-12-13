@@ -54,7 +54,7 @@ public sealed class StorageTests
         await using var test = await TestDatabase.CreateAsync();
         var admin = await test.AddUserAsync("admin", admin: true);
         var anna = await test.AddUserAsync("anna");
-        var store = new BackupStore(Directory.CreateTempSubdirectory("matcloud-plans-").FullName);
+        var store = new BackupStore(TempFolders.Create("matcloud-plans-"));
 
         // the seed: Free with 1 GB is the default, Unbegrenzt has no limit
         var plans = await StorageService.PlansAsync(test.Db, Admin(admin));
@@ -101,7 +101,7 @@ public sealed class StorageTests
         var free = (await StorageService.PlansAsync(test.Db, Admin(admin))).Single(p => p.IsDefault);
         Assert.True((await StorageService.SavePlanAsync(test.NewContext(), Admin(admin), new PlanInput(free.Id, "Free", 1m / 1024, true))).Ok);
 
-        var data = Directory.CreateTempSubdirectory("matcloud-plans-").FullName;
+        var data = TempFolders.Create("matcloud-plans-");
         await using var app = TestApp.Create(test, data).WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton(new BackupStore(data, null))));
         var (_, login) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-PC");
         using var bill = new MatCloudClient(app.Server.BaseAddress.ToString(), login.Token, "MatBill/0.1.30 (windows)", app.Server.CreateHandler());
