@@ -12,11 +12,19 @@
 
 @if (data.Apps.Count == 0)
 {
+    @if (Model.Storage is { } space && (space.QuotaBytes is not null || space.UsedBytes > 0))
+    {
+        <section class="mc-usage" aria-label="Speicher"><partial name="_StorageMeter" model="space" /></section>
+    }
     <partial name="_MatEmpty" model="@(new EmptyStateModel("database", "Noch keine Daten", "Verbinde eine Thix-App mit dieser MatCloud. Sobald sie etwas speichert, steht sie hier.", true, "/Connect", "Gerät verbinden"))" />
 }
 else
 {
     <section class="mc-usage" aria-label="Zusammen">
+        @if (Model.Storage is { } storage)
+        {
+            <partial name="_StorageMeter" model="storage" />
+        }
         <div class="mc-usage__top">
             <p class="mc-usage__total"><strong>@UiHtml.Bytes(data.Bytes)</strong><span>in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></p>
             <dl class="mc-usage__facts">

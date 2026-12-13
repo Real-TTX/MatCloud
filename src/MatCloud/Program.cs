@@ -242,6 +242,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<SetupRedirect>();
 app.UseMiddleware<ForcePasswordChange>();
+app.UseMiddleware<StorageGuard>();
 app.UseAuthorization();
 
 app.MapGet("/health", async (AppDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503)).AllowAnonymous();

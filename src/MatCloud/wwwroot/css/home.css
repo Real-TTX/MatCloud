@@ -153,3 +153,15 @@ a.mc-card__more:hover { color: var(--mat-accent-text); text-decoration: none; }
   .mc-hello__pill { order: 3; }
   .mc-tile__empty { -webkit-line-clamp: 2; line-clamp: 2; }
 }
+
+/* ---- the space of the plan (_StorageMeter) ---- */
+.mc-plan { display: flex; flex-direction: column; gap: var(--mat-space-2); }
+.mc-plan__line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2) var(--mat-space-3); color: var(--mat-text-muted); }
+.mc-plan__line strong { color: var(--mat-text); font-weight: 650; }
+.mc-plan__bar { display: block; width: 100%; height: 8px; border-radius: var(--mat-radius-pill); overflow: hidden; }
+.mc-plan__track { fill: color-mix(in srgb, var(--mat-text) 9%, transparent); }
+.mc-plan__fill { fill: var(--mat-app-accent); }
+.mc-plan[data-level="high"] .mc-plan__fill, .mc-plan[data-level="full"] .mc-plan__fill { fill: var(--mat-danger); }
+.mc-plan__note { margin: 0; color: var(--mat-danger-text); font-size: var(--mat-fs-sm); }
+.mc-usage .mc-plan { margin-bottom: var(--mat-space-4); }
+.mc-card .mc-plan { margin-top: var(--mat-space-3); }

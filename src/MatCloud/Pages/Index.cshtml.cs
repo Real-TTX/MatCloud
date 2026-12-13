@@ -10,7 +10,7 @@ namespace MatCloud.Pages;
 /// has data. Nothing of other accounts: an administrator sees their own data here too. A visitor who is not signed in gets the welcome page instead
 /// (<c>_Welcome</c>): what MatCloud is, the apps that are on, how to start, and the way to register or sign in.
 /// </summary>
-public sealed class IndexModel(MatPlatformSettings platform, MailSetup mail) : AppPageModel
+public sealed class IndexModel(MatPlatformSettings platform, MailSetup mail, BackupStore backups) : AppPageModel
 {
     /// <summary>False for a visitor: the page shows the welcome page.</summary>
     public bool SignedIn => Me.IsAuthenticated;
@@ -33,6 +33,9 @@ public sealed class IndexModel(MatPlatformSettings platform, MailSetup mail) : A
     public IReadOnlyList<MyAppView> Apps { get; private set; } = [];
 
     public MyData Data { get; private set; } = new([], 0, 0, 0, null);
+
+    /// <summary>The space of the person's plan.</summary>
+    public AccountStorage? Storage { get; private set; }
 
     public IReadOnlyList<ComputerView> Computers { get; private set; } = [];
 
@@ -79,5 +82,6 @@ public sealed class IndexModel(MatPlatformSettings platform, MailSetup mail) : A
         Apps = await AppService.MineAsync(Db, Actor, ct);
         Computers = await DeviceService.ComputersAsync(Db, Actor, ct);
         Data = AppService.MyDataOf(Apps, Computers.Count);
+        Storage = await StorageService.OfAsync(Db, backups, Actor.UserId, ct);
     }
 }

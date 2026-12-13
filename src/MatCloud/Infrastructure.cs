@@ -128,6 +128,32 @@ public sealed class SetupState
     public void Done() => _done = true;
 }
 
+/// <summary>
+/// The space of the plan for the uploads in the browser (a module's pages and what they fetch under <c>/live</c>): a POST, PUT or PATCH of a signed-in
+/// person larger than <see cref="StorageService.SmallRequestBytes"/> that would not fit is 507 – JSON (<c>{ "message", "field" }</c>) for a fetch under
+/// <c>/live</c>, the error page otherwise. The device API weighs its uploads itself (<c>DeviceEndpoints</c>); the account and the administration pass.
+/// </summary>
+public sealed class StorageGuard(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, CurrentUser current)
+    {
+        var path = context.Request.Path;
+        if (current.Snapshot is { } user && !path.StartsWithSegments("/api") && !path.StartsWithSegments("/Account") && !path.StartsWithSegments("/Admin")
+            && await StorageService.UploadProblemAsync(context, user.Id) is { } full)
+        {
+            context.Response.StatusCode = StatusCodes.Status507InsufficientStorage;
+            if (path.StartsWithSegments("/live"))
+            {
+                await context.Response.WriteAsJsonAsync(new MatCloud.Contract.ApiError(full, "quota"), MatCloud.Contract.CloudContract.Json);
+            }
+
+            return;
+        }
+
+        await next(context);
+    }
+}
+
 /// <summary>On a fresh database the first visit goes to the setup assistant, which creates the first administrator.</summary>
 public sealed class SetupRedirect(RequestDelegate next)
 {

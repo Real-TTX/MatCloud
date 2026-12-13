@@ -40,6 +40,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<MailLimit> MailLimits => Set<MailLimit>();
 
+    public DbSet<StoragePlan> StoragePlans => Set<StoragePlan>();
+
     public DbSet<SpooledMail> SpooledMails => Set<SpooledMail>();
 
     /// <summary>Who changes something outside of a request (tests, background work); a request names its person itself.</summary>
@@ -60,6 +62,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.HasIndex(x => x.UserName).IsUnique().HasFilter("\"UpdateState\" <> 0");
             e.HasIndex(x => x.ExternalSubject).IsUnique().HasFilter("\"ExternalSubject\" IS NOT NULL");
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
+            e.HasOne(x => x.StoragePlan).WithMany().HasForeignKey(x => x.StoragePlanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<StoragePlan>(e =>
+        {
+            e.ToTable("StoragePlan");
+            e.Property(x => x.Name).HasMaxLength(60);
+            e.HasIndex(x => x.Name).IsUnique();
+            // exactly one default plan
+            e.HasIndex(x => x.IsDefault).IsUnique().HasFilter("\"IsDefault\"");
         });
 
         b.Entity<UserSession>(e =>
