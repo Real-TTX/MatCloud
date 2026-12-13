@@ -51,10 +51,11 @@ public sealed class ModuleHostTests
         Assert.True((await AppService.SetEnabledAsync(test.NewContext(), new Actor(admin.Id, true), CloudApps.Komma, true)).Ok);
         AppService.Forget();
 
-        // the files of other modules (1.3): no installed module opens or offers files yet
+        // the files of other modules (1.3): MatOffice opens Word, Excel and PowerPoint files, the Drive offers its files; a file nobody has is not there
         var cloudFiles = services.GetRequiredService<ICloudFiles>();
-        Assert.Empty(await cloudFiles.HandlersForAsync("Bericht.docx"));
-        Assert.Null(await cloudFiles.OpenUrlAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1"), "Bericht.docx"));
+        Assert.Equal(["office.text"], (await cloudFiles.HandlersForAsync("Bericht.docx")).Select(h => h.Id));
+        Assert.Empty(await cloudFiles.HandlersForAsync("Notiz.txt"));
+        Assert.StartsWith("/Office/Open?file=", await cloudFiles.OpenUrlAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1"), "Bericht.docx"), StringComparison.Ordinal);
         Assert.Null(await cloudFiles.InfoAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1")));
 
         // the shell around the pages

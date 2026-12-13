@@ -8,8 +8,10 @@
   <PropertyGroup>
     <RootNamespace>MatCloud</RootNamespace>
     <AssemblyName>MatCloud</AssemblyName>
-    <!-- Dates are formatted by the app itself (German, the time zone of the account): no ICU library is needed in the image. -->
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Dates are formatted by the app itself (German, the time zone of the account). The modules of the products set the UI culture of their texts
+         (MatDrive: DriveEdge, MatOffice: IOfficeShell.Language = "de"), which invariant globalization refuses ("de is an invalid culture identifier"):
+         the ICU of the image (mcr.microsoft.com/dotnet/aspnet) is used. The number culture stays invariant in the container (no LANG). -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
@@ -38,6 +40,8 @@
     <PackageReference Include="ThixClip.CloudModule" Version="$(ThixClipModuleVersion)" />
     <!-- MatDrive (MatDrive src/MatDrive.Web + src/MatDrive.CloudModule): the module Drive, its tables in its own schema "matdrive"; MatCloud.Apps.Drive is retired (Modules.cs) -->
     <PackageReference Include="MatDrive.CloudModule" Version="$(MatDriveModuleVersion)" />
+    <!-- MatOffice (MatOffice src/MatOffice.Web + src/MatOffice.CloudModule): the module office, no tables; its editor pages are EditorPages -->
+    <PackageReference Include="MatOffice.CloudModule" Version="$(MatOfficeModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>

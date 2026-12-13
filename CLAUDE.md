@@ -181,6 +181,9 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             Choice, ListQuery; UiHtml (Icon, Initials, Number, Bytes), UiDates, UiPageModel. Never copied here: a change is made in
                             MatDesign and taken by raising MatUiVersion
   MatPlatform/              copy of MatDesign's MatPlatform 2.4.0 (never edit here)
+(package) MatOffice.CloudModule + MatOffice.Web  the module office from MatOffice (MatOfficeModuleVersion, nothing of it here): its editors open the Drive's
+                            Word, Excel and PowerPoint files through the file handlers (docs/OFFICE-IN-MATCLOUD.md); /Office, /Office/Open (EditorPages), /live/office/files;
+                            no tables, no data of its own; the brand MatOffice (AppBrands, accent #205a8e)
 (package) ThixClip.CloudModule + ThixClip.Web  the module ThixClip, from ThixClip's repository (ThixClipModuleVersion, nothing of it here): the
                             pages /Clip, the device API /api/v1/clip, /live/clip, its own ClipDb in the schema "clip" (migrated after MatCloud's)
 src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables: NoteModule (UsesGeneralSync); Business/NoteService (the notes on the
