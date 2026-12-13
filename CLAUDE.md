@@ -24,7 +24,12 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   are changed at the provider first. Pages `/Calendar` (MatUI's schedule: day, week, month, agenda; the events as JSON from `?handler=Events`, in the colours of their
   calendars; a click into the grid starts an event there; the calendars are switched beside it), `/Calendar/Events`, `/Calendar/Event`, `/Calendar/Accounts` (sync mode, Microsoft
   with a code, Google through the web client the administrator enters, ICS), `/Calendar/Settings`.
-- The fourth is **ThixDrive** (`MatCloud.Apps.Drive`, app `drive`): the files of an account (ported from MatDrive, without MatOffice): a personal drive per
+- The fourth is **ThixDrive** (app `drive`) – since 12.12.2026 **a module from its core product MatDrive** (packages `MatDrive.Web` + `MatDrive.CloudModule`
+  from `Real-TTX/MatDrive`, version `MatDriveModuleVersion`; its data in MatDrive's schema `matdrive`, its bytes in `/data/drive/files`; pages
+  `/Drive/drive/…`, the old addresses of `/Drive` redirect there). At its first start it moves the old Drive in (the same ids and ETags, the bytes
+  hard-linked, once per account); the API for the apps and the grant below are the same on the wire (`DriveApiTests`, `DriveModuleTests`). The old module
+  `MatCloud.Apps.Drive` is **retired** (`CloudModules.Retire`: its tables stay read only for the move, its pages, API and worker are off; deleted later).
+  What the old module was: the files of an account (ported from MatDrive, without MatOffice): a personal drive per
   account, folders and files with a materialized path, versions, trash, stars, recent, quota; the bytes once per content in `/data/drive/blobs`; uploads
   in pieces; every new version only with `If-Match`. Its device API `/api/v1/drive` is **granted** to ThixWrite, ThixCalc, ThixShow, ThixSync (a source or target of its sync jobs) and ThixPdf (its PDFs)
   (`ICloudModule.GuestApps` = `DriveContract.GuestApps`): their devices reach the Drive of their account; nothing else is loosened. Pages `/Drive`
@@ -189,7 +194,9 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
                             before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
 (ThixCalendar)              NOT here any more: the packages ThixCalendar.Web + ThixCalendar.CloudModule (Real-TTX/ThixCalendar), ThixCalendarModuleVersion
-src/Apps/MatCloud.Apps.Drive (Razor class library) the module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
+(package) MatDrive.CloudModule + MatDrive.Web  the module ThixDrive from MatDrive (MatDriveModuleVersion): pages /Drive/drive/…, the device API
+                            /api/v1/drive, its own MatDriveDb in the schema "matdrive", the move of the old Drive at the first start
+src/Apps/MatCloud.Apps.Drive (Razor class library, RETIRED: only its tables for the move and the deletion of data) the old module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
                             Data/DriveModel (DriveSpace, DriveNode, DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload, sequence DriveRevision);
                             Business/ DriveAccess (who reaches the Drive: RequireAsync first in every function; DriveOutcome/DriveFailure), DriveItems (lists,
                             the tree: folder, rename, move, copy, trash, restore, delete, star; everything under Revisions.ChangeAsync), DriveFiles (new

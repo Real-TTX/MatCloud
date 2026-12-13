@@ -136,6 +136,12 @@ public static class AppService
         if (CloudModules.Find(app) is { } module)
         {
             await module.DeleteDataAsync(ModuleHost.ServicesFor(db), userId, ct);
+
+            // the old tables of a retired module of the app (read only until it is deleted) hold the account's data too: they go with it
+            foreach (var retired in CloudModules.Retired.Where(r => r.AppId == app))
+            {
+                await retired.DeleteDataAsync(ModuleHost.ServicesFor(db), userId, ct);
+            }
         }
         else
         {

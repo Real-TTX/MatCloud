@@ -36,6 +36,8 @@
     <PackageReference Include="ThixCalendar.CloudModule" Version="$(ThixCalendarModuleVersion)" />
     <!-- ThixClip (ThixClip src/ThixClip.Web + src/ThixClip.CloudModule): the module Clip, its tables in its own schema "clip" -->
     <PackageReference Include="ThixClip.CloudModule" Version="$(ThixClipModuleVersion)" />
+    <!-- MatDrive (MatDrive src/MatDrive.Web + src/MatDrive.CloudModule): the module Drive, its tables in its own schema "matdrive"; MatCloud.Apps.Drive is retired (Modules.cs) -->
+    <PackageReference Include="MatDrive.CloudModule" Version="$(MatDriveModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>
