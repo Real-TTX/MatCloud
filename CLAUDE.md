@@ -123,7 +123,8 @@ src/MatCloud.Contract       THE contract with the apps (copied into them, no dep
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
                             launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do, matbill, matpaper – contract 1.30.0 (matbill and matpaper: the web apps on a server, MatPlatform MatCloudConnection, platform `server`); photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
-                            Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; MatCloudClient.Drive.cs: the calls
+                            Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; 1.33.0: the feed Changes/ChangesWait,
+                            DriveChangePage, DriveChange, DriveChangesWait, served by MatDrive.Module 1.4.0; MatCloudClient.Drive.cs: the calls
                             of the office apps, DriveConflictException), Store/ (contract 1.16.0: StoreContract – the ticket route, /.well-known/jwks.json,
                             audience "thixapps-store", ES256, 300 s –, StoreTicketRequest, StoreTicket { ticket, expiresAt, issuer }; MatCloudClient.Store.cs),
                             Mail/ (contract 1.23.0: MailContract – GET /api/v1/mail, POST /api/v1/mail/send, the limits –, MailStatus, MailMessage, MailAttachment,
