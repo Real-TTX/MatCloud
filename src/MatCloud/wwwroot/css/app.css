@@ -60,6 +60,8 @@
 [data-app="matdesk"] { --mat-app-accent: #9333ea; }
 /* MatDo red, the one MatDo wears (white text 4.8:1). */
 [data-app="matdo"] { --mat-app-accent: #d03d33; }
+/* ThixGit sea-green, the darker fill of its icon colour #10B094 (that one carries white text at 2.7:1 only; #107A66 reaches 5.3:1). */
+[data-app="thixgit"] { --mat-app-accent: #107a66; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
