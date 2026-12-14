@@ -21,7 +21,7 @@ public sealed class DriveModuleTests
     {
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("anna", password: "anna-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-drive-move-").FullName;
+        var data = TempFolders.Create("matcloud-drive-move-");
 
         // the old Drive, as MatCloud.Apps.Drive wrote it: a folder, a document with two versions (one from ThixWrite on ANNA-PC), a star, a file in the trash
         var store = new DriveStore(Path.Combine(data, "drive"));

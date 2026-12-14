@@ -54,7 +54,7 @@ public sealed class BackupTests
         await using var test = await TestDatabase.CreateAsync();
         await test.AddUserAsync("anna", password: "anna-password");
         await test.AddUserAsync("bert", password: "bert-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-backup-").FullName;
+        var data = TempFolders.Create("matcloud-backup-");
         await using var app = App(test, data);
         var (_, annaPc) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-PC");
         var (_, annaMac) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-MAC");
@@ -117,7 +117,7 @@ public sealed class BackupTests
     {
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("anna", password: "anna-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-backup-").FullName;
+        var data = TempFolders.Create("matcloud-backup-");
         await using var app = App(test, data, quota: 1000);
         var (_, annaPc) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-PC");
         var (_, annaMac) = await TestApp.DeviceAsync(app, CloudApps.Bill, "ANNA-MAC");

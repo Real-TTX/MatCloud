@@ -24,7 +24,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   are changed at the provider first. Pages `/Calendar` (MatUI's schedule: day, week, month, agenda; the events as JSON from `?handler=Events`, in the colours of their
   calendars; a click into the grid starts an event there; the calendars are switched beside it), `/Calendar/Events`, `/Calendar/Event`, `/Calendar/Accounts` (sync mode, Microsoft
   with a code, Google through the web client the administrator enters, ICS), `/Calendar/Settings`.
-- The fourth is **ThixDrive** (app `drive`) – since 12.12.2026 **a module from its core product MatDrive** (packages `MatDrive.Web` + `MatDrive.CloudModule`
+- The fourth is **MatDrive** (app `drive`) – since 12.12.2026 **a module from its core product MatDrive** (packages `MatDrive.Web` + `MatDrive.CloudModule`
   from `Real-TTX/MatDrive`, version `MatDriveModuleVersion`; its data in MatDrive's schema `matdrive`, its bytes in `/data/drive/files`; pages
   `/Drive/drive/…`, the old addresses of `/Drive` redirect there). At its first start it moves the old Drive in (the same ids and ETags, the bytes
   hard-linked, once per account); the API for the apps and the grant below are the same on the wire (`DriveApiTests`, `DriveModuleTests`). The old module
@@ -88,7 +88,8 @@ plain JavaScript, Docker-first.
 - `dotnet build MatCloud.slnx` – expected: 0 warnings, 0 errors.
 - `dotnet test tests/MatCloud.Tests` – unit tests always; the business layer, the API over HTTP (`WebApplicationFactory`) and the platform contract
   run when **`MATCLOUD_TEST_DB`** names a PostgreSQL with the right to create databases (each test makes and drops its own database, migrated like
-  the real one). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
+  the real one). Temporary folders only through `TempFolders.Create("matcloud-…")`: the run deletes them at its end (`CleaningTestFramework`; VSTest ends the
+  test host before `ProcessExit`) and the next run those an aborted run left (older than a day). With the local stack: `$env:MATCLOUD_TEST_DB = "Host=localhost;Port=4952;Database=postgres;Username=matcloud;Password=matcloud"`.
 - **Run it: always rebuild and redeploy the stack:** `./scripts/redeploy.ps1` (`-Clean` drops the volumes: an empty database, the setup assistant comes
   again). App http://localhost:4950, pgAdmin :4951, Postgres :4952. `dotnet run --project src/MatCloud` (Development) uses the Postgres of the local stack.
 - **Browser checks:** `cd tests/e2e && npm install && node run.js http://localhost:4950` (Playwright's own headless shell): setup, a second account,
@@ -202,9 +203,9 @@ src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables
                             note-live.js, note-editor.js (toolbar, keys, lists that continue, preview from POST /live/note/preview, Strg+S, a warning
                             before unsaved text is left), note-view.js (E edits), note-crypt-core.js (the format of ThixNote.Domain, no page: "QNSEC1" | iterations | salt | nonce | tag | ciphertext, PBKDF2-SHA256 + AES-256-GCM; NoteCryptFixtureTests runs it in Node against the package's fixtures/encryption.json) + note-crypt.js (the page, checked before it is sent)
 (ThixCalendar)              NOT here any more: the packages ThixCalendar.Web + ThixCalendar.CloudModule (Real-TTX/ThixCalendar), ThixCalendarModuleVersion
-(package) MatDrive.CloudModule + MatDrive.Web  the module ThixDrive from MatDrive (MatDriveModuleVersion): pages /Drive/drive/…, the device API
+(package) MatDrive.CloudModule + MatDrive.Web  the module MatDrive from MatDrive (MatDriveModuleVersion): pages /Drive/drive/…, the device API
                             /api/v1/drive, its own MatDriveDb in the schema "matdrive", the move of the old Drive at the first start
-src/Apps/MatCloud.Apps.Drive (Razor class library, RETIRED: only its tables for the move and the deletion of data) the old module ThixDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
+src/Apps/MatCloud.Apps.Drive (Razor class library, RETIRED: only its tables for the move and the deletion of data) the old module MatDrive: DriveModule (GuestApps write/calc/show/sync/pdf, DriveStore + DriveWorker as services);
                             Data/DriveModel (DriveSpace, DriveNode, DriveNodeVersion, DriveBlob, DriveStar, DriveVisit, DriveUpload, sequence DriveRevision);
                             Business/ DriveAccess (who reaches the Drive: RequireAsync first in every function; DriveOutcome/DriveFailure), DriveItems (lists,
                             the tree: folder, rename, move, copy, trash, restore, delete, star; everything under Revisions.ChangeAsync), DriveFiles (new
@@ -272,13 +273,13 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `<mat-tabs>`, `_MatToolbar`,
   `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
-  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, ThixDrive `#0f766e`, ThixWrite
+  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, MatDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
   menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are
   copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `ThixNote/assets`, `ThixOffice/branding/thix{write,calc,show}` …); a new app
-  gets its entry in `AppBrands` and its logo there. ThixDrive has no repository of its own: its logo (`thixdrive.svg`, `-small.svg`, the PNGs) is drawn here.
+  gets its entry in `AppBrands` and its logo there. The logo of MatDrive (still the files `thixdrive.svg`, `-small.svg`, the PNGs: the addresses stay) is drawn here.
 - Edit text files with the editor tools (Windows PowerShell 5.1 `Get-Content`/`Set-Content` double-encode umlauts).
 
 ## Versioning, branches, CI

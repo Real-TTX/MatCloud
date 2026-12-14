@@ -15,7 +15,7 @@ public sealed class ModuleHostTests
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("Anna");
         var admin = await test.AddUserAsync("Admin", admin: true);
-        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = TempFolders.Create("matcloud-test-");
         await using var app = TestApp.Create(test, data);
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;

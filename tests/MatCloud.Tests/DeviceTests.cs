@@ -151,7 +151,7 @@ public sealed class DeviceTests
     [Fact]
     public void A_hand_over_waits_in_a_file_per_app_until_it_is_used_or_expired()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N"));
+        var folder = TempFolders.Track(Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N")));
         var before = CloudHandoff.Folder;
         CloudHandoff.Folder = folder;
         try

@@ -355,7 +355,7 @@ public sealed class DriveMemoryTests
     {
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("anna");
-        var store = new DriveStore(Directory.CreateTempSubdirectory("matcloud-drive-").FullName);
+        var store = new DriveStore(TempFolders.Create("matcloud-drive-"));
         var me = new Actor(anna.Id, false);
         const long size = 192L * 1024 * 1024;
 
