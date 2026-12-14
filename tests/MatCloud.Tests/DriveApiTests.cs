@@ -139,6 +139,47 @@ public sealed class DriveApiTests
     }
 
     [DbFact]
+    public async Task MatDrive_Desktop_follows_the_feed_of_changes_and_waits_for_the_next_one()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.AddUserAsync("anna", password: "anna-password");
+        await using var app = TestApp.Create(test);
+        var ct = CancellationToken.None;
+        using var pc = await ClientAsync(app, CloudApps.Drive, "ANNA-PC");
+        var folder = await pc.CreateDriveFolderAsync(null, "Fotos", ct);
+        var file = await pc.UploadDriveFileAsync(folder.Id, "a.txt", Text("a"), DriveNameConflict.Fail, ct);
+
+        // from the start: the live tree, each item with its folder
+        var start = await pc.GetDriveChangesAsync(null, ct);
+        Assert.Equal((false, false), (start.HasMore, start.Reset));
+        Assert.Equal(new[] { folder.Id, file.Id }.Order(), start.Changes.Select(c => c.Id).Order());
+        Assert.Equal(folder.Id, start.Changes.Single(c => c.Id == file.Id).Item!.ParentId);
+
+        // the wait answers at once for a change of another device of the account
+        var waiting = pc.WaitForDriveChangesAsync(start.Cursor, ct, timeoutSeconds: 60);
+        await Task.Delay(300, ct);
+        using var laptop = await ClientAsync(app, CloudApps.Drive, "ANNA-LAPTOP");
+        await laptop.TrashDriveItemAsync(file.Id, ct);
+        var woke = await waiting.WaitAsync(TimeSpan.FromSeconds(20), ct);
+        Assert.Equal((true, start.Cursor), (woke.Changed, woke.Cursor));
+
+        var next = await pc.GetDriveChangesAsync(start.Cursor, ct);
+        var removed = next.Changes.Single(c => c.Id == file.Id);
+        Assert.True(removed.Removed);
+        Assert.Null(removed.Item);
+
+        // a cursor the Drive cannot continue asks for a reset
+        var reset = await pc.GetDriveChangesAsync("unknown", ct);
+        Assert.Equal((true, DriveContract.StartCursor), (reset.Reset, reset.Cursor));
+
+        // a device of another app gets 403, a guest app follows its account's Drive
+        using var clip = await ClientAsync(app, CloudApps.Clip);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<CloudException>(() => clip.GetDriveChangesAsync(null, ct))).StatusCode);
+        using var write = await ClientAsync(app, CloudApps.Write);
+        Assert.Contains((await write.GetDriveChangesAsync(null, ct)).Changes, c => c.Id == folder.Id);
+    }
+
+    [DbFact]
     public async Task The_status_codes_of_the_contract()
     {
         await using var test = await TestDatabase.CreateAsync();
