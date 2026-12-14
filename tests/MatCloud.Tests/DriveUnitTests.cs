@@ -85,6 +85,26 @@ public sealed class DriveUnitTests
     }
 
     [Fact]
+    public void The_sharing_of_contract_1_34_0_has_its_routes_and_names()
+    {
+        Assert.Equal(("/api/v1/drive/items/7/shares", "/api/v1/drive/items/7/links", "/api/v1/drive/items/7/links/3", "/api/v1/drive/items/7/people", "/api/v1/drive/items/7/people/4"),
+            (DriveContract.Shares(7), DriveContract.Links(7), DriveContract.Link(7, 3), DriveContract.People(7), DriveContract.Person(7, 4)));
+        static string[] Names<T>(T value) => [.. System.Text.Json.JsonSerializer.SerializeToElement(value, CloudContract.Json).EnumerateObject().Select(p => p.Name)];
+        var link = new DriveLink(1, "https://x/Drive/l/abc", true, DateTimeOffset.UnixEpoch, true, true, "n", 2, 3, DateTimeOffset.UnixEpoch);
+        var person = new DriveSharePerson(4, "bert", "Bert", DriveShareRole.Editor, DateTimeOffset.UnixEpoch);
+        Assert.Equal(["webUrl", "links", "people", "canShare"], Names(new DriveShares("https://x", [link], [person], true)));
+        Assert.Equal(["id", "url", "hasPassword", "expiresAt", "allowUpload", "allowDownload", "note", "visits", "downloads", "createdAt"], Names(link));
+        Assert.Equal(["id", "email", "name", "role", "createdAt"], Names(person));
+        Assert.Equal("Editor", System.Text.Json.JsonSerializer.SerializeToElement(person, CloudContract.Json).GetProperty("role").GetString());
+        Assert.Equal(["password", "removePassword", "expiresAt", "allowUpload", "allowDownload", "note"],
+            Names(new DriveLinkRequest("secret", false, DateTimeOffset.UnixEpoch, true, true, "n")));
+        Assert.Equal(["email", "role"], Names(new DriveShareRequest("bert")));
+        Assert.Equal(["id", "number", "size", "eTag", "sha256", "createdAt", "source", "app", "isCurrent", "modifiedAt", "origin", "createdBy", "keepForever"],
+            Names(new DriveVersion(1, 1, 1, "\"1\"", "s", DateTimeOffset.UnixEpoch, "PC", "drive", true, DateTimeOffset.UnixEpoch, "app", "Anna", false)));
+        Assert.Contains("webUrl", Names(new DriveItem { Id = 1, Kind = DriveItemKind.File, Name = "a", CreatedAt = DateTimeOffset.UnixEpoch, ModifiedAt = DateTimeOffset.UnixEpoch, WebUrl = "https://x" }));
+    }
+
+    [Fact]
     public void Every_new_app_has_its_brand()
     {
         foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk, CloudApps.Do })

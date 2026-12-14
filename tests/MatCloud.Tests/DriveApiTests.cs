@@ -180,6 +180,58 @@ public sealed class DriveApiTests
     }
 
     [DbFact]
+    public async Task MatDrive_Desktop_shares_an_item_with_a_link_and_a_person_and_reads_its_versions()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.AddUserAsync("anna", password: "anna-password");
+        await test.AddUserAsync("bert");
+        await using var app = TestApp.Create(test);
+        var ct = CancellationToken.None;
+        using var pc = await ClientAsync(app, CloudApps.Drive, "ANNA-PC");
+        var folder = await pc.CreateDriveFolderAsync(null, "Urlaub", ct);
+        var file = await pc.UploadDriveFileAsync(folder.Id, "Plan.txt", Text("v1"), DriveNameConflict.Fail, ct);
+        await pc.SaveDriveFileAsync(file.Id, Text("v22"), file.ETag!, ct);
+
+        // "Im Browser öffnen": the item's address below /Drive
+        Assert.EndsWith($"/Drive/drive/folder/{folder.Id}", (await pc.GetDriveItemAsync(folder.Id, ct)).WebUrl, StringComparison.Ordinal);
+
+        // a link with a password, then without; a person by the sign-in name
+        var link = await pc.CreateDriveLinkAsync(folder.Id, new DriveLinkRequest("geheim1", AllowUpload: true), ct);
+        Assert.Equal((true, true), (link.HasPassword, link.AllowUpload));
+        Assert.Contains("/Drive/l/", link.Url, StringComparison.Ordinal);
+        var open = await pc.ChangeDriveLinkAsync(folder.Id, link.Id, new DriveLinkRequest(RemovePassword: true, AllowUpload: true), ct);
+        Assert.False(open.HasPassword);
+        var bert = await pc.ShareDriveItemAsync(folder.Id, "bert", DriveShareRole.Viewer, ct);
+        Assert.Equal(("bert", DriveShareRole.Viewer), (bert.Email, bert.Role));
+        Assert.Equal(DriveShareRole.Editor, (await pc.ChangeDriveShareAsync(folder.Id, bert.Id, DriveShareRole.Editor, ct)).Role);
+        Assert.Equal(HttpStatusCode.NotFound, (await Assert.ThrowsAsync<CloudException>(() => pc.ShareDriveItemAsync(folder.Id, "niemand", DriveShareRole.Viewer, ct))).StatusCode);
+
+        var shares = await pc.GetDriveSharesAsync(folder.Id, ct);
+        Assert.Equal([link.Id], shares.Links.Select(l => l.Id));
+        Assert.Equal([bert.Id], shares.People.Select(p => p.Id));
+        Assert.True(shares.CanShare);
+
+        // an office app opens and saves in the Drive, but does not share; another app does not get in
+        using var write = await ClientAsync(app, CloudApps.Write);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<CloudException>(() => write.GetDriveSharesAsync(folder.Id, ct))).StatusCode);
+        using var clip = await ClientAsync(app, CloudApps.Clip);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<CloudException>(() => clip.GetDriveSharesAsync(folder.Id, ct))).StatusCode);
+
+        await pc.DeleteDriveLinkAsync(folder.Id, link.Id, ct);
+        await pc.RemoveDriveShareAsync(folder.Id, bert.Id, ct);
+        shares = await pc.GetDriveSharesAsync(folder.Id, ct);
+        Assert.Equal((0, 0), (shares.Links.Count, shares.People.Count));
+
+        // the versions: the device, how they came, by whom, the sizes
+        var versions = (await pc.ListDriveVersionsAsync(file.Id, ct)).Versions;
+        Assert.Equal([2, 1], versions.Select(v => v.Number));
+        Assert.Equal([3L, 2L], versions.Select(v => v.Size));
+        Assert.All(versions, v => Assert.Equal(("ANNA-PC", "app", false), (v.Source, v.Origin, v.KeepForever)));
+        Assert.All(versions, v => Assert.False(string.IsNullOrEmpty(v.CreatedBy)));
+        Assert.All(versions, v => Assert.NotNull(v.ModifiedAt));
+    }
+
+    [DbFact]
     public async Task The_status_codes_of_the_contract()
     {
         await using var test = await TestDatabase.CreateAsync();
