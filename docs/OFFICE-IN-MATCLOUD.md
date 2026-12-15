@@ -214,6 +214,21 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 | --- | --- | --- | --- |
 | ![](images/office-p3-conflict.png) | ![](images/office-p3-readonly-dark.png) | ![](images/office-p3-new.png) | ![](images/office-p3-phone.png) |
 
+### The start page /Office (15.12.2026)
+
+- **MatCloud.Modules 1.6.0**: `ICloudFiles.FilesAsync(actor, CloudFileQuery(extensions, search, limit))` – the person's files of some extensions from every
+  source whose app is on, opened or changed last first (`CloudFileEntry.LastUsed`), at most 100 – and `HomeAsync(actor)` – `CloudFilePlace`, where a new file
+  goes (the top of My Drive). Both default members of `ICloudFileSource` too (empty / null), so older modules keep working.
+- **MatDrive.Module 1.6.0** answers them over MatDrive's rights (`NodeService.Visible`: My Drive, shared drives, shared with the person; not the trash), with
+  where each file is; the place id `my` is the top of My Drive, and a new file there makes the person and their drive when they never came to the Drive.
+- **MatOffice.Module 1.2.0**: `/Office` is a start page – **Neu beginnen** (a blank document, table and presentation and one template of each, written as a
+  real docx/xlsx/pptx into My Drive and opened in its editor), **Zuletzt verwendet** (the Word, Excel, CSV and PowerPoint files used last, each opening in
+  `/Office/Open`), a search and a filter per app (also in the menu). Its look comes with the module (`ICloudModule.Stylesheets`).
+
+| Hell | Dunkel | Handy | Handy dunkel |
+| --- | --- | --- | --- |
+| ![](images/office-home-light.png) | ![](images/office-home-dark.png) | ![](images/office-home-phone-light.png) | ![](images/office-home-phone-dark.png) |
+
 Each phase on `dev` with tests and screenshots; MatCloud takes a module only by version; main and live only with the owner's yes, backup of
 server1 before every rollout. Matthix.Apps catalogue: `office` as a new MatCloud app id and the new connection Drive → Office after phase 2.
 
