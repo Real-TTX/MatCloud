@@ -22,6 +22,37 @@ public sealed record CloudFileRef(string Source, string Id);
 /// <param name="PlaceUrl">The page of that place in the browser (the folder), or null.</param>
 public sealed record CloudFileInfo(CloudFileRef Ref, string Name, long Size, string ETag, bool CanWrite, string? Place = null, string? PlaceUrl = null);
 
+/// <summary>
+/// Which files of a person a handler asks for (<see cref="ICloudFiles.FilesAsync"/>, since 1.6): its own kinds of files, the ones used last first, or
+/// those whose name holds <see cref="Search"/>. A start page of an editor ("Zuletzt verwendet") or its search.
+/// </summary>
+/// <param name="Extensions">The extensions asked for: lower case, without the dot ("docx"); an empty list finds nothing.</param>
+/// <param name="Search">Only names that contain it (case ignored), or null for all.</param>
+/// <param name="Limit">At most this many (the host keeps it between 1 and 100).</param>
+public sealed record CloudFileQuery(IReadOnlyList<string> Extensions, string? Search = null, int Limit = 20);
+
+/// <summary>A file of a list (<see cref="ICloudFiles.FilesAsync"/>, since 1.6).</summary>
+/// <param name="Ref">The file, to open (<see cref="ICloudFiles.OpenUrlAsync"/>).</param>
+/// <param name="Name">Its name with the extension.</param>
+/// <param name="Size">Its size in bytes.</param>
+/// <param name="Modified">When its content changed last.</param>
+/// <param name="Opened">When the person opened it last, or null.</param>
+/// <param name="Place">Where it is, for people ("Meine Dateien › Berichte"), or null.</param>
+public sealed record CloudFileEntry(CloudFileRef Ref, string Name, long Size, DateTimeOffset Modified, DateTimeOffset? Opened = null, string? Place = null)
+{
+    /// <summary>When the person last had to do with it: opened or changed, whichever is later.</summary>
+    public DateTimeOffset LastUsed => Opened is { } opened && opened > Modified ? opened : Modified;
+}
+
+/// <summary>
+/// Where a new file of a person goes when nothing else is named (<see cref="ICloudFiles.HomeAsync"/>, since 1.6): the top of their own files in the
+/// Drive. A handler hands <see cref="Ref"/> to <see cref="ICloudFiles.CreateAsync"/>.
+/// </summary>
+/// <param name="Ref">The place (a folder of the source) to make the file in.</param>
+/// <param name="Name">Its name for people ("Meine Dateien").</param>
+/// <param name="Url">Its page in the browser, or null.</param>
+public sealed record CloudFilePlace(CloudFileRef Ref, string Name, string? Url = null);
+
 /// <summary>What a file handler can do with a file.</summary>
 [Flags]
 public enum FileAction
@@ -95,6 +126,18 @@ public interface ICloudFileSource
     /// is taken there gets a free one ("Bericht (2).docx"). <paramref name="app"/> as in <see cref="SaveAsync"/>.
     /// </summary>
     Task<CloudFileSave> CreateAsync(Actor actor, string placeId, string name, Stream content, string app, CancellationToken ct);
+
+    /// <summary>
+    /// The person's files of <see cref="CloudFileQuery.Extensions"/> (no folders, nothing in a trash), the ones used last first
+    /// (<see cref="CloudFileEntry.LastUsed"/>), at most <see cref="CloudFileQuery.Limit"/>; only those the person may see. Empty by default. Since 1.6.
+    /// </summary>
+    Task<IReadOnlyList<CloudFileEntry>> FilesAsync(Actor actor, CloudFileQuery query, CancellationToken ct) => Task.FromResult<IReadOnlyList<CloudFileEntry>>([]);
+
+    /// <summary>
+    /// Where a new file of the person goes (<see cref="CreateAsync"/> takes the id of its <see cref="CloudFilePlace.Ref"/> as the place): the top of their
+    /// own files. Asking makes nothing; making a file there may make what it needs (the person's drive). Null by default. Since 1.6.
+    /// </summary>
+    Task<CloudFilePlace?> HomeAsync(Actor actor, CancellationToken ct) => Task.FromResult<CloudFilePlace?>(null);
 }
 
 /// <summary>The answer of saving a file: the file as saved, or why not.</summary>
@@ -163,6 +206,19 @@ public interface ICloudFiles
 
     /// <summary>Makes a new file next to <paramref name="nextTo"/> or in that folder (<see cref="ICloudFileSource.CreateAsync"/>): "Als Kopie speichern", a new document.</summary>
     Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default);
+
+    /// <summary>
+    /// The person's files of the kinds asked for from every source whose app is on (<see cref="ICloudFileSource.FilesAsync"/>), the ones used last first,
+    /// at most <see cref="CloudFileQuery.Limit"/>. The browser only, like the others. Since 1.6 (empty in a host of before).
+    /// </summary>
+    Task<IReadOnlyList<CloudFileEntry>> FilesAsync(Actor actor, CloudFileQuery query, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<CloudFileEntry>>([]);
+
+    /// <summary>
+    /// Where a new file of the person goes: <see cref="ICloudFileSource.HomeAsync"/> of the first source whose app is on and that has one. Hand its
+    /// <see cref="CloudFilePlace.Ref"/> to <see cref="CreateAsync"/>. Null when there is none (the Drive is off). Since 1.6 (null in a host of before).
+    /// </summary>
+    Task<CloudFilePlace?> HomeAsync(Actor actor, CancellationToken ct = default) => Task.FromResult<CloudFilePlace?>(null);
 }
 
 /// <summary>The rules of file names the handlers and the host share.</summary>

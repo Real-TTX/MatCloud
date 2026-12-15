@@ -16,6 +16,9 @@ public static class CloudFiles
     /// <summary>How long a token of <see cref="ICloudFiles.OpenUrlAsync"/> opens its file.</summary>
     public static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(12);
 
+    /// <summary>The most files one <see cref="ICloudFiles.FilesAsync"/> answers (since 1.6).</summary>
+    public const int MaxFiles = 100;
+
     /// <summary>What is wrong with the file handlers of a module (empty: nothing).</summary>
     public static IReadOnlyList<string> Problems(ICloudModule module)
     {
@@ -154,6 +157,59 @@ public static class CloudFiles
 
         public async Task<CloudFileSave> CreateAsync(Actor actor, CloudFileRef nextTo, string name, Stream content, string app, CancellationToken ct = default)
             => await SourceAsync(actor, nextTo, ct) is { } source ? await source.CreateAsync(actor, nextTo.Id, name, content, app, ct) : CloudFileSave.Missing();
+
+        public async Task<IReadOnlyList<CloudFileEntry>> FilesAsync(Actor actor, CloudFileQuery query, CancellationToken ct = default)
+        {
+            RequireBrowser(actor);
+            var clean = Clean(query);
+            if (clean.Extensions.Count == 0)
+            {
+                return [];
+            }
+
+            var found = new List<CloudFileEntry>();
+            await foreach (var source in SourcesAsync(ct))
+            {
+                found.AddRange((await source.FilesAsync(actor, clean, ct)).Where(e => clean.Extensions.Contains(CloudFileNames.Extension(e.Name))));
+            }
+
+            return [.. found.OrderByDescending(e => e.LastUsed).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).Take(clean.Limit)];
+        }
+
+        public async Task<CloudFilePlace?> HomeAsync(Actor actor, CancellationToken ct = default)
+        {
+            RequireBrowser(actor);
+            await foreach (var source in SourcesAsync(ct))
+            {
+                if (await source.HomeAsync(actor, ct) is { } home)
+                {
+                    return home;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>The query as a source gets it: the extensions lower case without a dot and once each, the search trimmed (null when empty), 1 to 100.</summary>
+        public static CloudFileQuery Clean(CloudFileQuery query)
+        {
+            string[] extensions = [.. (query.Extensions ?? []).Select(e => (e ?? string.Empty).Trim().TrimStart('.').ToLowerInvariant())
+                .Where(e => e.Length > 0).Distinct(StringComparer.Ordinal)];
+            var search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+            return new CloudFileQuery(extensions, search, Math.Clamp(query.Limit, 1, MaxFiles));
+        }
+
+        /// <summary>The sources of the modules whose app is on, in the order of the modules.</summary>
+        private async IAsyncEnumerable<ICloudFileSource> SourcesAsync([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+        {
+            foreach (var module in _modules)
+            {
+                if (module.FileSource(_services) is { } source && await _apps.IsEnabledAsync(module.AppId, ct))
+                {
+                    yield return source;
+                }
+            }
+        }
 
         private async Task<ICloudFileSource?> SourceAsync(Actor actor, CloudFileRef file, CancellationToken ct)
         {

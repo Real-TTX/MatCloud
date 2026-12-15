@@ -156,11 +156,50 @@ public sealed class CloudFilesTests
     }
 
     [Fact]
+    public async Task A_handler_lists_the_persons_files_of_its_kinds_and_finds_the_place_for_a_new_one()
+    {
+        var switches = new Switches();
+        var files = Host(switches, out var source);
+
+        // the query reaches the source cleaned: lower case, no dot, once each; the search trimmed; 1 to 100
+        var listed = await files.FilesAsync(Anna, new CloudFileQuery([".DOCX", "docx", " xlsx ", ""], "  ", 500));
+        Assert.Equal(["docx", "xlsx"], source.LastQuery!.Extensions);
+        Assert.Null(source.LastQuery.Search);
+        Assert.Equal(CloudFiles.MaxFiles, source.LastQuery.Limit);
+
+        // used last first (opened or changed, whichever is later); never a kind that was not asked for, even when a source sends it
+        Assert.Equal(["Plan.xlsx", "Bericht.docx"], listed.Select(e => e.Name));
+        Assert.Equal(["Bericht.docx"], (await files.FilesAsync(Anna, new CloudFileQuery(["docx"]))).Select(e => e.Name));
+        Assert.Single(await files.FilesAsync(Anna, new CloudFileQuery(["docx", "xlsx"], Limit: 1)));
+        Assert.Empty(await files.FilesAsync(Anna, new CloudFileQuery([])));
+        Assert.Empty(await files.FilesAsync(Ben, new CloudFileQuery(["docx"])));
+
+        // the place of a new file, and a new file made there
+        var home = await files.HomeAsync(Anna);
+        Assert.Equal(new CloudFileRef(CloudApps.Drive, "7"), home!.Ref);
+        Assert.Equal("Meine Dateien", home.Name);
+        Assert.True((await files.CreateAsync(Anna, home.Ref, "Neu.docx", Bytes("x"), CloudApps.Komma)).Ok);
+        Assert.Null(await files.HomeAsync(Ben));
+
+        // the Drive switched off: no files, no place
+        switches.Off.Add(CloudApps.Drive);
+        Assert.Empty(await files.FilesAsync(Anna, new CloudFileQuery(["docx"])));
+        Assert.Null(await files.HomeAsync(Anna));
+
+        // the entry's last use
+        var at = new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero);
+        Assert.Equal(at, new CloudFileEntry(new CloudFileRef("drive", "1"), "a.docx", 1, at, at.AddDays(-1)).LastUsed);
+        Assert.Equal(at.AddDays(1), new CloudFileEntry(new CloudFileRef("drive", "1"), "a.docx", 1, at, at.AddDays(1)).LastUsed);
+    }
+
+    [Fact]
     public async Task A_device_never_reaches_another_apps_files_this_way()
     {
         var files = Host(new Switches(), out _);
         var device = new Actor(1, false, 3, "Laptop", CloudApps.Write) { GuestOf = [CloudApps.Drive] };
         var file = new CloudFileRef(CloudApps.Drive, "7");
+        await Assert.ThrowsAsync<NotAllowedException>(() => files.FilesAsync(device, new CloudFileQuery(["docx"])));
+        await Assert.ThrowsAsync<NotAllowedException>(() => files.HomeAsync(device));
 
         await Assert.ThrowsAsync<NotAllowedException>(() => files.InfoAsync(device, file));
         await Assert.ThrowsAsync<NotAllowedException>(() => files.OpenReadAsync(device, file));
@@ -237,6 +276,24 @@ public sealed class CloudFilesTests
             => Task.FromResult(Info(actor, placeId) is null
                 ? CloudFileSave.Missing()
                 : CloudFileSave.Success(new CloudFileInfo(new CloudFileRef(CloudApps.Drive, "8"), name, content.Length, "\"1\"", true)));
+
+        public CloudFileQuery? LastQuery { get; private set; }
+
+        public Task<IReadOnlyList<CloudFileEntry>> FilesAsync(Actor actor, CloudFileQuery query, CancellationToken ct)
+        {
+            LastQuery = query;
+            var at = new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero);
+            IReadOnlyList<CloudFileEntry> all = actor.UserId != Anna.UserId ? [] :
+            [
+                new(new CloudFileRef(CloudApps.Drive, "7"), "Bericht.docx", 4, at.AddDays(-3), at.AddDays(-1), "Meine Dateien"),
+                new(new CloudFileRef(CloudApps.Drive, "9"), "Plan.xlsx", 4, at, null, "Meine Dateien"),
+                new(new CloudFileRef(CloudApps.Drive, "10"), "Bild.png", 4, at.AddDays(1)),
+            ];
+            return Task.FromResult(all);
+        }
+
+        public Task<CloudFilePlace?> HomeAsync(Actor actor, CancellationToken ct)
+            => Task.FromResult(actor.UserId == Anna.UserId ? new CloudFilePlace(new CloudFileRef(CloudApps.Drive, "7"), "Meine Dateien", "/Drive") : null);
 
         private CloudFileInfo? Info(Actor actor, string id) => actor.UserId == Anna.UserId && id == "7"
             ? new CloudFileInfo(new CloudFileRef(CloudApps.Drive, id), "Bericht.docx", _content.Length, $"\"{_version}\"", true, "Meine Dateien", "/Drive")
