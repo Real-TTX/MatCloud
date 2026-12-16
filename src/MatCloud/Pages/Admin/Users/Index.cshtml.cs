@@ -14,6 +14,9 @@ public sealed class IndexModel : AppPageModel
 
     public IReadOnlyList<UserListItem> Items { get; private set; } = [];
 
+    /// <summary>The plan of each account in the list.</summary>
+    public IReadOnlyDictionary<long, string> Plans { get; private set; } = new Dictionary<long, string>();
+
     public async Task OnGetAsync()
     {
         var search = ListQuery.Text(Request, "q");
@@ -25,6 +28,7 @@ public sealed class IndexModel : AppPageModel
 
         var (items, total, matching) = await UserService.ListAsync(Db, Actor, new UserQuery(search, role, status, sort, descending, page, PageSize));
         Items = items;
+        Plans = await StorageService.PlanNamesAsync(Db, Actor, items.Select(i => i.Id), HttpContext.RequestAborted);
         Toolbar = new ToolbarModel
         {
             Id = "users",

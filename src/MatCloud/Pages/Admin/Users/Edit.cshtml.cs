@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using MatCloud.Core.Business;
 using MatCloud.Core.Web;
@@ -5,7 +6,7 @@ using MatCloud.Core.Web;
 namespace MatCloud.Pages.Admin.Users;
 
 /// <summary>An account: create, change, delete (administrators only; the business layer checks it again).</summary>
-public sealed class EditModel : AppPageModel
+public sealed class EditModel(BackupStore backups) : AppPageModel
 {
     public static readonly IReadOnlyList<Choice> Roles = [new("user", "Benutzer"), new("admin", "Administrator", "Verwaltet die Konten dieser Cloud")];
 
@@ -39,6 +40,19 @@ public sealed class EditModel : AppPageModel
     /// <summary>The mail limits of the account (null for a new one).</summary>
     public MailUserLimit? Mail { get; private set; }
 
+    /// <summary>The value of the default plan in the choice (any value that is no id means the default).</summary>
+    public const string DefaultPlan = "default";
+
+    /// <summary>The plan of the account: a plan's id, or <see cref="DefaultPlan"/>.</summary>
+    [BindProperty]
+    public string PlanId { get; set; } = DefaultPlan;
+
+    /// <summary>The plans to choose from (the first: the default).</summary>
+    public IReadOnlyList<Choice> PlanChoices { get; private set; } = [];
+
+    /// <summary>The space of the account now (null for a new one).</summary>
+    public AccountStorage? Storage { get; private set; }
+
     public bool IsNew => Id is null;
 
     public bool IsSelf => Id == Me.Snapshot?.Id;
@@ -47,6 +61,7 @@ public sealed class EditModel : AppPageModel
     {
         if (IsNew)
         {
+            await LoadStorageAsync();
             return Page();
         }
 
@@ -65,6 +80,8 @@ public sealed class EditModel : AppPageModel
         MailAllowed = !(Mail?.Blocked ?? false);
         MailDailyLimit = Mail?.DailyLimit;
         MailMonthlyLimit = Mail?.MonthlyLimit;
+        PlanId = await StorageService.AssignedPlanAsync(Db, Actor, Id.Value, HttpContext.RequestAborted) is { } plan ? plan.ToString(CultureInfo.InvariantCulture) : DefaultPlan;
+        await LoadStorageAsync();
         return Page();
     }
 
@@ -95,6 +112,15 @@ public sealed class EditModel : AppPageModel
             }
         }
 
+        // the plan (a new account too: the account exists now)
+        var assigned = await StorageService.AssignAsync(Db, Actor, Id ?? outcome.Value,
+            long.TryParse(PlanId, NumberStyles.None, CultureInfo.InvariantCulture, out var planId) ? planId : null, HttpContext.RequestAborted);
+        if (!assigned.Ok)
+        {
+            FlashError(assigned.Error ?? "Der Tarif wurde nicht gespeichert.");
+            return Redirect($"/Admin/Users/Edit?id={Id ?? outcome.Value}");
+        }
+
         Flash(IsNew ? "Benutzer angelegt. Das Passwort muss bei der ersten Anmeldung geändert werden." : "Gespeichert.");
         return Redirect("/Admin/Users");
     }
@@ -102,6 +128,15 @@ public sealed class EditModel : AppPageModel
     private async Task LoadMailAsync()
     {
         Mail = IsNew ? null : await MailService.UserLimitAsync(Db, Actor, Id!.Value, HttpContext.RequestAborted);
+        await LoadStorageAsync();
+    }
+
+    private async Task LoadStorageAsync()
+    {
+        var plans = await StorageService.PlansAsync(Db, Actor, HttpContext.RequestAborted);
+        PlanChoices = [.. plans.OrderByDescending(p => p.IsDefault)
+            .Select(p => new Choice(p.IsDefault ? DefaultPlan : p.Id.ToString(CultureInfo.InvariantCulture), $"{p.Name} · {StorageService.QuotaText(p.QuotaBytes)}{(p.IsDefault ? " (Standard)" : "")}"))];
+        Storage = IsNew ? null : await StorageService.OfAccountAsync(Db, backups, Actor, Id!.Value, HttpContext.RequestAborted);
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -123,7 +158,8 @@ public sealed class EditModel : AppPageModel
             return RedirectToPage(new { id = Id });
         }
 
-        Flash("Benutzer gelöscht – mit allen Einträgen und Geräten.");
+        BackupService.DeleteAll(backups, Id.Value, null);
+        Flash("Benutzer gelöscht – mit allen Einträgen, Sicherungen und Geräten.");
         return Redirect("/Admin/Users");
     }
 }

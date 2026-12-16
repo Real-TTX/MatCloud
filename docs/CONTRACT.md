@@ -13,7 +13,7 @@ version, then the SHA-256 of each copied file with LF line ends). The app's test
 
 The version (`MatCloudContractVersion` in `MatCloud.Contract.csproj`) only goes up and names one content: a change that lands on `main` after a
 higher number takes the next free one, even if a lower one had been announced for it. So **1.15.0 does not exist**: it was announced for ThixCleaner,
-the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today MatLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**, the display name MatLauncher of `launcher` (ThixLauncher was renamed on 12.12.2026, the id stays) with **1.28.0**.
+the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today MatLauncher), and the app id `clean` (ThixCleaner) came with **1.17.0**. The app id `sense` (ThixSense) came with **1.18.0**, the app id `bar` (ThixBar) with **1.19.0**, the app id `glide` (ThixGlide) with **1.20.0**, the app id `paper` (MatPaper) with **1.21.0**, the app id `bill` (MatBill) with **1.22.0**, mail for every app (`Mail/`) with **1.23.0**, the app id `desk` (MatDesk) with **1.24.0**, the new description of `desk` (saved connections and groups instead of favourites, no MatRemote) with **1.25.0** (the cloud itself did not change: the collections `computers` and `groups` need no registration), the app id `do` (MatDo) with **1.26.0**, the display names MatPhoto, MatPaper, MatDo, MatBill, MatDesk and MatGate (the desktop clients carry the name of their Mat web app, Matthix.Apps docs/NAMING.md; ids, data and tokens unchanged) with **1.27.0**, the display name MatLauncher of `launcher` (ThixLauncher was renamed on 12.12.2026, the id stays) with **1.28.0**, backups for every app (`Backups/`) with **1.29.0**, the app ids `matbill` and `matpaper` (MatBill and MatPaper as web apps on a server, connected through MatPlatform's `MatCloudConnection`: mail and backups, their own ids so that their backups never mix with those of the desktop apps `bill` and `paper`; devices with the platform `server`) with **1.30.0**, the app id `office` (MatOffice's editors as a module of MatCloud that open the Drive's files, docs/OFFICE-IN-MATCLOUD.md; no device app) with **1.31.0**, the display names MatDrive of `drive` and MatLauncher in the texts of the contract (ThixDrive and ThixLauncher renamed on 13.12.2026; ids, routes and data unchanged) with **1.32.0**, the feed of changes of the Drive (`DriveContract.Changes`, `ChangesWait`, `DriveChangePage`, `DriveChange`, `DriveChangesWait`, `MatCloudClient.GetDriveChangesAsync` / `WaitForDriveChangesAsync`; served by MatDrive.Module 1.4.0, for MatDrive Desktop) with **1.33.0**, sharing of the Drive (`DriveContract.Shares`, `Links`, `Link`, `People`, `Person`, `DriveShares`, `DriveLink`, `DriveLinkRequest`, `DriveSharePerson`, `DriveShareRequest`, `DriveShareRoleRequest`, `DriveShareRole`; MatDrive's own devices only), `DriveItem.WebUrl` and more of a version (`modifiedAt`, `origin`, `createdBy`, `keepForever`; `MatCloudClient.GetDriveSharesAsync` …; served by MatDrive.Module 1.5.0, for MatDrive Desktop) with **1.34.0**, the app id `git` (ThixGit, the Git client: its repositories with the folder per computer, profiles and hosting accounts, never a token) with **1.35.0**, the app id `matgame` (MatGame, the Mat games on a server: its server signs its players in with the sign-in in the browser, reads the account and signs the device out at once; nothing in the general sync) and `AccountInfo.userId` (the id of the account, which stays when an administrator renames the user name; null from an older cloud) with **1.36.0**.?
 
 ## Rules
 
@@ -37,7 +37,7 @@ the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today
 | `POST /api/v1/devices/link/poll` | `{ pollToken }` → `DeviceLinkPollResponse { state: Pending \| Approved \| Denied \| Expired, login? }`. `Approved` carries the `DeviceLoginResponse` exactly once. `MatCloudClient.WaitForLinkAsync` polls until it is decided. |
 | `POST /api/v1/devices/handoff` | only a device of `launcher`: `DeviceHandoffRequest { app, appVersion }` → `DeviceHandoffStart { pollToken, expiresInSeconds: 86400 }`, a sign-in for another app on the launcher's computer, already confirmed (see below). 403 for any other device, 400 (`field` = `app`) for the launcher itself, an unknown app or one that is switched off. |
 | `POST /api/v1/devices/logout` | ends the token (204) |
-| `GET /api/v1/account` | `AccountInfo { userName, displayName, deviceName, app, serverVersion }` |
+| `GET /api/v1/account` | `AccountInfo { userName, displayName, deviceName, app, serverVersion, userId }` (`userId` since 1.36.0: the account for good; a user name can be renamed) |
 
 ### The hand-over of MatLauncher
 
@@ -116,6 +116,45 @@ a document of MatPaper) without SMTP settings of its own. No grant, no code per 
 - **In the app** (the order of MatDesign `docs/CLOUD.md`): the server of its library when it can send (MatBill → MatBill), else MatCloud when `available`, else its own
   SMTP, else the mail program; the app says where a mail goes.
 
+## Plans – the space of an account (13.12.2026)
+
+Every account has a **plan** (Tarif): the space for **everything** it keeps in the cloud – the data of every app (the general sync and every module,
+an app switched off too) and its backups –, like the space of a phone's cloud. **Free (1 GB) is the default** of every account without a plan of its
+own (made by an administrator, registered, or through MatIdentity); **for now only an administrator gives an account another plan** (Administration ›
+Tarife: plans with a name and a space in GB or no limit, one is the default; Administration › Benutzer › the account › Speicher). The migration made
+Free and Unbegrenzt and gave the administrators of then Unbegrenzt. The person sees the space on the overview and under Apps und Daten.
+
+- **507** with `{ "message", "field": "quota" }` (German: used, space, plan) for an upload that does not fit: a backup (counting what it pushes out as
+  free), a push of the general sync with more than 256 KB of data, any POST/PUT/PATCH larger than 256 KB on a module's device routes (`/api/v1/<app>/…`)
+  and in the browser (`/live/…` as JSON, a page as the error page "Speicher voll"). Smaller requests and every delete pass, so a full account can still
+  tidy up. A module that stores files also asks itself (`ICloudStorage`, docs/MODULES.md) – the only way to weigh an upload in pieces.
+- An app shows the 507's message as it is and offers to delete something; nothing is lost on the device.
+
+## Backups (contract 1.29.0) – every app
+
+A service of the platform like mail: every signed-in device of every app keeps backups of its data in its account, without a module and without code
+per app here (`Backups/BackupContract.cs`, `MatCloudClient.Backups.cs`). A device reaches only the backups of **its own app** in its account (no grant
+widens it), but those of **every device** of that app: a new computer restores what the old one backed up.
+
+| Route | What |
+|---|---|
+| `GET /api/v1/backups` | `BackupList { items [BackupInfo], usedBytes, quotaBytes?, keep }`, the newest first. `BackupInfo { id, name, size, createdAt, deviceName, encrypted, sha256, ownDevice }` |
+| `PUT /api/v1/backups/{name}?keep=&encrypted=` | the bytes (`application/octet-stream`, streamed, up to 2 GB in one request) → **201** `BackupInfo`; `sha256` (lower-case hex) is of the bytes as they arrived |
+| `GET /api/v1/backups/{id}` | the bytes (404 unknown, or of another app or account) |
+| `DELETE /api/v1/backups/{id}` | 204 |
+
+- **Keeping:** after an upload only the last `keep` (1–10, default 10) of this app **and device** stay; the oldest go. The backups fit into the plan of the account (above, "Plans") and into their own limit: the space for backups of an account (all apps)
+  is `MATCLOUD_BACKUP_QUOTA_GB` (default 10, 0 = none). An upload that does not fit, counting what it pushes out as free, is **507**; `quotaBytes` of the
+  list is the smaller of the two (what the backups take now plus what is free).
+- **Answers:** 400 with `field` `name` (empty, longer than 150, `/ \ : * ? " < > |` or control characters) or `keep`, 400 when fewer bytes came than
+  announced, 413 above 2 GB, 507 the space is full; 401/403 as every route (an app switched off backs nothing up).
+- **Encryption** is the app's: it may encrypt before the upload and says so (`encrypted=true`); the cloud stores the bytes as they come and never sees a password.
+- **Where:** files in the volume, `<data>/backups/<user id>/<app>/<id>.bin` with `<id>.json` (name, device, size, SHA-256) – no table, no migration.
+  **Apps und Daten › the app › Sicherungen** lists them for the account (download, delete); deleting the app's data or the account removes them. An
+  administrator sees no backups of other accounts.
+- **The client:** `ListBackupsAsync`, `UploadBackupAsync(name, stream, ct, keep, encrypted)`, `DownloadBackupAsync(id, destination, ct)`,
+  `DeleteBackupAsync(id, ct)`; a refusal is a `CloudException`.
+
 ## The general sync (every app without a module)
 
 | Route | What |
@@ -159,7 +198,7 @@ GUID), `data` (text the app defines: JSON, a note, base64 of encrypted bytes —
 
 ## MatDo (the module `do`): the pages write the items the apps write
 
-MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud list in the general sync (ThixDo docs/FORMAT.md › ThixCloud:
+MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud list in the general sync (ThixDo docs/FORMAT.md › MatCloud:
 `projects`, `labels`, `tasks` keyed by the record's id, `settings/settings`, `libraries`). Since the module `do` MatCloud's pages (`/Do`) read and write
 the same items; nothing changed for the devices (no new route, no new field). What the browser writes:
 
@@ -178,7 +217,7 @@ the same items; nothing changed for the devices (no new route, no new field). Wh
 
 ## ThixClip (the module `clip`)
 
-## ThixDrive (the module `drive`, contract 1.4.0) – also for ThixWrite, ThixCalc, ThixShow
+## MatDrive (the module `drive`, contract 1.4.0) – also for ThixWrite, ThixCalc, ThixShow
 
 The files and folders of an account (`Drive/DriveContract.cs`, the calls in `Drive/MatCloudClient.Drive.cs`). Devices of `drive`, `write`, `calc` and
 `show` may call these routes (see the rules above); every item has a stable `id` (a number that never changes, also when it is renamed or moved),
@@ -200,6 +239,13 @@ a file has versions and an `eTag` (`"<version id>"`) that names the current one.
 | `POST /api/v1/drive/uploads` | `DriveUploadRequest { size, parentId?, name?, onConflict, itemId?, ifMatch? }` → 201 `DriveUploadState { id, size, received, chunkBytes, expiresAt }`: larger files in pieces; every check runs here first |
 | `PUT …/uploads/{id}/chunk?offset=`, `GET …/uploads/{id}`, `POST …/uploads/{id}/finish`, `DELETE …/uploads/{id}` | a piece (≤ 16 MB, from `received` on; a piece again is fine) · how much arrived (resume) · done → `DriveItem` · give up |
 | `GET …/items/{id}/versions`, `GET …/versions/{v}/content`, `POST …/versions/{v}/restore` | `DriveVersionList` (`number`, `size`, `eTag`, `sha256`, `createdAt`, `source` = the device, `app`) · the bytes of one · it becomes current again as a new version |
+| `GET /api/v1/drive/changes?cursor=&limit=` (1.33.0) | `DriveChangePage { cursor, hasMore, reset, changes: [{ id, removed, item }] }`: what changed in the account's own Drive since the cursor (none or `"0"`: the live tree), by change number, each item once per page; `removed` (`item: null`) = trash, deleted, moved out; `limit` ≤ 1000 (500). The cursor is an opaque string (`"4711"`, `"4711:4720"` while the newest changes are younger than 5 s: they come again); `reset: true` (`cursor: "0"`, no changes) = list again from the start. A child can come before its parent. |
+| `GET /api/v1/drive/changes/wait?cursor=&timeout=` (1.33.0) | `DriveChangesWait { changed, cursor }`: at once when there is something beyond the cursor, else `changed: false` after `timeout` seconds (≤ 90, default 55); a sync client keeps one open |
+| `GET …/items/{id}` (1.34.0) | also `webUrl`: the item in the browser (a folder in the explorer, a file on its page, a folder in the trash in the trash) |
+| `GET …/items/{id}/versions` (1.34.0) | each version also `modifiedAt` (merged saves move it), `origin` (`upload`, `app`, `webdav`, `office`, `editor`, `restore`, `copy`), `createdBy` (the person's name), `keepForever`; the bytes of a version carry `Last-Modified` = `modifiedAt` |
+| `GET …/items/{id}/shares` (1.34.0, **MatDrive's own devices only**: a guest app gets 403) | `DriveShares { webUrl, links: [DriveLink], people: [DriveSharePerson], canShare }` of an item of the account's own Drive outside the trash (404 otherwise) |
+| `POST …/items/{id}/links`, `PUT …/links/{linkId}`, `DELETE …/links/{linkId}` (1.34.0) | `DriveLinkRequest { password?, removePassword, expiresAt?, allowUpload, allowDownload, note? }` → 201 / 200 `DriveLink { id, url, hasPassword, expiresAt, allowUpload, allowDownload, note, visits, downloads, createdAt }` · PUT = the whole state (a password left out stays) · 204; 400 `allowUpload` on a file, `expiresAt` in the past, `password` < 6 |
+| `POST …/items/{id}/people`, `PUT …/people/{shareId}`, `DELETE …/people/{shareId}` (1.34.0) | `DriveShareRequest { email, role: Viewer\|Editor }` → 201 `DriveSharePerson { id, email, name, role, createdAt }` (the exact sign-in name; 404 nobody, 409 shared already, 400 the account itself; a mail when the server sends mail) · `{ role }` → 200 · 204 |
 
 Status codes: 400 a bad value (`field`: `name`, `parentId`, `offset` …), 403 another app or the Drive switched off, 404 not found (also an item of
 another account: nothing can be probed), **409** the name is taken (case-insensitive) or a folder would go into itself, **412** `If-Match` is not the

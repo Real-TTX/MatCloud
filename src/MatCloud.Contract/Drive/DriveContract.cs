@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace MatCloud.Contract.Drive;
 
 /// <summary>
-/// The Drive of MatCloud (app <see cref="CloudApps.Drive"/>, ThixDrive): the files and folders of an account. Besides a device of ThixDrive, a device of
+/// The Drive of MatCloud (app <see cref="CloudApps.Drive"/>, MatDrive): the files and folders of an account. Besides a device of MatDrive, a device of
 /// <see cref="GuestApps"/> (ThixWrite, ThixCalc, ThixShow, ThixSync, ThixPdf) may call these routes and reaches the Drive of ITS account – a grant of the server, not a rule
 /// that loosens the others: a device of ThixClip or ThixNote gets 403. When an administrator switches the Drive off, the office apps lose it too (403).
 ///
@@ -21,7 +23,7 @@ namespace MatCloud.Contract.Drive;
 /// </summary>
 public static class DriveContract
 {
-    /// <summary>The apps whose devices may use the Drive besides ThixDrive's own: the office apps and ThixPdf open and save their documents here.</summary>
+    /// <summary>The apps whose devices may use the Drive besides MatDrive's own: the office apps and ThixPdf open and save their documents here.</summary>
     public static readonly IReadOnlyList<string> GuestApps = [CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf];
 
     public const string Root = "/api/v1/drive";
@@ -65,6 +67,29 @@ public static class DriveContract
     /// <summary>POST: an older version becomes the current one again (as a new version: the history stays whole) → <see cref="DriveItem"/>.</summary>
     public static string VersionRestore(long id, long versionId) => $"{Versions(id)}/{versionId}/restore";
 
+    /// <summary>
+    /// GET: who an item of the account's own Drive is shared with and its links → <see cref="DriveShares"/> (since contract 1.34.0, MatDrive.Module 1.5.0: "Freigeben"
+    /// of MatDrive Desktop). The sharing routes are for MatDrive's own devices only: a device of <see cref="GuestApps"/> gets 403. An item in the trash or of
+    /// another account: 404.
+    /// </summary>
+    public static string Shares(long id) => $"{Item(id)}/shares";
+
+    /// <summary>POST <see cref="DriveLinkRequest"/>: a new link of an item → 201 <see cref="DriveLink"/> (400 <c>allowUpload</c> for a file, <c>expiresAt</c> in the past, <c>password</c> shorter than 6).</summary>
+    public static string Links(long id) => $"{Item(id)}/links";
+
+    /// <summary>PUT <see cref="DriveLinkRequest"/> (the whole state of the link; a password left out stays, <c>removePassword</c> takes it away) → <see cref="DriveLink"/>; DELETE → 204.</summary>
+    public static string Link(long id, long linkId) => $"{Links(id)}/{linkId}";
+
+    /// <summary>
+    /// POST <see cref="DriveShareRequest"/>: shares an item with the one account of exactly that sign-in name (mostly the e-mail address) → 201
+    /// <see cref="DriveSharePerson"/>; 404 when nobody has it, 409 when it is shared with them already, 400 for the account itself. The person gets a mail when
+    /// the server sends mail and they want it.
+    /// </summary>
+    public static string People(long id) => $"{Item(id)}/people";
+
+    /// <summary>PUT <see cref="DriveShareRoleRequest"/>: the role of a person → <see cref="DriveSharePerson"/>; DELETE → 204 (the sharing ends).</summary>
+    public static string Person(long id, long shareId) => $"{People(id)}/{shareId}";
+
     /// <summary>DELETE (only an item in the trash): gone for good with every version (204; 409 when it is not in the trash).</summary>
     public static string Delete(long id) => Item(id);
 
@@ -101,6 +126,22 @@ public static class DriveContract
     /// <summary>POST, when every byte arrived → 201 (new file) or 200 (new version) <see cref="DriveItem"/>; 409 / 412 <see cref="DriveConflict"/> as for a single request.</summary>
     public static string UploadFinish(Guid id) => $"{Upload(id)}/finish";
 
+    /// <summary>
+    /// GET ?cursor=&amp;limit= (1 … <see cref="MaxChangeLimit"/>, default <see cref="DefaultChangeLimit"/>): what changed in the account's own Drive since the
+    /// cursor → <see cref="DriveChangePage"/> (since contract 1.33.0, MatDrive.Module 1.4.0; a sync client such as MatDrive Desktop). No cursor or
+    /// <see cref="StartCursor"/>: the live tree (no trash). Then every change in the order of its number, each item at most once per page in its latest state;
+    /// <see cref="DriveChange.Removed"/>: into the trash, deleted for good, moved out of the Drive. The cursor is an opaque string: keep it as it is
+    /// (<c>"4711"</c>, also <c>"4711:4720"</c> while the newest changes are younger than a few seconds – they come again until they settled). Changes come by
+    /// number, not parents first. <see cref="DriveChangePage.Reset"/>: list from <see cref="StartCursor"/> again and remove what is no longer there.
+    /// </summary>
+    public const string Changes = Root + "/changes";
+
+    /// <summary>
+    /// GET ?cursor=&amp;timeout= (seconds, 0 … <see cref="MaxWaitSeconds"/>, default <see cref="DefaultWaitSeconds"/>): waits until there is a change beyond the
+    /// cursor → <see cref="DriveChangesWait"/> (<c>changed: false</c> after the timeout). A sync client keeps one such request open all the time.
+    /// </summary>
+    public const string ChangesWait = Changes + "/wait";
+
     /// <summary>The longest name of an item (characters).</summary>
     public const int MaxNameLength = 255;
 
@@ -124,6 +165,21 @@ public static class DriveContract
 
     /// <summary>The value of If-Match that overwrites whatever is there ("Überschreiben").</summary>
     public const string AnyVersion = "*";
+
+    /// <summary>The changes of one page of <see cref="Changes"/> when the app names no limit.</summary>
+    public const int DefaultChangeLimit = 500;
+
+    /// <summary>The most changes one page of <see cref="Changes"/> carries.</summary>
+    public const int MaxChangeLimit = 1000;
+
+    /// <summary>The seconds <see cref="ChangesWait"/> waits when the app names no timeout.</summary>
+    public const int DefaultWaitSeconds = 55;
+
+    /// <summary>The longest wait of <see cref="ChangesWait"/> (seconds).</summary>
+    public const int MaxWaitSeconds = 90;
+
+    /// <summary>The cursor of <see cref="Changes"/> that starts from the beginning (the live tree).</summary>
+    public const string StartCursor = "0";
 }
 
 public enum DriveItemKind
@@ -202,6 +258,12 @@ public sealed record DriveItem
 
     /// <summary>The folders above it, from the top (only in the answer of <see cref="DriveContract.Item"/>).</summary>
     public IReadOnlyList<DriveCrumb>? Ancestors { get; init; }
+
+    /// <summary>
+    /// The address of the item in the browser (only in the answer of <see cref="DriveContract.Item"/>, since contract 1.34.0): a folder in the explorer, a file on its
+    /// own page, a folder in the trash in the trash.
+    /// </summary>
+    public string? WebUrl { get; init; }
 }
 
 /// <summary>A folder and one page of its items (folders first, then by <see cref="DriveSort"/>).</summary>
@@ -229,8 +291,14 @@ public sealed record DriveUploadRequest(long Size, long? ParentId = null, string
 /// <summary>An upload in pieces: send the bytes from <see cref="Received"/> on, in pieces of <see cref="ChunkBytes"/>, then finish it.</summary>
 public sealed record DriveUploadState(Guid Id, long Size, long Received, int ChunkBytes, DateTimeOffset ExpiresAt);
 
-/// <summary>One version of a file. <see cref="Source"/> is the device that saved it (or "Web"), <see cref="App"/> its app ("write"; null in the browser).</summary>
-public sealed record DriveVersion(long Id, int Number, long Size, string ETag, string Sha256, DateTimeOffset CreatedAt, string? Source, string? App, bool IsCurrent);
+/// <summary>
+/// One version of a file. <see cref="Source"/> is the device that saved it (or "Web"), <see cref="App"/> its app ("write"; null in the browser). Since contract
+/// 1.34.0 also: <see cref="ModifiedAt"/> when its bytes were written last (saves merged into one version move it; <see cref="CreatedAt"/> stays the first),
+/// <see cref="Origin"/> how it came (<c>upload</c>, <c>app</c>, <c>webdav</c>, <c>office</c>, <c>editor</c>, <c>restore</c>, <c>copy</c>), <see cref="CreatedBy"/>
+/// the name of the person who saved it (somebody the file is shared with can save too), <see cref="KeepForever"/> kept for good.
+/// </summary>
+public sealed record DriveVersion(long Id, int Number, long Size, string ETag, string Sha256, DateTimeOffset CreatedAt, string? Source, string? App, bool IsCurrent,
+    DateTimeOffset? ModifiedAt = null, string? Origin = null, string? CreatedBy = null, bool KeepForever = false);
 
 public sealed record DriveVersionList(long ItemId, IReadOnlyList<DriveVersion> Versions);
 
@@ -245,3 +313,55 @@ public sealed record DriveQuota(long UsedBytes, long? QuotaBytes, long TrashByte
 /// is the file as it is now, with its ETag). An <see cref="ApiError"/> with the item.
 /// </summary>
 public sealed record DriveConflict(string Message, string? Field, DriveItem? Current);
+
+/// <summary>
+/// One change of <see cref="DriveContract.Changes"/>: the item as it is now (<see cref="Removed"/> false), or gone from the account's Drive (true: in the trash,
+/// deleted for good, moved out; <see cref="Item"/> null, written as <c>null</c>). Apply it idempotently: the same id, ETag and SHA-256 = nothing to do.
+/// </summary>
+public sealed record DriveChange(long Id, bool Removed, [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] DriveItem? Item);
+
+/// <summary>
+/// One page of <see cref="DriveContract.Changes"/>: keep <see cref="Cursor"/> for the next call and call again at once while <see cref="HasMore"/>.
+/// <see cref="Reset"/>: the cursor is too old or unknown – <see cref="Cursor"/> is <c>"0"</c>, <see cref="Changes"/> empty; list from the start and remove what
+/// is not seen again.
+/// </summary>
+public sealed record DriveChangePage(string Cursor, bool HasMore, bool Reset, IReadOnlyList<DriveChange> Changes);
+
+/// <summary>The answer of <see cref="DriveContract.ChangesWait"/>: whether there is something to fetch with <see cref="Cursor"/> (the cursor the app sent).</summary>
+public sealed record DriveChangesWait(bool Changed, string Cursor);
+
+/// <summary>The role a person gets on a shared item (and everything below a folder): look, or also change (contract 1.34.0).</summary>
+public enum DriveShareRole
+{
+    Viewer = 1,
+    Editor = 2,
+}
+
+/// <summary>
+/// The sharing of an item (<see cref="DriveContract.Shares"/>, contract 1.34.0): <see cref="WebUrl"/> the item in the browser ("Im Browser öffnen"), its
+/// <see cref="Links"/> (newest first), the <see cref="People"/> it is shared with (by name), and whether the account may change any of it (<see cref="CanShare"/>).
+/// </summary>
+public sealed record DriveShares(string WebUrl, IReadOnlyList<DriveLink> Links, IReadOnlyList<DriveSharePerson> People, bool CanShare);
+
+/// <summary>
+/// A link of an item that anybody who has it can open: <see cref="Url"/> to hand on, <see cref="HasPassword"/> (never the password itself), <see cref="ExpiresAt"/>
+/// (null = always), <see cref="AllowUpload"/> (a folder link also takes files), <see cref="AllowDownload"/> (false: it shows, but offers no download), a
+/// <see cref="Note"/>, how often it was opened and downloaded.
+/// </summary>
+public sealed record DriveLink(long Id, string Url, bool HasPassword, DateTimeOffset? ExpiresAt, bool AllowUpload, bool AllowDownload, string? Note, int Visits, int Downloads,
+    DateTimeOffset CreatedAt);
+
+/// <summary>
+/// A new link, or the whole state of a link (PUT): <see cref="Password"/> sets one (at least 6 characters; null keeps the one there is), <see cref="RemovePassword"/>
+/// takes it away; <see cref="ExpiresAt"/> null = always; <see cref="AllowUpload"/> only for a folder.
+/// </summary>
+public sealed record DriveLinkRequest(string? Password = null, bool RemovePassword = false, DateTimeOffset? ExpiresAt = null, bool AllowUpload = false, bool AllowDownload = true,
+    string? Note = null);
+
+/// <summary>A person an item is shared with: <see cref="Id"/> names the sharing (for <see cref="DriveContract.Person"/>), <see cref="Email"/> their sign-in name (mostly the address).</summary>
+public sealed record DriveSharePerson(long Id, string Email, string Name, DriveShareRole Role, DateTimeOffset CreatedAt);
+
+/// <summary>Shares an item with the account of exactly this sign-in name (mostly the e-mail address).</summary>
+public sealed record DriveShareRequest(string Email, DriveShareRole Role = DriveShareRole.Viewer);
+
+public sealed record DriveShareRoleRequest(DriveShareRole Role);

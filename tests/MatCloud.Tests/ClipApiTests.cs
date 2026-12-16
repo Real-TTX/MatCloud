@@ -37,7 +37,7 @@ public sealed class ApiTests
     {
         await using var test = await TestDatabase.CreateAsync();
         await test.AddUserAsync("anna", password: "anna-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = TempFolders.Create("matcloud-test-");
         await using var app = App(test, data);
 
         var anonymous = app.CreateClient();
@@ -93,7 +93,7 @@ public sealed class ApiTests
     {
         await using var test = await TestDatabase.CreateAsync();
         await test.AddUserAsync("anna", password: "anna-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = TempFolders.Create("matcloud-test-");
         await using var app = App(test, data);
         var handler = app.Server.CreateHandler();
         const string server = "http://localhost";
@@ -123,7 +123,7 @@ public sealed class ApiTests
     public async Task PagesNeedASignInAndTheSetupComesFirst()
     {
         await using var test = await TestDatabase.CreateAsync();
-        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = TempFolders.Create("matcloud-test-");
         await using var app = App(test, data);
         var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 

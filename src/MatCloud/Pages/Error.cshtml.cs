@@ -17,6 +17,7 @@ public sealed class ErrorModel : PageModel
         404 => "Nicht gefunden",
         403 => "Kein Zugriff",
         429 => "Zu viele Versuche",
+        507 => "Speicher voll",
         400 => "Ungültige Anfrage",
         _ => "Etwas ist schiefgegangen",
     };
@@ -26,6 +27,7 @@ public sealed class ErrorModel : PageModel
         404 => "Diese Seite oder diesen Eintrag gibt es nicht (mehr).",
         403 => "Diese Seite ist der Administration vorbehalten.",
         429 => "Bitte warte eine Minute und versuche es dann noch einmal.",
+        507 => "Dein Speicher in der MatCloud reicht dafür nicht. Lösche etwas oder bitte die Administration um mehr Speicher (Konto › Speicher).",
         400 => "Die Anfrage konnte nicht verarbeitet werden. Bitte lade die Seite neu.",
         _ => "Bitte versuche es gleich noch einmal.",
     };

@@ -55,8 +55,16 @@ builder.Services.AddSingleton<StoreSigningKeys>();
 // with the keys above). The tests replace the transport.
 builder.Services.AddSingleton<IMailTransport, SmtpMailTransport>();
 builder.Services.AddSingleton<MailSetup>();
+
+// Backups of the apps (contract 1.29.0): files in the volume, <data>/backups (MATCLOUD_BACKUP_QUOTA_GB per account).
+builder.Services.AddSingleton(new BackupStore(dataDirectory));
+
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddHostedService<MaintenanceService>();
+if (!string.Equals(Environment.GetEnvironmentVariable("MATCLOUD_MAIL_SPOOL"), "off", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<MailSpoolWorker>();
+}
 
 // The host services of the module SDK (MatCloud.Modules: accounts, app switch, device routes, signals, shell, general sync, the database of a module's
 // own DbContext, the folder of a module in the data volume), then every module's own services.
@@ -131,10 +139,21 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Error");
     options.Conventions.AllowAnonymousToPage("/Account/Login");
     options.Conventions.AllowAnonymousToPage("/Account/Setup");
+    options.Conventions.AllowAnonymousToPage("/Account/Register");
+    options.Conventions.AllowAnonymousToPage("/Account/Confirm");
+    options.Conventions.AllowAnonymousToPage("/Index");
     options.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
     foreach (var module in CloudModules.All)
     {
         module.ConfigurePages(options.Conventions);
+    }
+}).ConfigureApplicationPartManager(parts =>
+{
+    // a retired module serves nothing: its pages and partials would stand over the module of its product (the same paths)
+    var retired = CloudModules.RetiredAssemblies;
+    foreach (var part in parts.ApplicationParts.Where(p => retired.Contains(p.Name)).ToList())
+    {
+        parts.ApplicationParts.Remove(part);
     }
 }).AddMvcOptions(o =>
 {
@@ -223,6 +242,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<SetupRedirect>();
 app.UseMiddleware<ForcePasswordChange>();
+app.UseMiddleware<StorageGuard>();
 app.UseAuthorization();
 
 app.MapGet("/health", async (AppDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503)).AllowAnonymous();

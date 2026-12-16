@@ -23,7 +23,7 @@ public static partial class UserService
     public const int MaxFailedLogins = 10;
     public static readonly TimeSpan Lockout = TimeSpan.FromMinutes(5);
 
-    [GeneratedRegex("^[a-z0-9][a-z0-9._@-]{1,63}$")]
+    [GeneratedRegex("^[a-z0-9][a-z0-9._@+-]{1,63}$")]
     private static partial Regex UserNameRegex();
 
     public static string NormalizeUserName(string? userName) => (userName ?? string.Empty).Trim().ToLowerInvariant();
@@ -57,17 +57,36 @@ public static partial class UserService
         return Outcome<User>.Success(user);
     }
 
+    /// <summary>What is wrong with an e-mail address of the registration (already normalized), or null.</summary>
+    public static string? EmailProblem(string normalizedEmail)
+    {
+        if (normalizedEmail.Length == 0)
+        {
+            return "Bitte die E-Mail-Adresse eingeben.";
+        }
+
+        var at = normalizedEmail.IndexOf('@');
+        var valid = at > 0 && at == normalizedEmail.LastIndexOf('@') && normalizedEmail.IndexOf('.', at) > at + 1 && !normalizedEmail.EndsWith('.')
+                    && System.Net.Mail.MailAddress.TryCreate(normalizedEmail, out var address) && address.Address == normalizedEmail;
+        if (!valid)
+        {
+            return "Bitte eine gültige E-Mail-Adresse eingeben.";
+        }
+
+        return UserNameRegex().IsMatch(normalizedEmail) ? null : "Die E-Mail-Adresse darf höchstens 64 Zeichen haben: Buchstaben a-z, Ziffern und . _ - @ +.";
+    }
+
     /// <summary>
     /// Checks a user name and a password (browser and desktop). Ten wrong passwords in a row lock the account for five minutes. An unknown name takes as long
     /// as a wrong password and gets the same answer.
     /// </summary>
     public static async Task<Outcome<User>> SignInAsync(AppDbContext db, string userName, string password, CancellationToken ct = default)
     {
-        const string wrong = "Benutzername oder Passwort ist falsch.";
+        const string wrong = "E-Mail/Benutzername oder Passwort ist falsch.";
         var name = NormalizeUserName(userName);
         if (name.Length == 0 || string.IsNullOrEmpty(password))
         {
-            return Outcome<User>.Fail("Bitte Benutzername und Passwort eingeben.");
+            return Outcome<User>.Fail("Bitte E-Mail oder Benutzername und Passwort eingeben.");
         }
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.UserName == name, ct);
@@ -103,11 +122,26 @@ public static partial class UserService
             return Outcome<User>.Fail("Dieses Konto ist deaktiviert. Bitte an die Administration wenden.");
         }
 
+        if (user.EmailUnconfirmed)
+        {
+            return Outcome<User>.Fail(UnconfirmedMessage, "Unconfirmed");
+        }
+
         user.FailedLogins = 0;
         user.LockoutUntil = null;
         user.LastLoginDate = now;
         await db.SaveChangesAsync(ct);
         return Outcome<User>.Success(user);
+    }
+
+    /// <summary>The answer of the sign-in for an account whose e-mail address is not confirmed yet (field "Unconfirmed": the page offers a new mail).</summary>
+    public const string UnconfirmedMessage = "Bitte bestätige zuerst deine E-Mail-Adresse: Den Link findest du in der Mail, die wir dir geschickt haben.";
+
+    /// <summary>The housekeeping: accounts of the registration whose address was never confirmed go after <see cref="RegistrationService.UnconfirmedDays"/> days.</summary>
+    public static Task<int> RemoveUnconfirmedAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        var before = DateTime.UtcNow.AddDays(-RegistrationService.UnconfirmedDays);
+        return db.Users.IgnoreQueryFilters().Where(u => u.EmailUnconfirmed && u.CreateDate < before).ExecuteDeleteAsync(ct);
     }
 
     public static void RequireAdmin(Actor actor)
@@ -289,10 +323,10 @@ public static partial class UserService
 
         return UserNameRegex().IsMatch(normalizedName)
             ? null
-            : "Der Benutzername hat 2 bis 64 Zeichen: Buchstaben a-z, Ziffern und . _ - @ (am Anfang ein Buchstabe oder eine Ziffer).";
+            : "Der Benutzername hat 2 bis 64 Zeichen: Buchstaben a-z, Ziffern und . _ - @ + (am Anfang ein Buchstabe oder eine Ziffer).";
     }
 
-    private static string CleanDisplayName(string? displayName, string fallback)
+    internal static string CleanDisplayName(string? displayName, string fallback)
     {
         var name = (displayName ?? string.Empty).Trim();
         if (name.Length > 120)

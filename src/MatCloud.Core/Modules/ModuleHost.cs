@@ -26,6 +26,9 @@ public static class ModuleHost
         services.AddScoped<ICloudAccounts, HostCloudAccounts>();
         services.AddScoped<ICloudAppSwitch, HostCloudAppSwitch>();
         services.AddScoped<IGeneralSync, HostGeneralSync>();
+        services.AddScoped<ICloudStorage, HostCloudStorage>();
+        services.AddScoped<ICloudFiles>(sp => new CloudFiles.Host(sp, sp.GetRequiredService<ICloudAppSwitch>(),
+            sp.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()));
         return services;
     }
 
@@ -204,6 +207,17 @@ public static class ModuleHost
 
         private static CloudAccount? Account(User? user)
             => user is null ? null : new CloudAccount(user.Id, user.UserName, user.DisplayName, user.IsAdmin, user.IsActive);
+    }
+
+    private sealed class HostCloudStorage(AppDbContext db, BackupStore backups) : ICloudStorage
+    {
+        public async Task<CloudStorage> OfAsync(long userId, CancellationToken ct = default)
+        {
+            var storage = await StorageService.OfAsync(db, backups, userId, ct);
+            return new CloudStorage(storage.UsedBytes, storage.QuotaBytes, storage.PlanName);
+        }
+
+        public Task<string?> ProblemAsync(long userId, long bytes, CancellationToken ct = default) => StorageService.ProblemAsync(db, backups, userId, bytes, ct);
     }
 
     private sealed class HostCloudAppSwitch(AppDbContext db) : ICloudAppSwitch

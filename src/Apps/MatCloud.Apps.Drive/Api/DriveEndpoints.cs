@@ -13,7 +13,7 @@ using static MatCloud.Core.Api.DeviceEndpoints;
 namespace MatCloud.Apps.Drive.Api;
 
 /// <summary>
-/// The routes of the Drive: the device API (<see cref="DriveContract"/>; a device of ThixDrive, ThixWrite, ThixCalc or ThixShow while the Drive is on)
+/// The routes of the Drive: the device API (<see cref="DriveContract"/>; a device of MatDrive, ThixWrite, ThixCalc or ThixShow while the Drive is on)
 /// and what the pages fetch with the cookie of the browser (<c>/live/drive</c>: the long poll of the live list, downloads, uploads in pieces; 401
 /// without a session). Every route hands the request to the business layer, which checks the actor again.
 /// </summary>

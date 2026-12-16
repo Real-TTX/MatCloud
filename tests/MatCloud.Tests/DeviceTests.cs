@@ -61,6 +61,7 @@ public sealed class DeviceTests
         var poll = await DeviceLinkService.PollAsync(test.NewContext(), start.Value.PollToken, "test");
         Assert.Equal(DeviceLinkState.Approved, poll.State);
         Assert.Equal("anna", poll.Login!.Account.UserName);
+        Assert.Equal(anna.Id, poll.Login.Account.UserId);
         Assert.NotNull(await DeviceService.AuthenticateAsync(test.NewContext(), poll.Login.Token));
 
         // once: the next poll and the code are used up
@@ -151,7 +152,7 @@ public sealed class DeviceTests
     [Fact]
     public void A_hand_over_waits_in_a_file_per_app_until_it_is_used_or_expired()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N"));
+        var folder = TempFolders.Track(Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N")));
         var before = CloudHandoff.Folder;
         CloudHandoff.Folder = folder;
         try

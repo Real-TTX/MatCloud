@@ -40,6 +40,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<MailLimit> MailLimits => Set<MailLimit>();
 
+    public DbSet<StoragePlan> StoragePlans => Set<StoragePlan>();
+
+    public DbSet<SpooledMail> SpooledMails => Set<SpooledMail>();
+
     /// <summary>Who changes something outside of a request (tests, background work); a request names its person itself.</summary>
     public long? ActingUserId { get; set; }
 
@@ -58,6 +62,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.HasIndex(x => x.UserName).IsUnique().HasFilter("\"UpdateState\" <> 0");
             e.HasIndex(x => x.ExternalSubject).IsUnique().HasFilter("\"ExternalSubject\" IS NOT NULL");
             e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
+            e.HasOne(x => x.StoragePlan).WithMany().HasForeignKey(x => x.StoragePlanId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<StoragePlan>(e =>
+        {
+            e.ToTable("StoragePlan");
+            e.Property(x => x.Name).HasMaxLength(60);
+            e.HasIndex(x => x.Name).IsUnique();
+            // exactly one default plan
+            e.HasIndex(x => x.IsDefault).IsUnique().HasFilter("\"IsDefault\"");
         });
 
         b.Entity<UserSession>(e =>
@@ -106,6 +120,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.App).HasMaxLength(32);
         });
 
+        b.Entity<SpooledMail>(e =>
+        {
+            e.ToTable("SpooledMail");
+            e.HasIndex(x => new { x.State, x.NextAttemptDate });
+            e.HasIndex(x => x.UserId);
+            e.Property(x => x.Purpose).HasMaxLength(32);
+            e.Property(x => x.Recipients).HasMaxLength(4000);
+            e.Property(x => x.Subject).HasMaxLength(300);
+            e.Property(x => x.SenderName).HasMaxLength(120);
+            e.Property(x => x.LastError).HasMaxLength(500);
+        });
+
         b.Entity<SentMail>(e =>
         {
             e.ToTable("SentMail");
@@ -148,7 +174,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.Source).HasMaxLength(100);
         });
 
-        foreach (var module in CloudModules.All.OfType<IBuiltInCloudModule>())
+        // the tables of MatCloud's own modules, and those of a retired one (read only until it is deleted: the module of its product moved them)
+        foreach (var module in CloudModules.All.OfType<IBuiltInCloudModule>().Concat(CloudModules.Retired))
         {
             module.ConfigureModel(b);
         }

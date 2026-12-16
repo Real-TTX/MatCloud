@@ -15,7 +15,7 @@ public sealed class ModuleHostTests
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("Anna");
         var admin = await test.AddUserAsync("Admin", admin: true);
-        var data = Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = TempFolders.Create("matcloud-test-");
         await using var app = TestApp.Create(test, data);
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;
@@ -50,6 +50,13 @@ public sealed class ModuleHostTests
         Assert.Contains("ausgeschaltet", apps.SwitchedOffText(CloudApps.Komma), StringComparison.Ordinal);
         Assert.True((await AppService.SetEnabledAsync(test.NewContext(), new Actor(admin.Id, true), CloudApps.Komma, true)).Ok);
         AppService.Forget();
+
+        // the files of other modules (1.3): MatOffice opens Word, Excel and PowerPoint files, the Drive offers its files; a file nobody has is not there
+        var cloudFiles = services.GetRequiredService<ICloudFiles>();
+        Assert.Equal(["office.text"], (await cloudFiles.HandlersForAsync("Bericht.docx")).Select(h => h.Id));
+        Assert.Empty(await cloudFiles.HandlersForAsync("Notiz.txt"));
+        Assert.StartsWith("/Office/Open?file=", await cloudFiles.OpenUrlAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1"), "Bericht.docx"), StringComparison.Ordinal);
+        Assert.Null(await cloudFiles.InfoAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1")));
 
         // the shell around the pages
         var shell = services.GetRequiredService<IModuleShell>();

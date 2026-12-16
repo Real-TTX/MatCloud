@@ -37,7 +37,7 @@ public static class AppBrands
         [CloudApps.Clip] = new(CloudApps.Clip, "ThixClip", "Thix", "thixclip", "/img/apps/thixclip.svg", "/img/apps/thixclip-small.svg", "/img/apps/thixclip-256.png", "/img/apps/thixclip-512.png"),
         [CloudApps.Note] = new(CloudApps.Note, "ThixNote", "Thix", "thixnote", "/img/apps/thixnote.svg", "/img/apps/thixnote-small.svg", "/img/apps/thixnote-256.png", "/img/apps/thixnote-512.png"),
         [CloudApps.Calendar] = new(CloudApps.Calendar, "ThixCalendar", "Thix", "thixcalendar", "/img/apps/thixcalendar.svg", "/img/apps/thixcalendar-small.svg", "/img/apps/thixcalendar-256.png", "/img/apps/thixcalendar-512.png"),
-        [CloudApps.Drive] = new(CloudApps.Drive, "ThixDrive", "Thix", "thixdrive", "/img/apps/thixdrive.svg", "/img/apps/thixdrive-small.svg", "/img/apps/thixdrive-256.png", "/img/apps/thixdrive-512.png"),
+        [CloudApps.Drive] = new(CloudApps.Drive, "MatDrive", "Mat", "matdrive", "/img/apps/thixdrive.svg", "/img/apps/thixdrive-small.svg", "/img/apps/thixdrive-256.png", "/img/apps/thixdrive-512.png"),
         [CloudApps.Write] = new(CloudApps.Write, "ThixWrite", "Thix", "thixwrite", "/img/apps/thixwrite.svg", "/img/apps/thixwrite-small.svg", "/img/apps/thixwrite-256.png", "/img/apps/thixwrite-512.png"),
         [CloudApps.Calc] = new(CloudApps.Calc, "ThixCalc", "Thix", "thixcalc", "/img/apps/thixcalc.svg", "/img/apps/thixcalc-small.svg", "/img/apps/thixcalc-256.png", "/img/apps/thixcalc-512.png"),
         [CloudApps.Show] = new(CloudApps.Show, "ThixShow", "Thix", "thixshow", "/img/apps/thixshow.svg", "/img/apps/thixshow-small.svg", "/img/apps/thixshow-256.png", "/img/apps/thixshow-512.png"),
@@ -52,6 +52,7 @@ public static class AppBrands
         [CloudApps.Pdf] = new(CloudApps.Pdf, "ThixPdf", "Thix", "thixpdf", "/img/apps/thixpdf.svg", "/img/apps/thixpdf-small.svg", "/img/apps/thixpdf-256.png", "/img/apps/thixpdf-512.png"),
         [CloudApps.Scribe] = new(CloudApps.Scribe, "ThixScribe", "Thix", "thixscribe", "/img/apps/thixscribe.svg", "/img/apps/thixscribe-small.svg", "/img/apps/thixscribe-256.png", "/img/apps/thixscribe-512.png"),
         [CloudApps.Dock] = new(CloudApps.Dock, "ThixDock", "Thix", "thixdock", "/img/apps/thixdock.svg", "/img/apps/thixdock-small.svg", "/img/apps/thixdock-256.png", "/img/apps/thixdock-512.png"),
+        [CloudApps.Office] = new(CloudApps.Office, "MatOffice", "Mat", "matoffice", "/img/apps/matoffice.svg", "/img/apps/matoffice-small.svg", "/img/apps/matoffice-192.png", "/img/apps/matoffice-512.png"),
         [CloudApps.Komma] = new(CloudApps.Komma, "KommasKorrektus", "Kommas", "kommaskorrektus", "/img/apps/kommaskorrektus.svg", "/img/apps/kommaskorrektus-small.svg", "/img/apps/kommaskorrektus-256.png", "/img/apps/kommaskorrektus-512.png"),
         [CloudApps.Photo] = new(CloudApps.Photo, "MatPhoto", "Mat", "matphoto", "/img/apps/matphoto.svg", "/img/apps/matphoto-small.svg", "/img/apps/matphoto-256.png", "/img/apps/matphoto-512.png"),
         [CloudApps.Flash] = new(CloudApps.Flash, "ThixFlash", "Thix", "thixflash", "/img/apps/thixflash.svg", "/img/apps/thixflash-small.svg", "/img/apps/thixflash-256.png", "/img/apps/thixflash-512.png"),
@@ -63,6 +64,8 @@ public static class AppBrands
         [CloudApps.Bill] = new(CloudApps.Bill, "MatBill", "Mat", "matbill", "/img/apps/matbill.svg", "/img/apps/matbill-small.svg", "/img/apps/matbill-256.png", "/img/apps/matbill-512.png"),
         [CloudApps.Desk] = new(CloudApps.Desk, "MatDesk", "Mat", "matdesk", "/img/apps/matdesk.svg", "/img/apps/matdesk-small.svg", "/img/apps/matdesk-256.png", "/img/apps/matdesk-512.png"),
         [CloudApps.Do] = new(CloudApps.Do, "MatDo", "Mat", "matdo", "/img/apps/matdo.svg", "/img/apps/matdo-small.svg", "/img/apps/matdo-256.png", "/img/apps/matdo-512.png"),
+        [CloudApps.Git] = new(CloudApps.Git, "ThixGit", "Thix", "thixgit", "/img/apps/thixgit.svg", "/img/apps/thixgit-small.svg", "/img/apps/thixgit-256.png", "/img/apps/thixgit-512.png"),
+        [CloudApps.MatGame] = new(CloudApps.MatGame, "MatGame", "Mat", "matgame", "/img/apps/matgame.svg", "/img/apps/matgame.svg", null, null),
     };
 
     /// <summary>The brand of an app of the contract (MatCloud's own for an app it does not know).</summary>
