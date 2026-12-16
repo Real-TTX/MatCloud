@@ -115,7 +115,7 @@ public static class DeviceService
     }
 
     internal static DeviceLoginResponse Response(User user, Device device, string serverVersion)
-        => new(device.Token.ToString("D"), device.Id, new AccountInfo(user.UserName, user.DisplayName, device.Name, device.App, serverVersion));
+        => new(device.Token.ToString("D"), device.Id, new AccountInfo(user.UserName, user.DisplayName, device.Name, device.App, serverVersion, user.Id));
 
     /// <summary>The device of a bearer token, or null when the token is unknown, the device removed or the account inactive. Cached for 20 seconds.</summary>
     public static async Task<DeviceIdentity?> AuthenticateAsync(AppDbContext db, string? bearer, CancellationToken ct = default)
