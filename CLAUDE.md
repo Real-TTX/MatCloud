@@ -11,10 +11,15 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   The first is **ThixClip**: the clipboard history, searchable (also the text recognised in pictures), live in the browser – since 12.12.2026 from
   ThixClip's repository like ThixContacts (packages `ThixClip.Web` + `ThixClip.CloudModule`, `ThixClipModuleVersion`; its tables in its own schema
   `clip`; no code of it here: here only `ClipApiTests` – the device API through host and package, the module in MatCloud, an installation of before).
-  The second is **ThixNote** (`MatCloud.Apps.Note`), a module of another kind: a *web client of the general sync* (`UsesGeneralSync`): ThixNote's
-  devices keep syncing through `/api/v1/sync`, and the pages read and write the same items (list, folders, Markdown view, write, rename, delete;
-  protected notes are decrypted and encrypted only in the browser with WebCrypto, in ThixNote's format). **Feature stop since 12.12.2026: fixes of
-  faults and security only – features go into MatNote, its core product.**
+  The second is **MatNote** (app `note`) – since this branch **a module from its product** (packages `MatNote.Web` + `MatNote.CloudModule` from
+  `Real-TTX/MatNote`, `MatNoteModuleVersion`; MatNote docs/CLOUD-MODULE.md and docs/APP-API.md): MatNote's own pages under `/Note` (folders, tags, shares,
+  history, protected notes opened only in the browser), its API for apps `/api/v1/note` (ThixNote's sync), `/live/note`, its tables in its own schema
+  `matnote`. The app keeps no general sync (`SyncCollections` empty: an old ThixNote's push is refused with 403); the notes of the old module move into
+  MatNote at an account's first visit and their items are removed 90 days later; the old addresses `/Note/View?key=`, `/Note/Edit?key=` lead to the moved
+  notes. No code of it here: here only `MatNoteModuleTests`. `MatCloud.Apps.Note` (the old web client of the general sync) is switched off – out of the
+  host, `MatCloud.slnx`, the image's restore and the test build (`NoteTests`, `NoteCryptFixtureTests`) – until it is deleted. **Merged only after ThixNote
+  speaks MatNote's API (clients first).** The account itself (its pages, a module acting for it, never a device) may read and lock the items of an app whose
+  module keeps no general sync (`SyncService.Require`/`RequireRead`): that is how a module moves its app's old items.
 - The third is **ThixCalendar** – since 12.12.2026 **a module from its product** (packages `ThixCalendar.Web` + `ThixCalendar.CloudModule` from
   `Real-TTX/ThixCalendar`, version `ThixCalendarModuleVersion` in `Directory.Build.props`; the code, its tests and its stylesheet live there, never here),
   a web client of the general sync that also **syncs on the server**: for the accounts the user lets

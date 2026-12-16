@@ -113,16 +113,16 @@ public sealed class StorageTests
         var refused = await Assert.ThrowsAsync<CloudException>(() => bill.UploadBackupAsync("b.zip", new MemoryStream(new byte[600 * 1024]), CancellationToken.None, keep: 2));
         Assert.Equal((HttpStatusCode)507, refused.StatusCode);
 
-        // the general sync: a large push does not fit, a delete always does
-        var (note, _) = await TestApp.DeviceAsync(app, CloudApps.Note, "ANNA-PC");
+        // the general sync (KommasKorrektus: the note app keeps none, its notes are MatNote's module): a large push does not fit, a delete always does
+        var (sync, _) = await TestApp.DeviceAsync(app, CloudApps.Komma, "ANNA-PC");
         SyncItemDto Item(string key, string? text) => new() { Collection = "notes", Key = key, Data = text, UpdatedAt = DateTimeOffset.UtcNow.AddMinutes(-1), IsDeleted = text is null };
-        var push = await note.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("gross", new string('x', 500 * 1024))]), CloudContract.Json);
+        var push = await sync.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("gross", new string('x', 500 * 1024))]), CloudContract.Json);
         Assert.Equal((HttpStatusCode)507, push.StatusCode);
         var error = await push.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json);
         Assert.Equal("quota", error!.Field);
         Assert.Contains("Tarif Free", error.Message);
-        Assert.Equal(HttpStatusCode.OK, (await note.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("klein", "eine Zeile")]), CloudContract.Json)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await note.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("klein", null)]), CloudContract.Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await sync.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("klein", "eine Zeile")]), CloudContract.Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await sync.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("klein", null)]), CloudContract.Json)).StatusCode);
 
         // an upload in the browser under /live: 507 as JSON before any module sees it
         var browser = await BrowserAsync(app, "anna", "anna-password");

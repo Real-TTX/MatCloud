@@ -8,7 +8,6 @@
   <Folder Name="/src/Apps/">
     <Project Path="src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj" />
     <Project Path="src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj" />
-    <Project Path="src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MatCloud.Tests/MatCloud.Tests.csproj" />

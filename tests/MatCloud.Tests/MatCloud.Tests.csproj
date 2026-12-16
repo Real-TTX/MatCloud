@@ -30,6 +30,13 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- the tests of the switched-off MatCloud.Apps.Note (the module "note" is MatNote's now: MatNote's own tests and tests/MatCloud.Tests/MatNoteModuleTests.cs);
+       they go with the old module at step 6 of MatDesign docs/PRODUCT-MODULES.md -->
+  <ItemGroup>
+    <Compile Remove="NoteTests.cs;NoteCryptFixtureTests.cs" />
+    <None Include="NoteTests.cs;NoteCryptFixtureTests.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\MatCloud\MatCloud.csproj" />
   </ItemGroup>

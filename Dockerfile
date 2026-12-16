@@ -19,7 +19,6 @@ COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
 COPY ["src/MatCloud.Modules/MatCloud.Modules.csproj", "src/MatCloud.Modules/"]
 COPY ["src/Apps/MatCloud.Apps.Do/MatCloud.Apps.Do.csproj", "src/Apps/MatCloud.Apps.Do/"]
 COPY ["src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj", "src/Apps/MatCloud.Apps.Drive/"]
-COPY ["src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj", "src/Apps/MatCloud.Apps.Note/"]
 COPY ["src/MatCloud/MatCloud.csproj", "src/MatCloud/"]
 # The domain packages (MatDo.Domain …) and the modules of the products (ThixCalendar.CloudModule …) come from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
 RUN --mount=type=secret,id=nuget_auth_token,required=false \

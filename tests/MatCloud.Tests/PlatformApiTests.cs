@@ -19,8 +19,8 @@ public sealed class PlatformApiTests
         await using var test = await TestDatabase.CreateAsync();
         await test.AddUserAsync("anna", password: "anna-password");
         await using var app = TestApp.Create(test);
-        var (pc, _) = await TestApp.DeviceAsync(app, CloudApps.Note, "PC");
-        var (mac, _) = await TestApp.DeviceAsync(app, CloudApps.Note, "Mac");
+        var (pc, _) = await TestApp.DeviceAsync(app, CloudApps.Komma, "PC");
+        var (mac, _) = await TestApp.DeviceAsync(app, CloudApps.Komma, "Mac");
 
         var waiting = mac.GetFromJsonAsync<WaitResult>($"{SyncContract.Wait}?since=0&timeout=20", CloudContract.Json);
         var item = new SyncItemDto { Collection = "notes", Key = Guid.NewGuid().ToString(), Data = "{\"path\":\"Einkauf.md\"}", UpdatedAt = DateTimeOffset.UtcNow };
@@ -37,7 +37,7 @@ public sealed class PlatformApiTests
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
         Assert.Equal("items[0].collection", (await bad.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Field);
 
-        // a ThixNote device is no ThixClip device, and ThixClip has no general sync
+        // a device of KommasKorrektus (an app of the general sync) is no ThixClip device, and ThixClip has no general sync
         Assert.Equal(HttpStatusCode.Forbidden, (await pc.GetAsync(ClipContract.Changes)).StatusCode);
         var (clip, _) = await TestApp.DeviceAsync(app, CloudApps.Clip, "PC");
         Assert.Equal(HttpStatusCode.Forbidden, (await clip.GetAsync(SyncContract.Changes)).StatusCode);

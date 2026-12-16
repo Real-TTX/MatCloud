@@ -24,7 +24,6 @@
     <ProjectReference Include="..\MatCloud.Core\MatCloud.Core.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Do\MatCloud.Apps.Do.csproj" />
     <ProjectReference Include="..\Apps\MatCloud.Apps.Drive\MatCloud.Apps.Drive.csproj" />
-    <ProjectReference Include="..\Apps\MatCloud.Apps.Note\MatCloud.Apps.Note.csproj" />
   </ItemGroup>
 
   <!--
@@ -38,6 +37,8 @@
     <PackageReference Include="ThixCalendar.CloudModule" Version="$(ThixCalendarModuleVersion)" />
     <!-- ThixClip (ThixClip src/ThixClip.Web + src/ThixClip.CloudModule): the module Clip, its tables in its own schema "clip" -->
     <PackageReference Include="ThixClip.CloudModule" Version="$(ThixClipModuleVersion)" />
+    <!-- MatNote (MatNote src/MatNote.Web + src/MatNote.CloudModule): the module "note", MatNote's own pages, business layer, API for apps and tables (schema "matnote") -->
+    <PackageReference Include="MatNote.CloudModule" Version="$(MatNoteModuleVersion)" />
     <!-- MatDrive (MatDrive src/MatDrive.Web + src/MatDrive.CloudModule): the module Drive, its tables in its own schema "matdrive"; MatCloud.Apps.Drive is retired (Modules.cs) -->
     <PackageReference Include="MatDrive.CloudModule" Version="$(MatDriveModuleVersion)" />
     <!-- MatOffice (MatOffice src/MatOffice.Web + src/MatOffice.CloudModule): the module office, no tables; its editor pages are EditorPages -->

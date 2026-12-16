@@ -55,7 +55,7 @@
   -->
   <PropertyGroup>
     <MatDoDomainVersion>1.2.0</MatDoDomainVersion>
-    <ThixNoteDomainVersion>1.0.0</ThixNoteDomainVersion>
+    <ThixNoteDomainVersion>1.1.0</ThixNoteDomainVersion>
   </PropertyGroup>
 
   <!--
@@ -78,6 +78,8 @@
     <ThixCalendarModuleVersion>1.2.0</ThixCalendarModuleVersion>
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
     <ThixClipModuleVersion>1.1.0</ThixClipModuleVersion>
+    <!-- MatNote (Real-TTX/MatNote): MatNote.Web + MatNote.CloudModule, tag MatNote.Module/v<version>; the module "note" (MatCloud.Apps.Note is switched off) -->
+    <MatNoteModuleVersion>1.5.0</MatNoteModuleVersion>
     <!-- MatDrive (Real-TTX/MatDrive): MatDrive.Web + MatDrive.CloudModule, tag MatDrive.Module/v<version>; its tables in its own schema "matdrive" -->
     <MatDriveModuleVersion>1.6.0</MatDriveModuleVersion>
     <!-- MatOffice (MatOffice src/MatOffice.Web + src/MatOffice.CloudModule): the module office – its editors open the Drive's files (docs/OFFICE-IN-MATCLOUD.md) -->

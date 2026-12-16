@@ -362,10 +362,11 @@ public sealed partial class ModuleRuleTests
     [Fact]
     public void A_module_with_an_API_of_its_own_keeps_only_its_SyncCollections_in_the_general_sync()
     {
-        // ThixClip: an API of its own, no collections; ThixNote: a web client of the general sync; an app without a module: everything
+        // ThixClip and MatNote: an API of their own, no collections; ThixContacts: a web client of the general sync; an app without a module: everything
         Assert.False(CloudModules.UsesGeneralSync(CloudApps.Clip));
         Assert.False(CloudModules.KeepsInGeneralSync(CloudApps.Clip, "clips"));
-        Assert.True(CloudModules.KeepsInGeneralSync(CloudApps.Note, "notes"));
+        Assert.False(CloudModules.KeepsInGeneralSync(CloudApps.Note, "notes"));
+        Assert.True(CloudModules.KeepsInGeneralSync(CloudApps.Contacts, "contacts"));
         Assert.True(CloudModules.UsesGeneralSync(CloudApps.Komma));
         Assert.True(CloudModules.KeepsInGeneralSync(CloudApps.Komma, "anything"));
         Assert.All(CloudModules.All, m => Assert.True(m.UsesGeneralSync || m.SyncCollections.Count == 0 || CloudModules.UsesGeneralSync(m.AppId)));
