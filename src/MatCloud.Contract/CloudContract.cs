@@ -162,6 +162,9 @@ public static class CloudApps
     /// <summary>MatOffice in MatCloud (the module <c>office</c> from MatOffice's repository, docs/OFFICE-IN-MATCLOUD.md): the editors for texts, tables, presentations and databases that open the files of the Drive in the browser (MatCloud.Modules' file handlers); no device app, nothing in the general sync. Not <see cref="Write"/>, <see cref="Calc"/> or <see cref="Show"/>: those stay the desktop apps' device ids.</summary>
     public const string Office = "office";
 
+    /// <summary>MatGame (the Mat games on a server, games.matcloud.info): signs its players in with their MatCloud account – its server starts the sign-in in the browser, reads <see cref="AccountInfo"/> (<see cref="AccountInfo.UserId"/> links the player) and signs the device out at once; nothing in the general sync, no data of the account.</summary>
+    public const string MatGame = "matgame";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -197,6 +200,7 @@ public static class CloudApps
         new(MatBillServer, "MatBill (Server)", "Die MatBill-Instanz deines Unternehmens: Rechnungen per Mail und Sicherungen"),
         new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
+        new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
