@@ -6,7 +6,7 @@ namespace MatCloud.Core.Web;
 
 /// <summary>
 /// A web app manifest per app module (<c>/Note/manifest.webmanifest</c>): installed from its pages, the app is an app of its own on the phone or the
-/// desktop – "ThixNote" with its icon, opening at <c>/Note</c>. MatCloud keeps its manifest for everything else (<c>/manifest.webmanifest</c>).
+/// desktop – "MatNote" with its icon, opening at <c>/Note</c>. MatCloud keeps its manifest for everything else (<c>/manifest.webmanifest</c>).
 /// </summary>
 public static class AppManifests
 {

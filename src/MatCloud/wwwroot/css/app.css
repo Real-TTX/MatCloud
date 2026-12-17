@@ -7,15 +7,15 @@
 [data-app="matcloud"] { --mat-app-accent: #0369a1; }
 
 /* The pages of an app module wear the colour of their app (AppBrands, <html data-app>), the colour of its icon (Matthix.Apps docs/ICONS.md):
-   ThixClip fuchsia (white text 4.7:1), ThixCalendar and ThixNote the darker fill of their icon colour, because the icon colour itself carries
-   white text below 4.5:1 (ThixCalendar #EA580C 3.6:1 -> #AE410C 5.9:1, ThixNote #CA8A04 2.9:1 -> #8C5F08 5.6:1), ThixTunnel indigo (7.9:1).
+   ThixClip fuchsia (white text 4.7:1), ThixCalendar the darker fill of its icon colour, because the icon colour itself carries white text
+   below 4.5:1 (#EA580C 3.6:1 -> #AE410C 5.9:1), MatNote orange (MatNote's own accent #C34F00, white text 4.7:1), ThixTunnel indigo (7.9:1).
    The other Thix apps for their cards. */
 [data-app="thixclip"] { --mat-app-accent: #c026d3; }
 [data-app="thixcalendar"] { --mat-app-accent: #ae410c; }
 [data-app="matlauncher"] { --mat-app-accent: #2f6fed; }
 [data-app="thixtunnel"] { --mat-app-accent: #4338ca; }
 [data-app="thixfred"] { --mat-app-accent: #5b33f0; }
-[data-app="thixnote"] { --mat-app-accent: #8c5f08; }
+[data-app="matnote"] { --mat-app-accent: #c34f00; }
 /* MatDrive (the module Drive) teal, white text 5.5:1; the office apps their own colours: ThixWrite 6.4:1, ThixCalc 5.3:1, ThixShow 5.2:1. */
 [data-app="matdrive"] { --mat-app-accent: #0f766e; }
 [data-app="thixwrite"] { --mat-app-accent: #185abd; }

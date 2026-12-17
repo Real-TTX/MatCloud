@@ -5,17 +5,17 @@ using Microsoft.AspNetCore.Html;
 namespace MatCloud.Core.Web;
 
 /// <summary>
-/// How an app looks in MatCloud: its name, its logo and its colour (<see cref="DataApp"/> picks the accent in app.css: <c>[data-app="thixnote"]</c>).
+/// How an app looks in MatCloud: its name, its logo and its colour (<see cref="DataApp"/> picks the accent in app.css: <c>[data-app="matnote"]</c>).
 /// MatCloud itself is a brand too. The pages of an app module (<c>/Clip</c>, <c>/Note</c>) wear the brand of their app: logo and name above the menu,
 /// the accent, the title of the tab, the favicon and a manifest of their own, so that the app can be installed on its own (<c>/Note/manifest.webmanifest</c>).
 /// </summary>
-/// <param name="Prefix">The first part of the word mark ("Thix" of "ThixNote"); the rest is drawn in the accent.</param>
+/// <param name="Prefix">The first part of the word mark ("Mat" of "MatNote"); the rest is drawn in the accent.</param>
 /// <param name="Logo">The app icon in full detail (36 px and up).</param>
 /// <param name="Favicon">The app icon for 16 to 32 px.</param>
 /// <param name="Icon256">A PNG for the manifest, null for MatCloud (it has its own manifest).</param>
 public sealed record AppBrand(string AppId, string Name, string Prefix, string DataApp, string Logo, string Favicon, string? Icon256, string? Icon512)
 {
-    /// <summary>The rest of the word mark ("Note" of "ThixNote").</summary>
+    /// <summary>The rest of the word mark ("Note" of "MatNote").</summary>
     public string Suffix => Name[Prefix.Length..];
 
     /// <summary>The address of the app's pages, or "/" for MatCloud.</summary>
@@ -35,7 +35,7 @@ public static class AppBrands
     private static readonly Dictionary<string, AppBrand> Apps = new(StringComparer.Ordinal)
     {
         [CloudApps.Clip] = new(CloudApps.Clip, "ThixClip", "Thix", "thixclip", "/img/apps/thixclip.svg", "/img/apps/thixclip-small.svg", "/img/apps/thixclip-256.png", "/img/apps/thixclip-512.png"),
-        [CloudApps.Note] = new(CloudApps.Note, "ThixNote", "Thix", "thixnote", "/img/apps/thixnote.svg", "/img/apps/thixnote-small.svg", "/img/apps/thixnote-256.png", "/img/apps/thixnote-512.png"),
+        [CloudApps.Note] = new(CloudApps.Note, "MatNote", "Mat", "matnote", "/img/apps/matnote.svg", "/img/apps/matnote-small.svg", "/img/apps/matnote-256.png", "/img/apps/matnote-512.png"),
         [CloudApps.Calendar] = new(CloudApps.Calendar, "ThixCalendar", "Thix", "thixcalendar", "/img/apps/thixcalendar.svg", "/img/apps/thixcalendar-small.svg", "/img/apps/thixcalendar-256.png", "/img/apps/thixcalendar-512.png"),
         [CloudApps.Drive] = new(CloudApps.Drive, "MatDrive", "Mat", "matdrive", "/img/apps/thixdrive.svg", "/img/apps/thixdrive-small.svg", "/img/apps/thixdrive-256.png", "/img/apps/thixdrive-512.png"),
         [CloudApps.Write] = new(CloudApps.Write, "ThixWrite", "Thix", "thixwrite", "/img/apps/thixwrite.svg", "/img/apps/thixwrite-small.svg", "/img/apps/thixwrite-256.png", "/img/apps/thixwrite-512.png"),

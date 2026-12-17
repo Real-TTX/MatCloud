@@ -168,7 +168,7 @@ public static class CloudApps
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
-        new(Note, "ThixNote", "Notizen auf allen Geräten"),
+        new(Note, "MatNote", "Deine Notizen von MatNote – im Browser und in MatNote Desktop"),
         new(Calendar, "ThixCalendar", "Kalender und Termine auf allen Geräten und im Browser"),
         new(Drive, "MatDrive", "Deine Dateien und Dokumente – im Browser und in ThixWrite, ThixCalc und ThixShow"),
         new(Write, "ThixWrite", "Textverarbeitung: Dokumente in der Ablage öffnen und speichern"),
@@ -207,7 +207,7 @@ public static class CloudApps
 
     public static bool IsKnown(string? id) => Find(id) is not null;
 
-    /// <summary>The name of an app for people ("ThixNote"), or the id itself when it is unknown.</summary>
+    /// <summary>The name of an app for people ("MatNote"), or the id itself when it is unknown.</summary>
     public static string NameOf(string? id) => Find(id)?.Name ?? id ?? string.Empty;
 }
 
