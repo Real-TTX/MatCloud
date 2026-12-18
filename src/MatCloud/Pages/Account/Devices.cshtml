@@ -14,7 +14,7 @@
     @if (Model.Items.Count == 0)
     {
         <partial name="_MatEmpty" model="@(new EmptyStateModel("monitor", Model.Toolbar.Total == 0 ? "Noch kein Gerät" : "Nichts gefunden",
-            Model.Toolbar.Total == 0 ? "Öffne in einer Thix-App (ThixClip, ThixNote …) die Einstellungen unter „Cloud“ und verbinde sie mit der Adresse dieser MatCloud." : "Kein Gerät passt zur Suche oder zum Filter.",
+            Model.Toolbar.Total == 0 ? "Öffne in einer App (ThixClip, MatNote …) die Einstellungen unter „Cloud“ und verbinde sie mit der Adresse dieser MatCloud." : "Kein Gerät passt zur Suche oder zum Filter.",
             false, null, null, Model.Toolbar.UrlReset()))" />
     }
     else

@@ -51,7 +51,7 @@ public sealed class DeviceTests
         // the person types the code in small letters without the dash
         var found = await DeviceLinkService.FindAsync(test.NewContext(), start.Value.Code.Replace("-", string.Empty).ToLowerInvariant());
         Assert.True(found.Ok);
-        Assert.Equal("ThixNote", found.Value!.AppName);
+        Assert.Equal("MatNote", found.Value!.AppName);
         Assert.Equal("ANNA-PC", found.Value.DeviceName);
 
         var approved = await DeviceLinkService.ApproveAsync(test.NewContext(), new Actor(anna.Id, false), start.Value.Code);

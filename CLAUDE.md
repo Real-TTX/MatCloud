@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What MatCloud is
 
-**The cloud of the Thix apps** (the desktop apps for Windows and macOS: ThixClip, ThixNote, ThixCalendar, ThixWrite, ThixCalc, ThixShow, ThixTunnel, MatLauncher, ThixFred, ThixSpace, ThixSync, MatGate, ThixPdf, ThixScribe, ThixDock, KommasKorrektus, MatPhoto, ThixFlash, ThixCleaner, ThixSense, ThixBar, ThixGlide, MatPaper, MatBill, MatDesk, MatDo, ThixGit). Every app signs its
+**The cloud of the Thix apps** (the desktop apps for Windows and macOS: ThixClip, MatNote Desktop (until 1.1 ThixNote), ThixCalendar, ThixWrite, ThixCalc, ThixShow, ThixTunnel, MatLauncher, ThixFred, ThixSpace, ThixSync, MatGate, ThixPdf, ThixScribe, ThixDock, KommasKorrektus, MatPhoto, ThixFlash, ThixCleaner, ThixSense, ThixBar, ThixGlide, MatPaper, MatBill, MatDesk, MatDo, ThixGit). Every app signs its
 devices in here and keeps its data the same on every PC and Mac of an account. Two kinds of apps:
 
 - **Apps with a module** (`src/Apps/*`, an `ICloudModule`): their own tables, their own API for their devices and their own pages in the browser.
@@ -126,7 +126,7 @@ plain JavaScript, Docker-first.
 ```
 src/MatCloud.Contract       THE contract with the apps (copied into them, no dependencies): CloudContract (protocol 1, header X-MatCloud-Protocol, routes of
                             the sign-in and the account, JSON options), CloudApps (the known app ids: clip, note, calendar, drive, write, calc, show, tunnel,
-                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do, matbill, matpaper, office, git, matgame – contract 1.36.0 (matgame: MatGame signs its players in with the sign-in in the browser and signs the device out at once, AccountInfo.UserId, 1.36.0; git: ThixGit, the Git client, 1.35.0; matbill and matpaper: the web apps on a server, MatPlatform MatCloudConnection, platform `server`, 1.30.0; office: MatOffice's module, no device app, 1.31.0); photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
+                            launcher, fred, contacts, mail, space, sync, gate, pdf, scribe, dock, komma, photo, flash, clean, sense, bar, glide, paper, bill, desk, do, matbill, matpaper, office, git, matgame – contract 1.37.0 (matgame: MatGame signs its players in with the sign-in in the browser and signs the device out at once, AccountInfo.UserId, 1.36.0; git: ThixGit, the Git client, 1.35.0; matbill and matpaper: the web apps on a server, MatPlatform MatCloudConnection, platform `server`, 1.30.0; office: MatOffice's module, no device app, 1.31.0); photo, paper, bill, desk, do and gate are named MatPhoto, MatPaper, MatBill, MatDesk, MatDo and MatGate, launcher is MatLauncher, note is MatNote since 1.37.0), Devices.cs (password sign-in, sign-in in the browser: DeviceLinkRequest/Start/PollResponse, AccountInfo), Sync.cs
                             (the general sync: SyncContract, SyncItemDto, SyncChangeSet, SyncPushRequest/Result), Clip/ (ClipContract, ClipDto ..., ClearRange),
                             Drive/ (DriveContract: routes, limits, GuestApps; DriveItem, DriveListing, DriveConflict ...; 1.33.0: the feed Changes/ChangesWait,
                             DriveChangePage, DriveChange, DriveChangesWait, served by MatDrive.Module 1.4.0; 1.34.0: sharing Shares/Links/People
@@ -280,12 +280,12 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   a change the apps copy it again. A new app id goes into `CloudApps` first.
 - **UI rules (MatUi):** the controls are MatUi's Razor helpers (package `MatUi`: `<mat-field>`, `<mat-buttons>`, `<mat-table>`, `<mat-tabs>`, `_MatToolbar`,
   `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml.Icon`, `UiDates`); toolbar above lists, actions below, left-aligned, positive to negative, delete with a gap; tabs for areas of one item; colours
-  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, ThixNote `#8c5f08`, MatDrive `#0f766e`, ThixWrite
+  only from the tokens (`app.css` sets only the accents: MatCloud `#0369a1`, ThixClip `#c026d3`, MatNote `#c34f00`, MatDrive `#0f766e`, ThixWrite
   `#185abd`, ThixCalc `#107c41`, ThixShow `#c43e1c`, ThixContacts `#8764b8`, ThixMail `#0f6cbd`, MatDo `#d03d33`; MatDo's palette of project and label colours is data, one class each: `mc-do-color--*`); icons of the sprite (MatCloud's
   own, for example the marks of the editor, in `wwwroot/img/app-icons.svg`); one `h1`; 390 px without sideways scrolling; texts German. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12).
 - **Every app looks like itself:** the pages of a module (`/Clip`, `/Note`) wear the brand of their app (`AppBrands`): logo and word mark above the
-  menu with "MatCloud" below it, `<html data-app="thixnote">` (the accent), the tab title "Seite · ThixNote", favicon and manifest. The logos are
-  copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `ThixNote/assets`, `ThixOffice/branding/thix{write,calc,show}` …); a new app
+  menu with "MatCloud" below it, `<html data-app="matnote">` (the accent), the tab title "Seite · MatNote", favicon and manifest. The logos are
+  copies from the apps (`wwwroot/img/apps`, from `ThixClip/branding`, `MatNoteDesktop/assets` (MatNote's logo, the files `matnote*` since 16.12.2026), `ThixOffice/branding/thix{write,calc,show}` …); a new app
   gets its entry in `AppBrands` and its logo there. The logo of MatDrive (still the files `thixdrive.svg`, `-small.svg`, the PNGs: the addresses stay) is drawn here.
 - Edit text files with the editor tools (Windows PowerShell 5.1 `Get-Content`/`Set-Content` double-encode umlauts).
 

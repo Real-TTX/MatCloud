@@ -172,11 +172,11 @@ in `ModuleRuleTests`).
 ## The look of the app
 
 The pages under `Home` wear the brand of their app, not MatCloud's (`MatCloud.Core/Web/AppBrands.cs`): the app's logo and word mark above the menu
-("Thix**Note**", "MatCloud" small below it, a link back to the overview), its logo and name in the switcher, `<html data-app="thixnote">` – so buttons,
-the current menu item and links take the app's accent (`app.css`, `[data-app="thixnote"] { --mat-app-accent: … }`) –, "Notizen · ThixNote" as the title
+("Mat**Note**", "MatCloud" small below it, a link back to the overview), its logo and name in the switcher, `<html data-app="matnote">` – so buttons,
+the current menu item and links take the app's accent (`app.css`, `[data-app="matnote"] { --mat-app-accent: … }`) –, "Notizen · MatNote" as the title
 of the tab, its favicon, and `Home/manifest.webmanifest` (`AppManifests`), so that the app can be installed on its own (it opens at `/Note`). A module
 taken in adds its app to `AppBrands`, copies its logos from the app's repository to `src/MatCloud/wwwroot/img/apps` and sets its accent in `app.css`
-(white text on it at least 4.5:1; ThixNote's icon colour `#CA8A04` reaches 2.9:1, so the web uses its darker fill `#8C5F08`). That is the host's part,
+(white text on it at least 4.5:1; ThixCalendar's icon colour `#EA580C` reaches 3.6:1, so the web uses its darker fill `#AE410C`). That is the host's part,
 not module code.
 
 ## Moving an app from the general sync to a module
