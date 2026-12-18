@@ -11,7 +11,7 @@ namespace MatCloud.Contract;
 /// A device belongs to ONE app (<see cref="DeviceLoginRequest.App"/>): its token reads and writes only the data of that app. Apps with a module in
 /// MatCloud (ThixClip: <see cref="Clip.ClipContract"/>) have routes of their own; every other app keeps its data in the general sync
 /// (<see cref="SyncContract"/>). The one exception is granted by a module, explicitly: the Drive lets the office apps in
-/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixSync or ThixPdf reaches the Drive of its account).
+/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixSync or ThixPdf and a MatNote server reach the Drive of their account).
 /// </summary>
 public static class CloudContract
 {
@@ -159,6 +159,9 @@ public static class CloudApps
     /// <summary>MatPaper as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail (documents to the tax advisor) and backups of its database and files; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Paper"/>).</summary>
     public const string MatPaperServer = "matpaper";
 
+    /// <summary>MatNote as a web app (an instance on a server, MatNote docs/DRIVE.md): keeps the notes of a person as files in the Drive of their account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync. Its own id: MatNote Desktop and the notes in the cloud (<see cref="Note"/>) do not reach the Drive.</summary>
+    public const string MatNoteServer = "matnote";
+
     /// <summary>MatOffice in MatCloud (the module <c>office</c> from MatOffice's repository, docs/OFFICE-IN-MATCLOUD.md): the editors for texts, tables, presentations and databases that open the files of the Drive in the browser (MatCloud.Modules' file handlers); no device app, nothing in the general sync. Not <see cref="Write"/>, <see cref="Calc"/> or <see cref="Show"/>: those stay the desktop apps' device ids.</summary>
     public const string Office = "office";
 
@@ -199,6 +202,7 @@ public static class CloudApps
         new(Git, "ThixGit", "Git-Client: Repositories, Profile und Konten (ohne Token) auf allen Geräten"),
         new(MatBillServer, "MatBill (Server)", "Die MatBill-Instanz deines Unternehmens: Rechnungen per Mail und Sicherungen"),
         new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
+        new(MatNoteServer, "MatNote (Server)", "Ein eigener MatNote-Server: legt deine Notizen als Dateien in deine Ablage"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
     ];

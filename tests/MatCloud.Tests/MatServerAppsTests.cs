@@ -12,12 +12,14 @@ public sealed class MatServerAppsTests
     [Theory]
     [InlineData("matbill", "MatBill (Server)")]
     [InlineData("matpaper", "MatPaper (Server)")]
+    [InlineData("matnote", "MatNote (Server)")]
     public void The_web_apps_have_ids_of_their_own(string id, string name)
     {
         Assert.True(CloudApps.IsKnown(id));
         Assert.Equal(name, CloudApps.NameOf(id));
         Assert.NotEqual(CloudApps.Bill, CloudApps.MatBillServer);
         Assert.NotEqual(CloudApps.Paper, CloudApps.MatPaperServer);
+        Assert.NotEqual(CloudApps.Note, CloudApps.MatNoteServer);
     }
 
     [Fact]
