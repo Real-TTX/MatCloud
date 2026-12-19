@@ -85,7 +85,7 @@
     <!-- MatOffice (MatOffice src/MatOffice.Web + src/MatOffice.CloudModule): the module office – its editors open the Drive's files (docs/OFFICE-IN-MATCLOUD.md) -->
     <MatOfficeModuleVersion>1.2.0</MatOfficeModuleVersion>
     <!-- TapSale (Real-TTX/TapSale): TapSale.Web + TapSale.CloudModule (with TapSale.Domain), tag TapSale.Module/v<version>; its tables in its own schema "tapsale" -->
-    <TapSaleModuleVersion>1.2.0</TapSaleModuleVersion>
+    <TapSaleModuleVersion>1.3.0</TapSaleModuleVersion>
   </PropertyGroup>
 
 </Project>
