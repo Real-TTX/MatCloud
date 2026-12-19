@@ -16,7 +16,7 @@ devices in here and keeps its data the same on every PC and Mac of an account. T
   history, protected notes opened only in the browser), its API for apps `/api/v1/note` (ThixNote's sync), `/live/note`, its tables in its own schema
   `matnote`. The app keeps no general sync (`SyncCollections` empty: an old ThixNote's push is refused with 403); the notes of the old module move into
   MatNote at an account's first visit and their items are removed 90 days later; the old addresses `/Note/View?key=`, `/Note/Edit?key=` lead to the moved
-  notes. No code of it here: here only `MatNoteModuleTests`. `MatCloud.Apps.Note` (the old web client of the general sync) is switched off – out of the
+  notes. Since 1.9.0 a person can have their notes as `.md` files on the Drive of the account, both ways (*Verbindungen* in MatNote's menu; `ICloudDrives`, MatNote docs/DRIVE.md). No code of it here: here only `MatNoteModuleTests`. `MatCloud.Apps.Note` (the old web client of the general sync) is switched off – out of the
   host, `MatCloud.slnx`, the image's restore and the test build (`NoteTests`, `NoteCryptFixtureTests`) – until it is deleted. **Merged only after ThixNote
   speaks MatNote's API (clients first).** The account itself (its pages, a module acting for it, never a device) may read and lock the items of an app whose
   module keeps no general sync (`SyncService.Require`/`RequireRead`): that is how a module moves its app's old items.

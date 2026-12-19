@@ -55,6 +55,14 @@ public sealed class ModuleHostTests
         var cloudFiles = services.GetRequiredService<ICloudFiles>();
         Assert.Equal(["office.text"], (await cloudFiles.HandlersForAsync("Bericht.docx")).Select(h => h.Id));
         Assert.Empty(await cloudFiles.HandlersForAsync("Notiz.txt"));
+        Assert.Equal(["note.markdown"], (await cloudFiles.HandlersForAsync("Notiz.md")).Select(h => h.Id));
+
+        // the own drive of an account for another module (1.7): only for the apps the Drive names, only for an account there is
+        var drives = services.GetRequiredService<ICloudDrives>();
+        Assert.Null(await drives.OpenAsync(anna.Id, CloudApps.Komma));
+        Assert.Null(await drives.OpenAsync(anna.Id + 1000, CloudApps.Note));
+        var own = (await drives.OpenAsync(anna.Id, CloudApps.Note))!;
+        Assert.Empty((await own.ListAsync(null))!);
         Assert.StartsWith("/Office/Open?file=", await cloudFiles.OpenUrlAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1"), "Bericht.docx"), StringComparison.Ordinal);
         Assert.Null(await cloudFiles.InfoAsync(new Actor(anna.Id, false), new CloudFileRef(CloudApps.Drive, "1")));
 
