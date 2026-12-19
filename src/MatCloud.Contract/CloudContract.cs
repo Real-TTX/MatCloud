@@ -11,7 +11,7 @@ namespace MatCloud.Contract;
 /// A device belongs to ONE app (<see cref="DeviceLoginRequest.App"/>): its token reads and writes only the data of that app. Apps with a module in
 /// MatCloud (ThixClip: <see cref="Clip.ClipContract"/>) have routes of their own; every other app keeps its data in the general sync
 /// (<see cref="SyncContract"/>). The one exception is granted by a module, explicitly: the Drive lets the office apps in
-/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixSync or ThixPdf and a MatNote server reach the Drive of their account).
+/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixSync, ThixPdf or ThixShred and a MatNote server reach the Drive of their account).
 /// </summary>
 public static class CloudContract
 {
@@ -171,6 +171,9 @@ public static class CloudApps
     /// <summary>TapSale (the till for clubs and events, for Windows, macOS, iPhone, iPad and the browser): its sale lists with products, sales, shifts and the people a list is shared with, in the module <c>tapsale</c> of its product (TapSale docs/APP-API.md, <c>/api/v1/tapsale</c>); nothing in the general sync.</summary>
     public const string TapSale = "tapsale";
 
+    /// <summary>ThixShred (erases hard disks and SSDs, for Windows and macOS): puts the certificates of the erased disks as PDFs into the Drive of its account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync.</summary>
+    public const string Shred = "shred";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -209,6 +212,7 @@ public static class CloudApps
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
         new(TapSale, "TapSale", "Die Kasse für Vereine und Veranstaltungen: Verkaufslisten, Verkäufe und Schichten auf allen Geräten, mit anderen geteilt"),
+        new(Shred, "ThixShred", "Festplatten sicher löschen: legt die Löschzertifikate als PDF in deine Ablage"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
