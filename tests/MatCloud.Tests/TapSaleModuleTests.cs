@@ -13,7 +13,7 @@ namespace MatCloud.Tests;
 /// </summary>
 public sealed class TapSaleModuleTests
 {
-    private static readonly string[] Pages = ["/TapSale/Sale", "/TapSale/Sale/Shift", "/TapSale/History", "/TapSale/Reports", "/TapSale/Lists", "/TapSale/Help"];
+    private static readonly string[] Pages = ["/TapSale/Sale", "/TapSale/Sale/Shift", "/TapSale/History", "/TapSale/Reports", "/TapSale/Lists", "/TapSale/Tse", "/TapSale/Help"];
 
     [DbFact]
     public async Task The_till_lives_under_TapSale_in_MatClouds_shell()
@@ -52,6 +52,7 @@ public sealed class TapSaleModuleTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await app.CreateClient().GetAsync("/api/v1/tapsale/me")).StatusCode);
         var me = await anna.GetFromJsonAsync<JsonElement>("/api/v1/tapsale/me");
         Assert.Equal("matcloud", me.GetProperty("server").GetString());
+        Assert.Contains(me.GetProperty("features").EnumerateArray(), word => word.GetString() == "tse"); // its page is /TapSale/Tse
 
         var (list, product, version, sale) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         Assert.Equal(HttpStatusCode.Created, (await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Sommerfest", currency = "CHF", receiptHeader = "Musikverein" })).StatusCode);
