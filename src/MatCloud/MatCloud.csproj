@@ -43,6 +43,8 @@
     <PackageReference Include="MatDrive.CloudModule" Version="$(MatDriveModuleVersion)" />
     <!-- MatOffice (MatOffice src/MatOffice.Web + src/MatOffice.CloudModule): the module office, no tables; its editor pages are EditorPages -->
     <PackageReference Include="MatOffice.CloudModule" Version="$(MatOfficeModuleVersion)" />
+    <!-- TapSale (TapSale src/TapSale.Web + src/TapSale.CloudModule): the module tapsale – the till, its own API for the apps, its tables in its own schema "tapsale" -->
+    <PackageReference Include="TapSale.CloudModule" Version="$(TapSaleModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>
