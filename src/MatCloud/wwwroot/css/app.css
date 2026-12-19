@@ -66,6 +66,8 @@
 [data-app="matgame"] { --mat-app-accent: #6d28d9; }
 /* TapSale green (white text 5.0:1). */
 [data-app="tapsale"] { --mat-app-accent: #167d6d; }
+/* ThixShred rust red (white text 5.8:1). */
+[data-app="thixshred"] { --mat-app-accent: #b0401a; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
