@@ -105,7 +105,9 @@ public sealed class TestDatabase : IAsyncDisposable
         services.AddLogging();
         services.AddHttpContextAccessor();
         services.AddDbContext<AppDbContext>(o => AppDatabase.Use(o, ConnectionString));
-        services.AddModuleHost(ConnectionString, TempFolders.Create("matcloud-test-"));
+        var data = TempFolders.Create("matcloud-test-");
+        services.AddSingleton(new BackupStore(data));   // ICloudStorage counts the backups too (TapSale asks it for the room of a picture)
+        services.AddModuleHost(ConnectionString, data);
         foreach (var module in MatCloud.Core.Modules.CloudModules.All)
         {
             module.AddServices(services);
