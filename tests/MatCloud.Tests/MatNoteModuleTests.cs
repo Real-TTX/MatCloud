@@ -71,6 +71,59 @@ public sealed class MatNoteModuleTests
         Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
     }
 
+    /// <summary>MatNote docs/DRIVE.md step 5: the notes as files on the Drive of the same account – one module works in the other's data through the host only.</summary>
+    [DbFact]
+    public async Task The_notes_are_files_on_the_Drive_of_the_account()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.AddUserAsync("anna", password: "anna-password");
+        await using var app = TestApp.Create(test);
+        var browser = await SignInAsync(app);
+        var protocol = CloudContract.ProtocolVersion.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var (notes, _) = await TestApp.DeviceAsync(app, CloudApps.Note, "ANNA-PC");
+        notes.DefaultRequestHeaders.Remove(CloudContract.ProtocolHeader);
+        notes.DefaultRequestHeaders.Add(CloudContract.ProtocolHeader, protocol);
+        var (drive, _) = await TestApp.DeviceAsync(app, CloudApps.Drive, "ANNA-PC");
+        drive.DefaultRequestHeaders.Remove(CloudContract.ProtocolHeader);
+        drive.DefaultRequestHeaders.Add(CloudContract.ProtocolHeader, protocol);
+        Assert.Equal(HttpStatusCode.Created, (await notes.PostAsJsonAsync("/api/v1/note/notes", new { title = "Ton", type = "markdown", content = "Freundlich." })).StatusCode);
+
+        // the device of the notes gets nothing of the Drive by it
+        Assert.Equal(HttpStatusCode.Forbidden, (await notes.GetAsync("/api/v1/drive/items")).StatusCode);
+
+        var page = await browser.GetStringAsync("/Note/Connections");
+        Assert.Contains("name=\"DrivePath\"", page);
+        Assert.DoesNotContain("name=\"Server\"", page);
+        var token = Regex.Match(page, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var start = await browser.PostAsync("/Note/Connections?handler=Setup", new FormUrlEncodedContent([new("DrivePath", "Notizen"), new("NoteFolder", ""), new("Convert", "false"), new("__RequestVerificationToken", token)]));
+        Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
+
+        var folder = await ItemAsync("/api/v1/drive/items", "Notizen");
+        var file = await ItemAsync("/api/v1/drive/items?parentId=" + folder.GetProperty("id").GetInt64(), "Ton.md");
+        var id = file.GetProperty("id").GetInt64();
+        Assert.Equal("Freundlich.", await drive.GetStringAsync($"/api/v1/drive/items/{id}/content"));
+
+        // at the file "In MatNote öffnen" leads through the host's token to the note
+        var open = await browser.GetAsync($"/Drive/drive/open/{id}");
+        Assert.StartsWith("/Note/File?file=", open.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Matches("^/Note/Notes/View\\?id=\\d+$", (await browser.GetAsync(open.Headers.Location)).Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync("/Note/File?file=forged")).StatusCode);
+
+        async Task<JsonElement> ItemAsync(string list, string name)
+        {
+            for (var until = DateTime.UtcNow.AddSeconds(30); ; await Task.Delay(200))
+            {
+                var items = (await drive.GetFromJsonAsync<JsonElement>(list)).GetProperty("items").EnumerateArray().Where(i => i.GetProperty("name").GetString() == name).ToList();
+                if (items.Count == 1)
+                {
+                    return items[0];
+                }
+
+                Assert.True(DateTime.UtcNow < until, $"{name} never came");
+            }
+        }
+    }
+
     private static Task OldItemAsync(TestDatabase test, long userId, string collection, string key, string json)
         => test.ExecuteAsync($"""
             INSERT INTO "SyncItem" ("UserId", "App", "Collection", "Key", "Data", "Size", "ClientUpdateDate", "Source", "Revision", "UpdateState", "CreateDate", "UpdateDate")
