@@ -118,6 +118,20 @@ public interface ICloudModule
     ICloudFileSource? FileSource(IServiceProvider services) => null;
 
     /// <summary>
+    /// The grant of a module that keeps the files of the accounts (the Drive) to the MODULES of other apps: the apps whose module may work in the own drive of an
+    /// account without the person in the browser (<see cref="ICloudDrives"/>; the notes as files). It says nothing about devices: those of the app get in only
+    /// through <see cref="GuestApps"/>. Empty by default. Since 1.7.
+    /// </summary>
+    IReadOnlyList<string> DriveApps => [];
+
+    /// <summary>
+    /// The own drive of <paramref name="account"/> for the module of <paramref name="app"/> (one of <see cref="DriveApps"/>), made on a scope's
+    /// <paramref name="services"/>; null (the default): the module keeps no drives. The host calls it, never another module, after it asked the switches of both apps
+    /// and the account. Since 1.7.
+    /// </summary>
+    ICloudDrive? DriveOf(IServiceProvider services, CloudAccount account, string app) => null;
+
+    /// <summary>
     /// The <c>DbContext</c> types the module brings (registered by it in <see cref="AddServices"/>, on the connection of
     /// <see cref="IModuleDatabase"/>). Each keeps its tables in a schema of its own with its own migration history in that schema
     /// (<c>MigrationsHistoryTable("__EFMigrationsHistory", "&lt;schema&gt;")</c>, never <c>public</c>); its migrations are made in the module's

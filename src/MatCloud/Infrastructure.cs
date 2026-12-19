@@ -201,13 +201,14 @@ public sealed class ForcePasswordChange(RequestDelegate next)
 
 /// <summary>
 /// Headers every response carries: no inline script or style (the toolkit needs none), nothing from another site, no guessing of types.
+/// A page may hold only frames of MatCloud itself, and only MatCloud frames its pages: MatNote shows the open note beside its list, the Drive a PDF in its preview.
 /// <c>MAT_FRAME_ANCESTORS</c> (MatPlatform) replaces <c>frame-ancestors</c> when Mattiverse shows MatCloud in its window.
 /// </summary>
 public sealed class SecurityHeaders(RequestDelegate next)
 {
     private const string Policy =
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
-        "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
     /// <summary>
     /// The policy of the pages a module names as an editor (<c>ICloudModule.EditorPages</c>, MatOffice's editors): a document carries its fonts, colours and the
@@ -215,14 +216,14 @@ public sealed class SecurityHeaders(RequestDelegate next)
     /// </summary>
     public const string EditorPolicy =
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
-        "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
     public Task InvokeAsync(HttpContext context)
     {
         var headers = context.Response.Headers;
         headers["Content-Security-Policy"] = CloudModules.IsEditorPage(context.Request.Path.Value) ? EditorPolicy : Policy;
         headers["X-Content-Type-Options"] = "nosniff";
-        headers["X-Frame-Options"] = "DENY";
+        headers["X-Frame-Options"] = "SAMEORIGIN";
         headers["Referrer-Policy"] = "same-origin";
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), clipboard-write=(self)";
         return next(context);
