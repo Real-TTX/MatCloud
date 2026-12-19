@@ -49,6 +49,14 @@ public sealed class MatNoteModuleTests
             Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path}: {(int)page.StatusCode}");
         }
 
+        // the open note beside the list is a frame of the same site: allowed for MatCloud's own pages, for no other
+        var split = await browser.GetAsync("/Note/Notes?layout=split");
+        Assert.Contains("name=\"note-pane\"", await split.Content.ReadAsStringAsync());
+        var policy = string.Join(' ', split.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("frame-src 'self';", policy);
+        Assert.Contains("frame-ancestors 'self'", policy);
+        Assert.Equal(["SAMEORIGIN"], (await browser.GetAsync("/Note/Notes/Pane?embed=1")).Headers.GetValues("X-Frame-Options"));
+
         // the old address of a note leads to the moved note
         var moved = (await browser.GetAsync("/Note/View?key=0b9c7d1e-0000-4000-8000-000000000001")).Headers.Location?.OriginalString;
         Assert.Matches("^/Note/Notes/View\\?id=\\d+$", moved);
