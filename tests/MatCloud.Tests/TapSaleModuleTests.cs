@@ -54,7 +54,7 @@ public sealed class TapSaleModuleTests
         Assert.Equal("matcloud", me.GetProperty("server").GetString());
 
         var (list, product, version, sale) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        Assert.Equal(HttpStatusCode.Created, (await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Sommerfest" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Sommerfest", currency = "CHF" })).StatusCode);
         Assert.True((await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}/products/{product}",
             new { id = product, versionId = version, name = "Cola", priceCents = 250, kind = "product", color = "#167D6D", icon = "drink", sortOrder = 10, isActive = true })).IsSuccessStatusCode);
 
@@ -66,6 +66,7 @@ public sealed class TapSaleModuleTests
         Assert.True(shared.StatusCode == HttpStatusCode.Created, await shared.Content.ReadAsStringAsync());
         var his = Assert.Single(await ListsAsync(ben));
         Assert.Equal("seller", his.GetProperty("role").GetString());
+        Assert.Equal("CHF", his.GetProperty("currency").GetString());
 
         // he sells, she sees it; a seller does not change the prices
         Assert.Equal("accepted", (await SellAsync(ben, sale, list, product, version)).GetProperty("state").GetString());
