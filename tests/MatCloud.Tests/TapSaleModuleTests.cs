@@ -54,9 +54,9 @@ public sealed class TapSaleModuleTests
         Assert.Equal("matcloud", me.GetProperty("server").GetString());
 
         var (list, product, version, sale) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        Assert.Equal(HttpStatusCode.Created, (await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Sommerfest", currency = "CHF" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Sommerfest", currency = "CHF", receiptHeader = "Musikverein" })).StatusCode);
         Assert.True((await anna.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}/products/{product}",
-            new { id = product, versionId = version, name = "Cola", priceCents = 250, kind = "product", color = "#167D6D", icon = "drink", sortOrder = 10, isActive = true })).IsSuccessStatusCode);
+            new { id = product, versionId = version, name = "Cola", priceCents = 250, taxRate = 810, barcode = "4006381333931", kind = "product", color = "#167D6D", icon = "drink", sortOrder = 10, isActive = true })).IsSuccessStatusCode);
 
         // nobody else's before it is shared
         Assert.Empty(await ListsAsync(ben));
@@ -67,6 +67,8 @@ public sealed class TapSaleModuleTests
         var his = Assert.Single(await ListsAsync(ben));
         Assert.Equal("seller", his.GetProperty("role").GetString());
         Assert.Equal("CHF", his.GetProperty("currency").GetString());
+        Assert.Equal("Musikverein", his.GetProperty("receiptHeader").GetString());
+        Assert.Equal("4006381333931", Assert.Single(his.GetProperty("products").EnumerateArray()).GetProperty("barcode").GetString());
 
         // he sells, she sees it; a seller does not change the prices
         Assert.Equal("accepted", (await SellAsync(ben, sale, list, product, version)).GetProperty("state").GetString());
@@ -74,6 +76,7 @@ public sealed class TapSaleModuleTests
         var feed = await anna.GetFromJsonAsync<JsonElement>($"/api/v1/tapsale/lists/{list}/feed?after=0");
         var seen = Assert.Single(feed.GetProperty("sales").EnumerateArray());
         Assert.Equal(500, seen.GetProperty("totalCents").GetInt64());
+        Assert.Equal(810, seen.GetProperty("lines")[0].GetProperty("taxRate").GetInt32());
         Assert.Equal(sale, seen.GetProperty("id").GetGuid());
         Assert.Equal(HttpStatusCode.Forbidden, (await ben.PutAsJsonAsync($"/api/v1/tapsale/lists/{list}", new { name = "Bens Fest" })).StatusCode);
 
