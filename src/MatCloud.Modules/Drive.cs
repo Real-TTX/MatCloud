@@ -1,6 +1,6 @@
 namespace MatCloud.Modules;
 
-// The Drive of an account for the work of another module (since 1.7, MatNote docs/DRIVE.md step 5): folders, files, moving, the trash and the feed of changes, also
+// The Drive of an account for the work of another module (since 1.7): folders, files, moving, the trash and the feed of changes, also
 // without the person in the browser. ICloudFiles is the other way to a file: one file the person opens, only in their browser. Here a module keeps something of the
 // person as files in their own drive (the notes) because the person switched that on. The offering module names the apps it lets in (ICloudModule.DriveApps); the host
 // joins the two and asks the switches, the account and its space; no module references another.
