@@ -4,8 +4,8 @@
      offline.js shows "Offline"), any other page shows the offline page with a button to try again (it also tries by itself).
    - The previews of pictures are kept (they never change); a full picture that was opened is kept too.
    - The long polls (/live/...), the API of the devices (/api), every change (POST) and the sign-in are never touched.
-   - Signing out clears the copies (pwa.js sends "mc-clear"). */
-const VERSION = 'matcloud-v6';
+   - Signing out clears the copies, also those of a module's own worker (pwa.js sends "mc-clear"). */
+const VERSION = 'matcloud-v7';
 const PAGES = 'mc-pages';
 const IMAGES = 'mc-images';
 const SHELL = [
@@ -24,16 +24,18 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
-// an older version of the shell goes (the copies of pages and pictures stay: they are the person's until the sign-out)
+// an older version of the shell goes – only MatCloud's own: the copies of pages and pictures, and what a module's own worker keeps (TapSale's till starts
+// without a network from its cache), stay; they are the person's until the sign-out
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== PAGES && k !== IMAGES).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('matcloud-') && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
 self.addEventListener('message', event => {
   if (event.data === 'mc-clear') {
-    event.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(IMAGES)]));
+    // everything but the shell belongs to the person, also the caches of the modules
+    event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => !k.startsWith('matcloud-')).map(k => caches.delete(k)))));
   }
 });
 

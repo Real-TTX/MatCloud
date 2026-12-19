@@ -35,6 +35,10 @@ writes a second implementation of a product.
   hard-linked, never copied; once per account) and "delete my data" still clears them; its pages, its API and its worker are gone (Program removes its
   application part). `DriveModuleTests`: an installation of before moves in and the apps see no difference. Deleting the project and its tables is a later
   step.
+- **TapSale comes from TapSale** (19.12.2026): `src/TapSale.Web` + `src/TapSale.CloudModule`, taken by `TapSaleModuleVersion`, a module from its first day:
+  tables in the schema `tapsale`, the API of its desktop and iOS apps under `/api/v1/tapsale`. **A module may bring a service worker of its own** for its pages
+  (scope `/<Home>/`): its caches are named after the module, MatCloud's worker deletes only its own older shell (`matcloud-*`), and the sign-out clears the
+  caches of all of them.
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 

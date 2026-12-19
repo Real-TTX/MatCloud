@@ -197,6 +197,10 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             Word, Excel and PowerPoint files through the file handlers (docs/OFFICE-IN-MATCLOUD.md) to read, edit and save back (If-Match, conflict choice, read-only
                             with "Als Kopie bearbeiten" when something would be lost) and makes new ones ("Neu" in the Drive); /Office = its start page (1.2.0: new files from a blank page or a template into My Drive, the office files used last, search, filter per app; over ICloudFiles.FilesAsync/HomeAsync of SDK 1.6), /Office/Open (EditorPages), /live/office/files;
                             no tables, no data of its own; the brand MatOffice (AppBrands, accent #205a8e)
+(package) TapSale.CloudModule + TapSale.Web  the module TapSale, the till, from TapSale's repository (TapSaleModuleVersion, nothing of it here): the pages
+                            /TapSale, /live/tapsale, the app API /api/v1/tapsale (TapSale docs/APP-API.md), sale lists shared between accounts, its own
+                            TapSaleDb in the schema "tapsale", the pictures in <data>/tapsale; its own service worker (/TapSale/sw.js) starts the till
+                            without a network – MatCloud's sw.js touches only caches named matcloud-* until the sign-out (TapSaleModuleTests)
 (package) ThixClip.CloudModule + ThixClip.Web  the module ThixClip, from ThixClip's repository (ThixClipModuleVersion, nothing of it here): the
                             pages /Clip, the device API /api/v1/clip, /live/clip, its own ClipDb in the schema "clip" (migrated after MatCloud's)
 src/Apps/MatCloud.Apps.Note (Razor class library) the module ThixNote, no tables: NoteModule (UsesGeneralSync); Business/NoteService (the notes on the
