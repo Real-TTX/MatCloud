@@ -168,6 +168,9 @@ public static class CloudApps
     /// <summary>MatGame (the Mat games on a server, games.matcloud.info): signs its players in with their MatCloud account – its server starts the sign-in in the browser, reads <see cref="AccountInfo"/> (<see cref="AccountInfo.UserId"/> links the player) and signs the device out at once; nothing in the general sync, no data of the account.</summary>
     public const string MatGame = "matgame";
 
+    /// <summary>TapSale (the till for clubs and events, for Windows, macOS, iPhone, iPad and the browser): its sale lists with products, sales, shifts and the people a list is shared with, in the module <c>tapsale</c> of its product (TapSale docs/APP-API.md, <c>/api/v1/tapsale</c>); nothing in the general sync.</summary>
+    public const string TapSale = "tapsale";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -205,6 +208,7 @@ public static class CloudApps
         new(MatNoteServer, "MatNote (Server)", "Ein eigener MatNote-Server: legt deine Notizen als Dateien in deine Ablage"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
+        new(TapSale, "TapSale", "Die Kasse für Vereine und Veranstaltungen: Verkaufslisten, Verkäufe und Schichten auf allen Geräten, mit anderen geteilt"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
