@@ -174,6 +174,9 @@ public static class CloudApps
     /// <summary>ThixShred (erases hard disks and SSDs, for Windows and macOS): puts the certificates of the erased disks as PDFs into the Drive of its account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync.</summary>
     public const string Shred = "shred";
 
+    /// <summary>MatTalk Desktop optionally syncs encrypted voice profiles across devices of the same account. Audio and transcripts remain outside the general sync.</summary>
+    public const string Talk = "talk";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -213,6 +216,7 @@ public static class CloudApps
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
         new(TapSale, "TapSale", "Die Kasse für Vereine und Veranstaltungen: Verkaufslisten, Verkäufe und Schichten auf allen Geräten, mit anderen geteilt"),
         new(Shred, "ThixShred", "Festplatten sicher löschen: legt die Löschzertifikate als PDF in deine Ablage"),
+        new(Talk, "MatTalk", "Verschlüsselte Stimmprofile auf Wunsch zwischen deinen Computern abgleichen"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
