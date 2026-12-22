@@ -150,6 +150,9 @@ public static class CloudApps
     /// <summary>MatDo (tasks for Windows and macOS, the desktop sister of MatDo): its projects, labels, tasks, settings and libraries in the general sync; never a password or a token. Collections of the app: <c>projects</c>, <c>labels</c>, <c>tasks</c>, <c>settings</c> and <c>libraries</c>; the cloud never looks into their data.</summary>
     public const string Do = "do";
 
+    /// <summary>MatBiz (the business software – quotes, orders, invoices, stock – for Windows and macOS, the desktop sister of MatBiz): signs its devices in and finds its server through them; in the general sync only the list of its connections to MatBiz servers, never a key or a password.</summary>
+    public const string Biz = "biz";
+
     /// <summary>ThixGit (Git client, an alternative to GitKraken): its repositories (name, remote, group, the folder per computer), profiles (Git identities) and hosting accounts – never a token – in the general sync.</summary>
     public const string Git = "git";
 
@@ -158,6 +161,9 @@ public static class CloudApps
 
     /// <summary>MatPaper as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail (documents to the tax advisor) and backups of its database and files; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Paper"/>).</summary>
     public const string MatPaperServer = "matpaper";
+
+    /// <summary>MatBiz as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): mail to customers and backups of its database; nothing in the general sync. Its own id, so its backups never mix with those of the desktop app (<see cref="Biz"/>).</summary>
+    public const string MatBizServer = "matbiz";
 
     /// <summary>MatNote as a web app (an instance on a server, MatNote docs/DRIVE.md): keeps the notes of a person as files in the Drive of their account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync. Its own id: MatNote Desktop and the notes in the cloud (<see cref="Note"/>) do not reach the Drive.</summary>
     public const string MatNoteServer = "matnote";
@@ -205,9 +211,11 @@ public static class CloudApps
         new(Bill, "MatBill", "Rechnungen, Angebote und Ausgaben: Bibliotheken und die Dateien der Cloud-Bibliotheken auf allen Geräten"),
         new(Desk, "MatDesk", "Fernwartung: Server-Konten (ohne Token), gespeicherte Verbindungen und Gruppen auf allen Geräten"),
         new(Do, "MatDo", "Aufgaben: Listen, Projekte, Labels und Aufgaben auf allen Geräten"),
+        new(Biz, "MatBiz", "Warenwirtschaft: Verbindungen zu deinen MatBiz-Servern auf allen Geräten"),
         new(Git, "ThixGit", "Git-Client: Repositories, Profile und Konten (ohne Token) auf allen Geräten"),
         new(MatBillServer, "MatBill (Server)", "Die MatBill-Instanz deines Unternehmens: Rechnungen per Mail und Sicherungen"),
         new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
+        new(MatBizServer, "MatBiz (Server)", "Die MatBiz-Instanz deines Unternehmens: Belege per Mail und Sicherungen"),
         new(MatNoteServer, "MatNote (Server)", "Ein eigener MatNote-Server: legt deine Notizen als Dateien in deine Ablage"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
