@@ -64,6 +64,10 @@ public static class AppBrands
         [CloudApps.Bill] = new(CloudApps.Bill, "MatBill", "Mat", "matbill", "/img/apps/matbill.svg", "/img/apps/matbill-small.svg", "/img/apps/matbill-256.png", "/img/apps/matbill-512.png"),
         [CloudApps.Desk] = new(CloudApps.Desk, "MatDesk", "Mat", "matdesk", "/img/apps/matdesk.svg", "/img/apps/matdesk-small.svg", "/img/apps/matdesk-256.png", "/img/apps/matdesk-512.png"),
         [CloudApps.Do] = new(CloudApps.Do, "MatDo", "Mat", "matdo", "/img/apps/matdo.svg", "/img/apps/matdo-small.svg", "/img/apps/matdo-256.png", "/img/apps/matdo-512.png"),
+        [CloudApps.Biz] = new(CloudApps.Biz, "MatBiz", "Mat", "matbiz", "/img/apps/matbiz.svg", "/img/apps/matbiz-small.svg", "/img/apps/matbiz-256.png", "/img/apps/matbiz-512.png"),
+
+        // the MatBiz of a company on its server: the tile "Geräte" of the overview shows the logo of every app of a computer, a server too
+        [CloudApps.MatBizServer] = new(CloudApps.MatBizServer, "MatBiz", "Mat", "matbiz", "/img/apps/matbiz.svg", "/img/apps/matbiz-small.svg", "/img/apps/matbiz-256.png", "/img/apps/matbiz-512.png"),
         [CloudApps.Git] = new(CloudApps.Git, "ThixGit", "Thix", "thixgit", "/img/apps/thixgit.svg", "/img/apps/thixgit-small.svg", "/img/apps/thixgit-256.png", "/img/apps/thixgit-512.png"),
         [CloudApps.Shred] = new(CloudApps.Shred, "ThixShred", "Thix", "thixshred", "/img/apps/thixshred.svg", "/img/apps/thixshred-small.svg", "/img/apps/thixshred-256.png", "/img/apps/thixshred-512.png"),
         [CloudApps.MatGame] = new(CloudApps.MatGame, "MatGame", "Mat", "matgame", "/img/apps/matgame.svg", "/img/apps/matgame.svg", null, null),
