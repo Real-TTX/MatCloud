@@ -194,7 +194,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
                             MatDesign and taken by raising MatUiVersion
   MatPlatform/              copy of MatDesign's MatPlatform 2.4.0 (never edit here)
 (package) MatOffice.CloudModule + MatOffice.Web  the module office from MatOffice (MatOfficeModuleVersion, nothing of it here): its editors open the Drive's
-                            Word, Excel and PowerPoint files through the file handlers (docs/OFFICE-IN-MATCLOUD.md) to read, edit and save back (If-Match, conflict choice, read-only
+                            Word, Excel, PowerPoint and Access files through the file handlers (docs/OFFICE-IN-MATCLOUD.md) to read, edit and save back (If-Match, conflict choice, read-only
                             with "Als Kopie bearbeiten" when something would be lost) and makes new ones ("Neu" in the Drive); /Office = its start page (1.2.0: new files from a blank page or a template into My Drive, the office files used last, search, filter per app; over ICloudFiles.FilesAsync/HomeAsync of SDK 1.6), /Office/Open (EditorPages), /live/office/files;
                             no tables, no data of its own; the brand MatOffice (AppBrands, accent #205a8e)
 (package) TapSale.CloudModule + TapSale.Web  the module TapSale, the till, from TapSale's repository (TapSaleModuleVersion, nothing of it here): the pages
