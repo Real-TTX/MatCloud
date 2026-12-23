@@ -69,13 +69,13 @@ public sealed class DriveUnitTests
     }
 
     [Fact]
-    public void The_grant_lets_exactly_the_office_apps_ThixSync_ThixPdf_ThixShred_and_a_MatNote_server_into_the_Drive_and_nowhere_else()
+    public void The_grant_lets_exactly_the_office_apps_ThixSync_ThixPdf_ThixShred_ThixData_and_a_MatNote_server_into_the_Drive_and_nowhere_else()
     {
-        Assert.Equal([CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf, CloudApps.MatNoteServer, CloudApps.Shred], DriveContract.GuestApps);
+        Assert.Equal([CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf, CloudApps.MatNoteServer, CloudApps.Shred, CloudApps.Data], DriveContract.GuestApps);
         foreach (var app in CloudApps.All.Select(a => a.Id))
         {
             var device = CloudModules.DeviceActor(1, false, 2, "PC", app);
-            Assert.Equal(app is CloudApps.Drive or CloudApps.Write or CloudApps.Calc or CloudApps.Show or CloudApps.Sync or CloudApps.Pdf or CloudApps.MatNoteServer or CloudApps.Shred, device.MayUse(CloudApps.Drive));
+            Assert.Equal(app is CloudApps.Drive or CloudApps.Write or CloudApps.Calc or CloudApps.Show or CloudApps.Sync or CloudApps.Pdf or CloudApps.MatNoteServer or CloudApps.Shred or CloudApps.Data, device.MayUse(CloudApps.Drive));
             Assert.Equal(app == CloudApps.Clip, device.MayUse(CloudApps.Clip));
             Assert.Equal(app == CloudApps.Note, device.MayUse(CloudApps.Note));
         }
@@ -107,7 +107,7 @@ public sealed class DriveUnitTests
     [Fact]
     public void Every_new_app_has_its_brand()
     {
-        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk, CloudApps.Do, CloudApps.Biz, CloudApps.MatBizServer, CloudApps.Git, CloudApps.Shred, CloudApps.MatGame, CloudApps.TapSale })
+        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk, CloudApps.Do, CloudApps.Biz, CloudApps.MatBizServer, CloudApps.Git, CloudApps.Shred, CloudApps.Data, CloudApps.MatGame, CloudApps.TapSale })
         {
             var brand = AppBrands.Of(app);
             Assert.False(brand.IsCloud);

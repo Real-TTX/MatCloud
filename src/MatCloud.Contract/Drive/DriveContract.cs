@@ -24,7 +24,7 @@ namespace MatCloud.Contract.Drive;
 public static class DriveContract
 {
     /// <summary>The apps whose devices may use the Drive besides MatDrive's own: the office apps and ThixPdf open and save their documents here, a MatNote server keeps notes as files, ThixShred puts its certificates here.</summary>
-    public static readonly IReadOnlyList<string> GuestApps = [CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf, CloudApps.MatNoteServer, CloudApps.Shred];
+    public static readonly IReadOnlyList<string> GuestApps = [CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Sync, CloudApps.Pdf, CloudApps.MatNoteServer, CloudApps.Shred, CloudApps.Data];
 
     public const string Root = "/api/v1/drive";
 
