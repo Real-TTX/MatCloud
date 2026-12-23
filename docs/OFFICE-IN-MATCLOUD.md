@@ -216,7 +216,7 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 
 ### Phase 4 as built (24.12.2026, on dev)
 
-- **Access files** (accdb, mdb) open in MatOffice's Base from the Drive and are saved into the same file: MatOffice.Module 1.3.0 with ThixData.Engine 1.1.0
+- **Access files** (accdb, mdb) open in MatOffice's Base from the Drive and are saved into the same file: MatOffice.Module 1.3.1 with ThixData.Engine 1.1.0
   (`DataSession.ApplyRows`), handler `office.database` ("Datenbanken", "Neue Datenbank"), the filter "Datenbanken" and "Leere Datenbank" on `/Office`.
 - **No working copy per session** (the plan above): the content carries which table, field, query and row of the file it is (`source`). A save reads the file again, compares,
   writes only the differences with If-Match and reads the result back; nothing is kept on the server between two saves (MatOffice docs/EDITORS.md, "Access files").
