@@ -1,6 +1,6 @@
 # Office in MatCloud, and files from the Drive opened in their app
 
-Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (MatCloud.Modules 1.3.0) and phase 2 (view from the Drive) are live since 13.12.2026; phase 3 (edit, save, new files, shared drives) is live since 13.12.2026; phase 4 (Access databases) is built on `dev` since 24.12.2026, not live (section 5).
+Status: **agreed by the owner 13.12.2026 (D1–D7 as proposed).** Phase 1 (MatCloud.Modules 1.3.0) and phase 2 (view from the Drive) are live since 13.12.2026; phase 3 (edit, save, new files, shared drives) is live since 13.12.2026; phase 4 (Access databases) is live since 24.12.2026 (MatCloud 0.1.230, section 5).
 
 The owner (13.12.2026): the office apps go into MatCloud; a file opened in the Drive opens in its cloud app (pptx, xlsx, sqlite …);
 later a local Drive installation connects a NAS and shares that connection with MatCloud, so the NAS at home is reachable through MatCloud.
@@ -214,7 +214,7 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 | --- | --- | --- | --- |
 | ![](images/office-p3-conflict.png) | ![](images/office-p3-readonly-dark.png) | ![](images/office-p3-new.png) | ![](images/office-p3-phone.png) |
 
-### Phase 4 as built (24.12.2026, on dev)
+### Phase 4 as built (live since 24.12.2026)
 
 - **Access files** (accdb, mdb) open in MatOffice's Base from the Drive and are saved into the same file: MatOffice.Module 1.3.1 with ThixData.Engine 1.1.0
   (`DataSession.ApplyRows`), handler `office.database` ("Datenbanken", "Neue Datenbank"), the filter "Datenbanken" and "Leere Datenbank" on `/Office`.
@@ -224,7 +224,7 @@ changes, pptx with media are `lossy`. Tests: a round trip of a corpus (ThixOffic
 - **Conflict:** the new state or a copy; an Access file is never overwritten with another version. A copy is made from the file itself; only when its rows changed meanwhile is
   it a new file, and then it says what it lacks.
 - **Limits:** 60 MB per file, 200,000 records, Access 97 read only, no password-protected files. **Not built:** SQLite files (triggers, SQLite's own SQL).
-- **ThixData** (desktop) signs in as the app `data` (contract 1.43.0), a guest of the Drive (MatDrive.Module 1.10.3): opens and saves databases in the Drive like ThixWrite.
+- **ThixData** (desktop) signs in as the app `data` (contract 1.43.0, on `main` 1.44.0), a guest of the Drive (MatDrive.Module 1.10.3): opens and saves databases in the Drive like ThixWrite.
   Release it only after a MatCloud with 1.43.0 is live: an older one does not know the app.
 
 ### The start page /Office (15.12.2026)
