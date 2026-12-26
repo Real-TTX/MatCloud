@@ -54,6 +54,8 @@ to other apps (below).
   lets a guest device through only while the module's app is on (switching the Drive off stops ThixWrite there too, 403), and the business layer asks
   `Actor.MayUse(CloudApps.Drive)`, which honours the grant (`DriveAccess.RequireAsync`, the first line of every function). A guest reaches exactly the
   same data as a device of the Drive: the Drive of its own account.
+- The grant is the module's, in its package. Until a published MatDrive.Module names a new guest, the host may add it (`CloudModules.Grant` in `Modules.cs`:
+  `pixel`, MatPixel): the same checks, the same limits. The line goes when the module names the app itself.
 - A grant reaches a module's own routes only where the module maps the group with `ForApp(…, guests: true)` (the Drive's API; the contact pictures:
   GET for reading guests, POST for full guests). Otherwise a guest reaches the data only through the general sync with `?app=` (ThixMail: contacts and
   calendar); ThixCalendar's own routes (handover, disconnect, sync now, event change) answer 403 to it, and the business layer checks `Actor.IsOwnApp`.

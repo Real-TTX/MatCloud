@@ -35,6 +35,25 @@ public sealed class MatPixelTests
         Assert.Contains("[data-app=\"matpixel\"] { --mat-app-accent: #ff5470; --mat-app-on-accent: #2b0710;", File.ReadAllText(Path.Combine(web, "css", "app.css")));
     }
 
+    [Fact]
+    public void The_host_lets_MatPixel_into_the_Drive_until_the_module_names_it_itself()
+    {
+        Assert.Equal([(CloudApps.Drive, CloudApps.Pixel)], CloudModules.Grants);
+        Assert.False(CloudModules.Find(CloudApps.Drive)!.GuestApps.Contains(CloudApps.Pixel),
+            "MatDrive.Module names pixel in its GuestApps now: remove CloudModules.Grant from Modules.cs, and this test.");
+        Assert.True(CloudModules.IsGuest(CloudApps.Drive, CloudApps.Pixel));
+
+        // nothing else opens by it
+        Assert.All(CloudModules.All.Where(m => m.AppId != CloudApps.Drive), m => Assert.False(CloudModules.IsReadingGuest(m.AppId, CloudApps.Pixel), m.AppId));
+        Assert.False(CloudModules.IsGuest(CloudApps.Drive, CloudApps.Talk));
+
+        // a grant names an installed module and another app of the contract; a wrong one changes nothing
+        Assert.Throws<InvalidOperationException>(() => CloudModules.Grant((CloudApps.Tunnel, CloudApps.Pixel)));
+        Assert.Throws<InvalidOperationException>(() => CloudModules.Grant((CloudApps.Drive, "unknown")));
+        Assert.Throws<InvalidOperationException>(() => CloudModules.Grant((CloudApps.Drive, CloudApps.Drive)));
+        Assert.Equal([(CloudApps.Drive, CloudApps.Pixel)], CloudModules.Grants);
+    }
+
     [DbFact]
     public async Task The_settings_of_the_editor_and_the_connections_are_the_same_on_every_device_of_the_account()
     {
