@@ -35,6 +35,18 @@ public sealed class MatPixelTests
         Assert.Contains("[data-app=\"matpixel\"] { --mat-app-accent: #ff5470; --mat-app-on-accent: #2b0710;", File.ReadAllText(Path.Combine(web, "css", "app.css")));
     }
 
+    [Fact]
+    public void The_module_of_the_Drive_names_MatPixel_among_its_guests_and_no_other_module_does()
+    {
+        Assert.Contains(CloudApps.Pixel, CloudModules.Find(CloudApps.Drive)!.GuestApps);
+        Assert.Equal([CloudApps.Drive], CloudModules.All.Where(m => CloudModules.IsReadingGuest(m.AppId, CloudApps.Pixel)).Select(m => m.AppId));
+
+        var device = CloudModules.DeviceActor(1, false, 2, "ANNA-PC", CloudApps.Pixel);
+        Assert.True(device.MayUse(CloudApps.Drive));
+        Assert.False(device.IsOwnApp(CloudApps.Drive));
+        Assert.False(CloudModules.IsReadingGuest(CloudApps.Drive, CloudApps.Talk));
+    }
+
     [DbFact]
     public async Task The_settings_of_the_editor_and_the_connections_are_the_same_on_every_device_of_the_account()
     {
