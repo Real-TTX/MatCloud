@@ -1,5 +1,4 @@
 using MatCloud.Apps.Do;
-using MatCloud.Contract;
 using MatCloud.Core.Modules;
 using MatNote.CloudModule;
 using ThixCalendar.CloudModule;
@@ -21,9 +20,5 @@ public static class InstalledModules
         CloudModules.Install(new ClipModule(), new NoteModule(), new CalendarModule(), new MatDrive.CloudModule.DriveModule(), new ContactsModule(), new DoModule(),
             new MatOffice.CloudModule.OfficeModule(), new TapSale.CloudModule.SaleModule());
         CloudModules.Retire(new MatCloud.Apps.Drive.DriveModule());
-
-        // MatPixel is a guest of the Drive by the contract (DriveContract.GuestApps), but the MatDrive.Module taken here does not name it yet: the line goes with
-        // the first version that does (MatPixelTests says when)
-        CloudModules.Grant((CloudApps.Drive, CloudApps.Pixel));
     }
 }

@@ -146,7 +146,7 @@ src/MatCloud.Core           (Razor class library) what everything stands on:
   Data/                     Entities (User, UserSession, Device (per app), DeviceLink, AppSetting, SystemSetting, SyncItem, SentMail, MailLimit, StoragePlan + User.StoragePlanId), AppDbContext (audit columns,
                             soft delete, the model of every module), AppDatabase (Npgsql, migrations in the host)
   Modules/                  CloudModules (the installed ones; Install refuses a module of another SDK major or one from outside this repository that
-                            references MatCloud.Core/Contract; DeviceActor with the grants; Grant: a guest the module's version does not name yet; UsesGeneralSync/KeepsInGeneralSync with SyncCollections),
+                            references MatCloud.Core/Contract; DeviceActor with the grants; UsesGeneralSync/KeepsInGeneralSync with SyncCollections),
                             IBuiltInCloudModule (ConfigureModel: tables in the one model, MatCloud's own modules only), ModuleHost (AddModuleHost: the host
                             services of the SDK; ServicesFor(db), services.Db(); MigrateModulesAsync + SchemaProblem), SyncEntries (SyncItemDto <-> SyncEntry)
   Business/                 THE business layer of the platform, static classes taking the AppDbContext and the Actor (person or device of one app):
@@ -277,8 +277,7 @@ docs/                       ARCHITECTURE.md (platform, modules, sync), CONTRACT.
   (PRODUCT-MODULES.md 1a, rules 1–4). A change of `src/MatCloud.Modules` needs a new `<Version>` (a changed member: a new major). See docs/MODULES.md.
   **One device token = one app**: the only way another app reaches a module's data is the module's explicit grant (`GuestApps`: the Drive for
   write/calc/show/sync/pdf, the contacts and the calendar for mail; `ReadingGuestApps`: the contacts for calendar, GET only), checked in the general sync, in
-  `ForApp` and in the business layer (`Actor.MayUse`); never loosen the rule globally. The host adds a guest only by name, for a module version that does not
-  name it yet (`CloudModules.Grant` in `Modules.cs`: `pixel` at the Drive until a MatDrive.Module names it; then the line goes). A grant reaches a module's own routes only where the group is
+  `ForApp` and in the business layer (`Actor.MayUse`); never loosen the rule globally. A grant reaches a module's own routes only where the group is
   mapped with `ForApp(…, guests: true)` (the Drive's API, the contact pictures) – everything else is 403 for a guest; what only the app itself may do
   checks `Actor.IsOwnApp`.
 - **The contract** (`src/MatCloud.Contract`) changes only backwards-compatibly (new optional fields) or raises `CloudContract.ProtocolVersion`; after

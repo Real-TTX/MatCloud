@@ -1,5 +1,4 @@
 using System.Reflection;
-using MatCloud.Contract;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatCloud.Core.Modules;
@@ -83,28 +82,6 @@ public static class CloudModules
 
     /// <summary>The names of the assemblies of the retired modules (their pages, partials and scripts are not served).</summary>
     public static IReadOnlySet<string> RetiredAssemblies => _retired.Select(m => m.GetType().Assembly.GetName().Name!).ToHashSet(StringComparer.Ordinal);
-
-    private static IReadOnlyList<(string App, string Guest)> _grants = [];
-
-    /// <summary>The grants of the host (<see cref="Grant"/>): the app whose module is reached, and the app whose devices reach it.</summary>
-    public static IReadOnlyList<(string App, string Guest)> Grants => _grants;
-
-    /// <summary>
-    /// Grants the host makes beside those of the modules (<see cref="ICloudModule.GuestApps"/>), for an app the installed version of a module from its
-    /// product does not name yet. Such a guest is one like the module's own: only the data of its own account, only the route groups mapped with guests,
-    /// 403 while the module's app is off. Called after <see cref="Install"/>, with every grant at once (the host's list of modules names them); a line
-    /// goes when the module names the guest itself.
-    /// </summary>
-    public static void Grant(params (string App, string Guest)[] grants)
-    {
-        var wrong = grants.Where(g => Find(g.App) is null || !CloudApps.IsKnown(g.Guest) || g.App == g.Guest).Select(g => $"{g.Guest} -> {g.App}").ToList();
-        if (wrong.Count > 0)
-        {
-            throw new InvalidOperationException("A grant needs an installed module and another app of the contract: " + string.Join(", ", wrong));
-        }
-
-        _grants = [.. grants];
-    }
 
     /// <summary>What is wrong with a module (empty: nothing), read from its assembly.</summary>
     public static IReadOnlyList<string> Problems(ICloudModule module)
@@ -207,19 +184,19 @@ public static class CloudModules
     public static bool KeepsInGeneralSync(string appId, string collection)
         => Find(appId) is not { } module || module.UsesGeneralSync || module.SyncCollections.Contains(collection, StringComparer.Ordinal);
 
-    /// <summary>True when the module of <paramref name="appId"/> lets the devices of <paramref name="guestApp"/> in (<see cref="ICloudModule.GuestApps"/>), or the host does (<see cref="Grant"/>).</summary>
+    /// <summary>True when the module of <paramref name="appId"/> lets the devices of <paramref name="guestApp"/> in (<see cref="ICloudModule.GuestApps"/>).</summary>
     public static bool IsGuest(string appId, string? guestApp)
-        => guestApp is not null && Find(appId) is { } module && (module.GuestApps.Contains(guestApp, StringComparer.Ordinal) || _grants.Contains((appId, guestApp)));
+        => guestApp is not null && Find(appId) is { } module && module.GuestApps.Contains(guestApp, StringComparer.Ordinal);
 
     /// <summary>True when the module of <paramref name="appId"/> lets the devices of <paramref name="guestApp"/> read its data (a full guest may too).</summary>
     public static bool IsReadingGuest(string appId, string? guestApp)
         => IsGuest(appId, guestApp)
            || (guestApp is not null && Find(appId) is { } module && module.ReadingGuestApps.Contains(guestApp, StringComparer.Ordinal));
 
-    /// <summary>The actor of a device of <paramref name="app"/>, with the grants of the installed modules and of the host to its app (<see cref="Actor.GuestOf"/>, <see cref="Actor.ReadingGuestOf"/>).</summary>
+    /// <summary>The actor of a device of <paramref name="app"/>, with the grants of the installed modules to its app (<see cref="Actor.GuestOf"/>, <see cref="Actor.ReadingGuestOf"/>).</summary>
     public static Actor DeviceActor(long userId, bool isAdmin, long deviceId, string deviceName, string app) => new(userId, isAdmin, deviceId, deviceName, app)
     {
-        GuestOf = [.. _all.Where(m => IsGuest(m.AppId, app)).Select(m => m.AppId)],
+        GuestOf = [.. _all.Where(m => m.GuestApps.Contains(app, StringComparer.Ordinal)).Select(m => m.AppId)],
         ReadingGuestOf = [.. _all.Where(m => m.ReadingGuestApps.Contains(app, StringComparer.Ordinal)).Select(m => m.AppId)],
     };
 }
