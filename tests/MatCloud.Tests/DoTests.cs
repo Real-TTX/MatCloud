@@ -385,13 +385,14 @@ public sealed class DoTests
         Assert.Contains("data-app=\"matdo\"", today);
         Assert.Contains("Alles erledigt für heute", today);
         Assert.Contains("href=\"/Do/Inbox\"", today);
-        Assert.Contains("href=\"/Do\"", await browser.GetStringAsync("/"));
+        Assert.DoesNotContain("href=\"/Do\"", await browser.GetStringAsync("/")); // empty: not one of anna's apps yet
 
         // the quick add (a form without the script) and the live chips
         var added = await browser.PostAsync("/Do/Act?handler=Add", Form(today, ("Text", "Steuer machen heute 18 Uhr p1"), ("ReturnUrl", "/Do"), ("DueDate", "")));
         Assert.Equal(HttpStatusCode.Redirect, added.StatusCode);
         today = await browser.GetStringAsync("/Do");
         Assert.Contains("Steuer machen", today);
+        Assert.Contains("href=\"/Do\"", await browser.GetStringAsync("/")); // the first task makes it one
         var id = Regex.Match(today, "/Do/Task\\?id=([0-9a-f-]{36})").Groups[1].Value;
         var parse = await browser.PostAsync("/live/do/parse", Form(today, ("text", "Zahnarzt übermorgen #Eingang")));
         var answer = JsonNode.Parse(await parse.Content.ReadAsStringAsync())!;

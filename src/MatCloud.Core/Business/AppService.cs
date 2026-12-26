@@ -12,11 +12,20 @@ public sealed record AppView(string Id, string Name, string Description, bool Is
     public string KindText => HasModule ? "Web-App und Sync" : "Sync";
 }
 
-/// <summary>An app of the signed-in person: their devices of it and what it keeps.</summary>
-public sealed record MyAppView(AppView App, int Devices, AppUsage Usage)
+/// <summary>An app of the signed-in person: their devices of it, what it keeps and their own choice (null: none, <see cref="AppChoices"/>).</summary>
+public sealed record MyAppView(AppView App, int Devices, AppUsage Usage, bool? Choice = null)
 {
     /// <summary>Whether the app keeps something of the person's own here (a device alone is no data).</summary>
     public bool HasData => Usage.Items > 0 || Usage.Bytes > 0;
+
+    /// <summary>
+    /// One of "Meine Apps" (the switcher and the overview): as the person chose, else as soon as it keeps something of theirs. An app without pages
+    /// has nothing to open here, so it is there only while it keeps something.
+    /// </summary>
+    public bool IsMine => (Choice ?? HasData) && (App.Home is not null || HasData);
+
+    /// <summary>The person hid it, and it would be one of theirs otherwise.</summary>
+    public bool IsHidden => Choice == false && (App.Home is not null || HasData);
 }
 
 /// <summary>
@@ -67,10 +76,14 @@ public static class AppService
     {
         var devices = await db.Devices.AsNoTracking().Where(d => d.UserId == actor.UserId)
             .GroupBy(d => d.App).Select(g => new { App = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var choices = await AppChoices.OfAsync(db, actor.UserId, ct);
         var result = new List<MyAppView>();
         foreach (var app in await EnabledAppsAsync(db, ct))
         {
-            result.Add(new MyAppView(app, devices.FirstOrDefault(d => d.App == app.Id)?.Count ?? 0, await UsageAsync(db, actor.UserId, app.Id, ct)));
+            var mine = new MyAppView(app, devices.FirstOrDefault(d => d.App == app.Id)?.Count ?? 0, await UsageAsync(db, actor.UserId, app.Id, ct),
+                choices.TryGetValue(app.Id, out var shown) ? shown : null);
+            AppChoices.Remember(db, actor.UserId, app.Id, mine.HasData);
+            result.Add(mine);
         }
 
         return result;
@@ -148,6 +161,7 @@ public static class AppService
             await db.SyncItems.Where(i => i.UserId == userId && i.App == app).ExecuteDeleteAsync(ct);
         }
 
+        AppChoices.Remember(db, userId, app, false);
         RevisionSignals.Notify(Revisions.Stream(app, userId));
     }
 

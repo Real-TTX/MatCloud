@@ -131,7 +131,7 @@ public sealed class StorageTests
         Assert.Equal("quota", (await live.Content.ReadFromJsonAsync<ApiError>(CloudContract.Json))!.Field);
 
         // the person sees the space of the plan
-        Assert.Contains("Tarif Free", await browser.GetStringAsync("/Apps"));
+        Assert.Contains("Tarif Free", await browser.GetStringAsync("/Storage"));
 
         // deleting makes room again
         await bill.DeleteBackupAsync(first.Id, CancellationToken.None);

@@ -1,0 +1,29 @@
+@model MyAppView
+@* One app of Alle Apps: what it is for, and – with pages here or with data the person hid – the button that adds it; an app of theirs says so. *@
+@{
+    var brand = AppBrands.Of(Model.App.Id);
+}
+<li class="mc-app mc-app--store" data-app="@brand.DataApp">
+    @brand.Image(48, "mc-app__logo")
+    <span class="mc-app__text">
+        <strong>@Model.App.Name</strong>
+        <span>@Model.App.Description</span>
+    </span>
+    @if (Model.IsMine)
+    {
+        <span class="mc-app__actions">
+            <span class="mc-app__mine">@UiHtml.Icon("check")<span>Hinzugefügt</span></span>
+            @if (Model.App.Home is { } home)
+            {
+                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="@home" aria-label="@Model.App.Name öffnen"><span>Öffnen</span></a>
+            }
+        </span>
+    }
+    else if (Model.App.Home is not null || Model.HasData)
+    {
+        <form method="post" asp-page-handler="Show" class="mc-app__actions">
+            <input type="hidden" name="id" value="@Model.App.Id" />
+            <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm" aria-label="@Model.App.Name hinzufügen">@UiHtml.Icon("plus")<span>Hinzufügen</span></button>
+        </form>
+    }
+</li>

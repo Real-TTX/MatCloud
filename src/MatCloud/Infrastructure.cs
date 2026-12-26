@@ -154,6 +154,24 @@ public sealed class StorageGuard(RequestDelegate next)
     }
 }
 
+/// <summary>
+/// An app that opens the files of another one (MatOffice) keeps nothing itself, so it would never become one of the person's apps by its data: the first
+/// file opened in it (a page of <c>ICloudModule.EditorPages</c>) makes it one, unless they hid it.
+/// </summary>
+public sealed class OpenedApps(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, CurrentUser current, AppDbContext db)
+    {
+        await next(context);
+
+        if (HttpMethods.IsGet(context.Request.Method) && context.Response.StatusCode == StatusCodes.Status200OK && current.IsAuthenticated
+            && CloudModules.IsEditorPage(context.Request.Path.Value) && CloudModules.ForPath(context.Request.Path.Value) is { } module)
+        {
+            await AppChoices.OpenedAsync(db, current.Actor, module.AppId);
+        }
+    }
+}
+
 /// <summary>On a fresh database the first visit goes to the setup assistant, which creates the first administrator.</summary>
 public sealed class SetupRedirect(RequestDelegate next)
 {

@@ -38,6 +38,7 @@
 | `User`, `UserSession` | accounts (`ExternalSubject` for MatIdentity), browser sessions (token in the cookie; MatIdentity `sid` and ID token) |
 | `Device`, `DeviceLink` | one app on one computer (`App`, bearer `Token`), the sign-ins in the browser (code, poll token, 10 minutes) |
 | `AppSetting`, `SystemSetting` | apps switched off; the public address |
+| `AppChoice` | a person's own choice for an app: added or hidden; no row = shown as soon as it keeps something of theirs |
 | `SyncItem` + sequence `SyncRevision` | the general sync: `UserId`, `App`, `Collection`, `Key`, `Data`, `ContentHash`, `Size`, `ClientUpdateDate`, `Source`, `Revision`, `UpdateState` |
 | `clip.ClipEntry`, `clip.ClipImage`, `clip.ClipAccount` + sequence `clip.ClipRevision` | the module ThixClip – not MatCloud's model: its own `ClipDb` from the package ThixClip.Web, schema `clip`, history `clip.__EFMigrationsHistory` (until 12.12.2026 in `public`; its first migration took them over) |
 | `DriveSpace`, `DriveNode`, `DriveNodeVersion`, `DriveBlob`, `DriveStar`, `DriveVisit`, `DriveUpload` + sequence `DriveRevision` | the module MatDrive (below) |
@@ -90,7 +91,7 @@ write. The pages exist only while the app is switched on (404; the menu of the s
 ## The platform contract (MatDesign docs/PLATFORM.md)
 
 `/api` (MatApiDefinition: tiles users, devices, active today, apps on, sync items/size, last contact; setting `publicUrl`, fixed while `MAT_PUBLIC_URL` is
-set; actions open, users, apps, connections, clean up; launcher MatCloud with quick actions Zwischenablage, Apps und Daten, Gerät verbinden; widgets
+set; actions open, users, apps, connections, clean up; launcher MatCloud with quick actions Zwischenablage, Apps, Gerät verbinden; widgets
 "Geräte" and "Apps an" for administrators; roles admin, user; consumes `identity.oidc`), `/api/health` (database, administrators), `/api/state`,
 `/api/configure`, `/api/actions/cleanUp`, `/api/connections` and the Connections area (`/Admin/Connections`). `MAT_FRAME_ANCESTORS` lets Mattiverse show it.
 

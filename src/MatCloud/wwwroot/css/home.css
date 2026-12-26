@@ -1,5 +1,5 @@
 /*
-  The overview (/) and Apps und Daten (/Apps) of MatCloud: large tiles in the colours of the apps, the bar of what the person keeps.
+  The overview (/), the apps (/Apps, /Apps/All) and Speicher (/Storage) of MatCloud: large tiles in the colours of the apps, the bar of what the person keeps.
   Colours only from MatUi's tokens and the accents of the apps (app.css: [data-app="…"] { --mat-app-accent }); no inline styles (CSP).
 */
 
@@ -26,7 +26,7 @@
 .mc-usage__part[data-app=""] { fill: var(--mat-text-faint); }
 [data-app=""] > .mc-usage__dot { background: var(--mat-text-faint); }
 
-/* ---- Apps und Daten: one row per app with data ---- */
+/* ---- Speicher: one row per app with data ---- */
 .mc-data { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--mat-space-3); }
 .mc-data__row { display: grid; grid-template-columns: 48px minmax(9rem, 1.3fr) minmax(6rem, 2fr) 7.5rem 7rem 1.5rem; align-items: center; gap: var(--mat-space-4);
   background: var(--mat-surface); border-radius: var(--mat-radius-xl); box-shadow: var(--mat-shadow-1); padding: var(--mat-space-3) var(--mat-space-4);
@@ -95,6 +95,12 @@
 .mc-tile__name { font-size: var(--mat-fs-md); }
 .mc-tile__facts { color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
 
+/* the way to more apps: a tile without a colour, a plus in the middle */
+.mc-tile--add { align-items: center; justify-content: center; text-align: center; background: none; box-shadow: none; border: 2px dashed var(--mat-border-strong); color: var(--mat-text-muted); }
+.mc-tile--add::after { content: none; }
+.mc-tile--add:hover { box-shadow: none; border-color: var(--mat-accent); color: var(--mat-accent-text); }
+.mc-tile__plus, .mc-app__plus { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 13px; background: var(--mat-accent-soft); color: var(--mat-accent-text); }
+
 /* a card of MatCloud itself: Speicher, Geräte, Gerät verbinden, the apps of the general sync */
 .mc-card { display: flex; flex-direction: column; padding: var(--mat-space-5); border-radius: 1.375rem; background: var(--mat-surface); box-shadow: var(--mat-shadow-1);
   color: inherit; text-decoration: none; min-width: 0; }
@@ -142,6 +148,8 @@ a.mc-card__more:hover { color: var(--mat-accent-text); text-decoration: none; }
   .mc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mat-space-3); }
   .mc-card--wide { grid-column: 1 / -1; }
   .mc-tile { min-height: 11rem; padding: var(--mat-space-4); border-radius: 1.125rem; }
+  .mc-tile--add { grid-column: 1 / -1; min-height: 0; flex-direction: row; padding: var(--mat-space-3); }
+  .mc-tile__plus { width: 36px; height: 36px; border-radius: 10px; }
   .mc-tile__logo { width: 44px; height: 44px; border-radius: 11px; }
   .mc-tile__num strong { font-size: 2rem; }
   .mc-tile__when { display: none; }
@@ -165,3 +173,27 @@ a.mc-card__more:hover { color: var(--mat-accent-text); text-decoration: none; }
 .mc-plan__note { margin: 0; color: var(--mat-danger-text); font-size: var(--mat-fs-sm); }
 .mc-usage .mc-plan { margin-bottom: var(--mat-space-4); }
 .mc-card .mc-plan { margin-top: var(--mat-space-3); }
+
+/* ---- Meine Apps and Alle Apps: a card per app ---- */
+.mc-apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: var(--mat-space-3); }
+.mc-apps__title { margin: 0 0 var(--mat-space-3); font-size: var(--mat-fs-lg); font-weight: 650; }
+.mc-apps__hint { margin: calc(-1 * var(--mat-space-2)) 0 var(--mat-space-3); color: var(--mat-text-muted); }
+.mc-app { display: flex; align-items: center; gap: var(--mat-space-3); height: 100%; min-width: 0; padding: var(--mat-space-4); border-radius: var(--mat-radius-xl); background: var(--mat-surface);
+  box-shadow: var(--mat-shadow-1); color: inherit; }
+.mc-app__logo { border-radius: 11px; }
+.mc-app__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.mc-app__text strong { font-size: var(--mat-fs-md); }
+.mc-app__text strong a { color: inherit; text-decoration: none; }
+.mc-app__text strong a:hover { text-decoration: underline; }
+.mc-app__text > span { color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
+.mc-app__actions { display: flex; align-items: center; min-height: var(--mat-control-h-sm); gap: var(--mat-space-2); flex: none; }
+.mc-app__mine { display: inline-flex; align-items: center; gap: var(--mat-space-1); color: var(--mat-success-text); font-size: var(--mat-fs-sm); font-weight: 600; }
+.mc-app__mine .mat-icon { width: 1rem; height: 1rem; }
+.mc-app--hidden .mc-app__logo { opacity: .55; }
+.mc-app--add { background: none; box-shadow: none; border: 2px dashed var(--mat-border-strong); text-decoration: none; }
+.mc-app--add:hover { border-color: var(--mat-accent); text-decoration: none; }
+.mc-app--add:focus-visible { outline: none; box-shadow: var(--mat-focus-ring); }
+/* the store: the description needs the width, the button stands below it */
+.mc-app--store { flex-wrap: wrap; align-items: flex-start; }
+.mc-app--store .mc-app__text { flex: 1 1 calc(100% - 48px - var(--mat-space-3)); }
+.mc-app--store .mc-app__actions { margin: auto 0 0 calc(48px + var(--mat-space-3)); }

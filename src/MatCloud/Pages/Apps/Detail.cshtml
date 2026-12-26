@@ -4,7 +4,7 @@
     var app = Model.App;
     ViewData["Title"] = app.App.Name;
     ViewData["PageSub"] = app.App.Description;
-    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", "/"), ("Apps und Daten", "/Apps"), (app.App.Name, null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", "/"), ("Speicher", "/Storage"), (app.App.Name, null) };
 }
 
 <div class="mat-stats">
@@ -109,6 +109,6 @@
 </div>
 
 <form method="post">
-    <mat-buttons back="/Apps" delete-handler="Delete" delete-label="Daten in der Cloud löschen"
+    <mat-buttons back="/Storage" delete-handler="Delete" delete-label="Daten in der Cloud löschen"
                 delete-confirm="Alles löschen, was @app.App.Name in der MatCloud gespeichert hat? Die Geräte dieser App werden abgemeldet; die Daten auf den Geräten bleiben." />
 </form>

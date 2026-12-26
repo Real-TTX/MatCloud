@@ -185,6 +185,21 @@ public sealed class AppSetting : Entity
     public bool IsEnabled { get; set; } = true;
 }
 
+/// <summary>
+/// A person's own choice for an app: added on the page Alle Apps (<see cref="IsShown"/>) or hidden. No row: the app shows itself in the switcher and on
+/// the overview as soon as it keeps something of theirs. Hiding touches neither the data nor the devices.
+/// </summary>
+public sealed class AppChoice : Entity
+{
+    public long UserId { get; set; }
+
+    public User? User { get; set; }
+
+    public string App { get; set; } = string.Empty;
+
+    public bool IsShown { get; set; }
+}
+
 /// <summary>A setting of the installation (the public address ...), as text.</summary>
 public sealed class SystemSetting : Entity
 {

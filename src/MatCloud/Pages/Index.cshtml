@@ -39,7 +39,7 @@
         </div>
         @if (data.Apps.Count > 0)
         {
-            <a class="mc-hello__pill" href="/Apps">@UiHtml.Icon("database")<span>@UiHtml.Bytes(data.Bytes) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></a>
+            <a class="mc-hello__pill" href="/Storage">@UiHtml.Icon("database")<span>@UiHtml.Bytes(data.Bytes) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></a>
         }
     </header>
 
@@ -70,10 +70,15 @@
             </a>
         }
 
+        <a class="mc-tile mc-tile--add" href="/Apps/All">
+            <span class="mc-tile__plus" aria-hidden="true">@UiHtml.Icon("plus")</span>
+            <strong class="mc-tile__name">App hinzufügen</strong>
+        </a>
+
         @if (data.Apps.Count > 0 || Model.Storage is { QuotaBytes: not null })
         {
-            <a class="mc-card mc-card--wide" href="/Apps">
-                <span class="mc-card__head"><strong>Speicher</strong><span class="mc-card__more">Apps und Daten @UiHtml.Icon("chevron-right")</span></span>
+            <a class="mc-card mc-card--wide" href="/Storage">
+                <span class="mc-card__head"><strong>Speicher</strong><span class="mc-card__more">Details @UiHtml.Icon("chevron-right")</span></span>
                 @if (data.Apps.Count > 0)
                 {
                     <span class="mc-card__big"><strong>@UiHtml.Bytes(data.Bytes)</strong> <span>@UiHtml.Number(data.Items) @Entries(data.Items) in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></span>

@@ -415,6 +415,45 @@ namespace MatCloud.Data.Migrations
                     b.ToTable("DriveVisit", (string)null);
                 });
 
+            modelBuilder.Entity("MatCloud.Core.Data.AppChoice", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("App")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsShown")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdateDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("UpdateUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "App")
+                        .IsUnique();
+
+                    b.ToTable("AppChoice", (string)null);
+                });
+
             modelBuilder.Entity("MatCloud.Core.Data.AppSetting", b =>
                 {
                     b.Property<long>("Id")
@@ -1136,6 +1175,17 @@ namespace MatCloud.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("MatCloud.Core.Data.AppChoice", b =>
+                {
+                    b.HasOne("MatCloud.Core.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MatCloud.Core.Data.Device", b =>

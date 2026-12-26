@@ -274,7 +274,7 @@ public static class BackupService
         BackupResult.Fail(413, $"Die Sicherung ist größer als {BackupContract.MaxBackupBytes / (1024 * 1024 * 1024)} GB.");
 
     private static BackupResult SpaceFull() =>
-        BackupResult.Fail(507, "Für diese Sicherung ist der Speicher des Kontos zu voll. Alte Sicherungen unter Apps und Daten löschen oder die Administration um mehr Speicher bitten.");
+        BackupResult.Fail(507, "Für diese Sicherung ist der Speicher des Kontos zu voll. Alte Sicherungen unter Speicher löschen oder die Administration um mehr Speicher bitten.");
 
     private static bool IsId(string? id) => id is { Length: 32 } && id.All(char.IsAsciiHexDigitLower);
 

@@ -345,9 +345,13 @@ async function signIn(page, who) {
     console.log('Overview, apps, settings of the clipboard, administration');
     await page.goto(base + '/');
     await shot(page, '32-overview');
-    check((await page.$$eval('.mc-tile', (a) => a.length)) >= 2, 'the overview shows a tile for every app with pages');
+    check((await page.$$eval('.mc-tile', (a) => a.length)) >= 2, 'the overview shows a tile for every app with data');
     await page.goto(base + '/Apps');
     await shot(page, '33-apps');
+    await page.goto(base + '/Apps/All');
+    await shot(page, '33b-apps-all');
+    await page.goto(base + '/Storage');
+    await shot(page, '33c-storage');
     await page.goto(base + '/Apps/Detail?id=note');
     await shot(page, '34-app-note');
     check((await page.content()).includes('>notes<'), 'the page of ThixNote shows its collection');
@@ -397,7 +401,7 @@ async function signIn(page, who) {
       const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, locale: 'de-DE' });
       const p = await phone.newPage();
       await signIn(p, admin);
-      for (const [url, name] of [['/', 'overview'], ['/Apps', 'apps'], ['/Connect', 'connect'], ['/Note', 'notes'], ['/Note/View?key=' + projectKey, 'note'], ['/Clip', 'history'], [imageHref, 'clip-image'], [firstText, 'clip-text'], ['/Clip/Edit', 'new'], ['/Account', 'account'], ['/Account/Devices', 'devices'], ['/Admin/Users', 'users'], ['/Admin/Apps', 'admin-apps']]) {
+      for (const [url, name] of [['/', 'overview'], ['/Apps', 'apps'], ['/Apps/All', 'apps-all'], ['/Storage', 'storage'], ['/Connect', 'connect'], ['/Note', 'notes'], ['/Note/View?key=' + projectKey, 'note'], ['/Clip', 'history'], [imageHref, 'clip-image'], [firstText, 'clip-text'], ['/Clip/Edit', 'new'], ['/Account', 'account'], ['/Account/Devices', 'devices'], ['/Admin/Users', 'users'], ['/Admin/Apps', 'admin-apps']]) {
         await p.goto(base + url);
         await shot(p, `20-phone-${scheme}-${name}`);
         await shotEnd(p, `20-phone-${scheme}-${name}-end`);

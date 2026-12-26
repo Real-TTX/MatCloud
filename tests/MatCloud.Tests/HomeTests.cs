@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace MatCloud.Tests;
 
-/// <summary>The overview (/) and Apps und Daten (/Apps): only the person's own data, the apps with data, the computers, the bar of what is kept.</summary>
+/// <summary>The overview (/) and Speicher (/Storage): only the person's own data, the apps with data, the computers, the bar of what is kept.</summary>
 public sealed class HomeTests
 {
     private static AppView View(string id, bool module = false) => new(id, CloudApps.NameOf(id), string.Empty, true, module, "refresh", module ? "/" + id : null);
@@ -110,11 +110,11 @@ public sealed class HomeTests
         await using var app = TestApp.Create(test);
         var browser = await SignInAsync(app);
 
-        // nothing yet: the overview invites to connect a device, Apps und Daten says so
+        // nothing yet: the overview invites to connect a device, Speicher says so
         var empty = await browser.GetStringAsync("/");
         Assert.Contains("Hallo anna", empty);
         Assert.Contains("Verbinde eine Thix-App", empty);
-        Assert.Contains("Noch keine Daten", await browser.GetStringAsync("/Apps"));
+        Assert.Contains("Noch keine Daten", await browser.GetStringAsync("/Storage"));
 
         var (write, _) = await TestApp.DeviceAsync(app, CloudApps.Write, "ANNA-PC");
         await write.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("a", "{\"x\":1}")]), CloudContract.Json);
@@ -122,7 +122,7 @@ public sealed class HomeTests
         var (bar, _) = await TestApp.DeviceAsync(app, CloudApps.Bar, "BOB-PC", "bob", "bob-password");
         await bar.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([Item("w", "{\"z\":3}")]), CloudContract.Json);
 
-        var apps = await browser.GetStringAsync("/Apps");
+        var apps = await browser.GetStringAsync("/Storage");
         Assert.Contains("/Apps/Detail?id=write", apps);
         Assert.DoesNotContain("/Apps/Detail?id=photo", apps); // a device, but no data
         Assert.DoesNotContain("/Apps/Detail?id=bar", apps);   // bob's data
@@ -133,7 +133,7 @@ public sealed class HomeTests
         Assert.Contains("1 Gerät hält deine Daten gleich", WebUtility.HtmlDecode(home));
         foreach (var module in CloudModules.All)
         {
-            Assert.Contains($"href=\"{module.Home}\"", home); // a tile for every app with pages
+            Assert.DoesNotContain($"href=\"{module.Home}\"", home); // no tile and no menu for an app without data
         }
 
         Assert.Contains("Weitere Apps mit deinen Daten", home);

@@ -307,6 +307,7 @@ public static partial class UserService
             await AppService.DeleteDataAsync(db, id, app.Id, ct);
         }
 
+        await db.AppChoices.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
         await SessionService.RevokeAllAsync(db, id);
         await DeviceService.RemoveAllAsync(db, id);
         db.Users.Remove(user);

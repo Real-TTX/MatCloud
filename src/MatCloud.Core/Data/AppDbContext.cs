@@ -32,6 +32,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
+    public DbSet<AppChoice> AppChoices => Set<AppChoice>();
+
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
 
     public DbSet<SyncItem> SyncItems => Set<SyncItem>();
@@ -118,6 +120,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.ToTable("AppSetting");
             e.HasIndex(x => x.App).IsUnique();
             e.Property(x => x.App).HasMaxLength(32);
+        });
+
+        b.Entity<AppChoice>(e =>
+        {
+            e.ToTable("AppChoice");
+            e.HasIndex(x => new { x.UserId, x.App }).IsUnique();
+            e.Property(x => x.App).HasMaxLength(32);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<SpooledMail>(e =>

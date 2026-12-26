@@ -1,62 +1,65 @@
 @page "/Apps"
 @model MatCloud.Pages.Apps.IndexModel
 @{
-    var data = Model.Data;
-    ViewData["Title"] = "Apps und Daten";
-    ViewData["PageSub"] = data.Apps.Count == 0
-        ? "Hier stehen die Apps, sobald sie Daten von dir in der MatCloud speichern."
-        : "Die Apps, in denen du Daten in der MatCloud hast – die größten zuerst.";
-    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", "/"), ("Apps und Daten", null) };
+    ViewData["Title"] = "Meine Apps";
+    ViewData["PageSub"] = "Diese Apps stehen im Menü und in der Übersicht.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", "/"), ("Apps", null) };
 }
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<partial name="_AppsTabs" model="@("mine")" />
 
-@if (data.Apps.Count == 0)
+@if (!Model.Mine.Any())
 {
-    @if (Model.Storage is { } space && (space.QuotaBytes is not null || space.UsedBytes > 0))
-    {
-        <section class="mc-usage" aria-label="Speicher"><partial name="_StorageMeter" model="space" /></section>
-    }
-    <partial name="_MatEmpty" model="@(new EmptyStateModel("database", "Noch keine Daten", "Verbinde eine Thix-App mit dieser MatCloud. Sobald sie etwas speichert, steht sie hier.", true, "/Connect", "Gerät verbinden"))" />
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("grid", "Noch keine Apps", "Such dir unter „Alle Apps“ aus, was du nutzen möchtest.", true, "/Apps/All", "Alle Apps"))" />
 }
 else
 {
-    <section class="mc-usage" aria-label="Zusammen">
-        @if (Model.Storage is { } storage)
-        {
-            <partial name="_StorageMeter" model="storage" />
-        }
-        <div class="mc-usage__top">
-            <p class="mc-usage__total"><strong>@UiHtml.Bytes(data.Bytes)</strong><span>in @(data.Apps.Count == 1 ? "1 App" : $"{data.Apps.Count} Apps")</span></p>
-            <dl class="mc-usage__facts">
-                <div><dt>Einträge</dt><dd>@UiHtml.Number(data.Items)</dd></div>
-                <div><dt>Geräte</dt><dd>@data.Devices</dd></div>
-                @if (data.LastChange is { } last)
-                {
-                    <div><dt>Zuletzt</dt><dd>@UiDates.Ago(last)</dd></div>
-                }
-            </dl>
-        </div>
-        <partial name="_UsageBar" model="data" />
-    </section>
-
-    <ul class="mc-data" aria-label="Apps mit deinen Daten">
-        @foreach (var a in data.Apps)
+    <ul class="mc-apps" aria-label="Meine Apps">
+        @foreach (var a in Model.Mine)
         {
             var brand = AppBrands.Of(a.App.Id);
-            <li>
-                <a class="mc-data__row" href="/Apps/Detail?id=@a.App.Id" data-app="@brand.DataApp">
-                    @brand.Image(48, "mc-data__logo")
-                    <span class="mc-data__name"><strong>@a.App.Name</strong><span>@a.App.KindText</span></span>
-                    <span class="mc-data__bar" aria-hidden="true">
-                        <svg viewBox="0 0 100 8" preserveAspectRatio="none" focusable="false"><rect class="mc-data__track" width="100" height="8" rx="4" /><rect class="mc-data__fill" width="@HomeUi.Percent(data.ShareOf(a))" height="8" rx="4" /></svg>
-                    </span>
-                    <span class="mc-data__meta"><span>@UiHtml.Number(a.Usage.Items) @(a.Usage.Items == 1 ? "Eintrag" : "Einträge")</span><span>@(a.Devices == 1 ? "1 Gerät" : $"{a.Devices} Geräte")</span></span>
-                    <span class="mc-data__size"><strong>@UiHtml.Bytes(a.Usage.Bytes)</strong><span>@(a.Usage.LastChange is { } changed ? UiDates.Ago(changed) : "–")</span></span>
-                    <span class="mc-data__go">@UiHtml.Icon("chevron-right")</span>
-                </a>
+            var target = a.App.Home ?? $"/Apps/Detail?id={a.App.Id}";
+            <li class="mc-app" data-app="@brand.DataApp">
+                @brand.Image(48, "mc-app__logo")
+                <span class="mc-app__text">
+                    <strong><a href="@target">@a.App.Name</a></strong>
+                    <span>@(a.HasData ? $"{UiHtml.Number(a.Usage.Items)} {(a.Usage.Items == 1 ? "Eintrag" : "Einträge")} · {UiHtml.Bytes(a.Usage.Bytes)}" : "Noch leer")</span>
+                </span>
+                <form method="post" asp-page-handler="Hide" class="mc-app__actions">
+                    <input type="hidden" name="id" value="@a.App.Id" />
+                    <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm" aria-label="@a.App.Name ausblenden">@UiHtml.Icon("eye-off")<span>Ausblenden</span></button>
+                </form>
+            </li>
+        }
+        <li>
+            <a class="mc-app mc-app--add" href="/Apps/All">
+                <span class="mc-app__plus" aria-hidden="true">@UiHtml.Icon("plus")</span>
+                <span class="mc-app__text"><strong>Weitere Apps</strong><span>Alle ansehen und hinzufügen</span></span>
+            </a>
+        </li>
+    </ul>
+}
+
+@if (Model.Hidden.Any())
+{
+    <section>
+    <h2 class="mc-apps__title">Ausgeblendet</h2>
+    <ul class="mc-apps" aria-label="Ausgeblendete Apps">
+        @foreach (var a in Model.Hidden)
+        {
+            var brand = AppBrands.Of(a.App.Id);
+            <li class="mc-app mc-app--hidden" data-app="@brand.DataApp">
+                @brand.Image(48, "mc-app__logo")
+                <span class="mc-app__text">
+                    <strong>@a.App.Name</strong>
+                    <span>@(a.HasData ? $"{UiHtml.Number(a.Usage.Items)} {(a.Usage.Items == 1 ? "Eintrag" : "Einträge")} · {UiHtml.Bytes(a.Usage.Bytes)}" : "Noch leer")</span>
+                </span>
+                <form method="post" asp-page-handler="Show" class="mc-app__actions">
+                    <input type="hidden" name="id" value="@a.App.Id" />
+                    <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm" aria-label="@a.App.Name einblenden">@UiHtml.Icon("eye")<span>Einblenden</span></button>
+                </form>
             </li>
         }
     </ul>
-
-    <p class="mat-hint mc-data__hint">@UiHtml.Icon("info")<span>Apps, in denen du noch keine Daten hast, stehen hier nicht. Eine App kommt dazu, sobald sie das erste Mal etwas speichert.</span></p>
+    </section>
 }

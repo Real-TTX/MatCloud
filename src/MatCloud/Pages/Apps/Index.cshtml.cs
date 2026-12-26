@@ -1,22 +1,11 @@
 using MatCloud.Core.Business;
-using MatCloud.Core.Web;
 
 namespace MatCloud.Pages.Apps;
 
-/// <summary>
-/// Apps und Daten: only the apps in which the signed-in person keeps data of their own (as a user – an administrator too sees only their own), the
-/// largest first, with the sums above and the space of their plan.
-/// </summary>
-public sealed class IndexModel(BackupStore backups) : AppPageModel
+/// <summary>Meine Apps: what the switcher and the overview show the person, to open and to hide, and the apps they hid, to show again.</summary>
+public sealed class IndexModel : AppsPageModel
 {
-    public MyData Data { get; private set; } = new([], 0, 0, 0, null);
+    public IEnumerable<MyAppView> Mine => Apps.Where(a => a.IsMine);
 
-    /// <summary>The space of the person's plan (everything: every app and the backups).</summary>
-    public AccountStorage? Storage { get; private set; }
-
-    public async Task OnGetAsync()
-    {
-        Data = await AppService.MyDataAsync(Db, Actor, HttpContext.RequestAborted);
-        Storage = await StorageService.OfAsync(Db, backups, Actor.UserId, HttpContext.RequestAborted);
-    }
+    public IEnumerable<MyAppView> Hidden => Apps.Where(a => a.IsHidden);
 }

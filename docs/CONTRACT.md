@@ -124,7 +124,7 @@ Every account has a **plan** (Tarif): the space for **everything** it keeps in t
 an app switched off too) and its backups –, like the space of a phone's cloud. **Free (1 GB) is the default** of every account without a plan of its
 own (made by an administrator, registered, or through MatIdentity); **for now only an administrator gives an account another plan** (Administration ›
 Tarife: plans with a name and a space in GB or no limit, one is the default; Administration › Benutzer › the account › Speicher). The migration made
-Free and Unbegrenzt and gave the administrators of then Unbegrenzt. The person sees the space on the overview and under Apps und Daten.
+Free and Unbegrenzt and gave the administrators of then Unbegrenzt. The person sees the space on the overview and under Speicher.
 
 - **507** with `{ "message", "field": "quota" }` (German: used, space, plan) for an upload that does not fit: a backup (counting what it pushes out as
   free), a push of the general sync with more than 256 KB of data, any POST/PUT/PATCH larger than 256 KB on a module's device routes (`/api/v1/<app>/…`)
@@ -152,7 +152,7 @@ widens it), but those of **every device** of that app: a new computer restores w
   announced, 413 above 2 GB, 507 the space is full; 401/403 as every route (an app switched off backs nothing up).
 - **Encryption** is the app's: it may encrypt before the upload and says so (`encrypted=true`); the cloud stores the bytes as they come and never sees a password.
 - **Where:** files in the volume, `<data>/backups/<user id>/<app>/<id>.bin` with `<id>.json` (name, device, size, SHA-256) – no table, no migration.
-  **Apps und Daten › the app › Sicherungen** lists them for the account (download, delete); deleting the app's data or the account removes them. An
+  **Speicher › the app › Sicherungen** lists them for the account (download, delete); deleting the app's data or the account removes them. An
   administrator sees no backups of other accounts.
 - **The client:** `ListBackupsAsync`, `UploadBackupAsync(name, stream, ct, keep, encrypted)`, `DownloadBackupAsync(id, destination, ct)`,
   `DeleteBackupAsync(id, ct)`; a refusal is a `CloudException`.
