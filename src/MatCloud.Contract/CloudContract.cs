@@ -11,7 +11,7 @@ namespace MatCloud.Contract;
 /// A device belongs to ONE app (<see cref="DeviceLoginRequest.App"/>): its token reads and writes only the data of that app. Apps with a module in
 /// MatCloud (ThixClip: <see cref="Clip.ClipContract"/>) have routes of their own; every other app keeps its data in the general sync
 /// (<see cref="SyncContract"/>). The one exception is granted by a module, explicitly: the Drive lets the office apps in
-/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixData, ThixSync, ThixPdf or ThixShred and a MatNote server reach the Drive of their account).
+/// (<see cref="Drive.DriveContract.GuestApps"/>: a device of ThixWrite, ThixCalc, ThixShow, ThixData, ThixSync, ThixPdf, ThixShred or MatPixel and a MatNote server reach the Drive of their account).
 /// </summary>
 public static class CloudContract
 {
@@ -186,6 +186,9 @@ public static class CloudApps
     /// <summary>ThixData (databases: Access files and SQLite, for Windows and macOS): opens and saves its databases in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync.</summary>
     public const string Data = "data";
 
+    /// <summary>MatPixel (image editor with layers, for Windows and macOS): opens and saves its pictures in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); in the general sync the settings of its editor (collection <c>editor</c>, key <c>settings</c>) and its connections (<c>connections</c>); the cloud never looks into their data.</summary>
+    public const string Pixel = "pixel";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -229,6 +232,7 @@ public static class CloudApps
         new(Shred, "ThixShred", "Festplatten sicher löschen: legt die Löschzertifikate als PDF in deine Ablage"),
         new(Talk, "MatTalk", "Verschlüsselte Stimmprofile auf Wunsch zwischen deinen Computern abgleichen"),
         new(Data, "ThixData", "Datenbanken: Access-Dateien und SQLite in der Ablage öffnen und speichern"),
+        new(Pixel, "MatPixel", "Bildeditor mit Ebenen: Bilder in der Ablage öffnen und speichern, Einstellungen auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

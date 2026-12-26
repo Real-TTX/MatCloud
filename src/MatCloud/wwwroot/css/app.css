@@ -74,6 +74,8 @@
 [data-app="thixshred"] { --mat-app-accent: #b0401a; }
 /* ThixData red (white text 6.6:1). */
 [data-app="thixdata"] { --mat-app-accent: #a4373a; }
+/* MatPixel coral (dark text on it 5.9:1; white would reach 3.1:1 only). Text in the accent is darker: #c4234a, 5.7:1 on white. */
+[data-app="matpixel"] { --mat-app-accent: #ff5470; --mat-app-on-accent: #2b0710; --mat-app-accent-text: #c4234a; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }

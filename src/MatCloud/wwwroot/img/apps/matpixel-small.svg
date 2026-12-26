@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- MatPixel: ein Bild, das sich zur Ecke hin in einzelne Pixel auflöst. Icon system (Matthix.Apps proposals/icon-system): main colour #FF5470. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FF6C8D"/>
+      <stop offset="1" stop-color="#C01342"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFEBEB"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#5A031A" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <path d="M48 66Q48 48 66 48H200Q208 48 208 56V100H154V154H100V208H56Q48 208 48 200Z" fill="#FFFFFF"/>
+  <rect x="164" y="110" width="44" height="44" rx="6" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="110" y="164" width="44" height="44" rx="6" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="170" y="170" width="34" height="34" rx="6" fill="#FFFFFF" fill-opacity="0.4"/>
+</svg>
