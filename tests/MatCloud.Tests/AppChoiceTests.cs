@@ -40,7 +40,7 @@ public sealed class AppChoiceTests
         Assert.Empty(await AppChoices.MenuAsync(test.NewContext(), anna));
 
         await using var app = TestApp.Create(test);
-        await PushTaskAsync(app);
+        await PushListAsync(app);
         await AppService.MineAsync(test.NewContext(), anna); // the overview reads it afresh
         Assert.Equal([CloudApps.Do], await MenuAsync(test, anna));
         Assert.Empty(await MenuAsync(test, bob));
@@ -75,7 +75,7 @@ public sealed class AppChoiceTests
         await using var test = await TestDatabase.CreateAsync();
         var anna = new Actor((await test.AddUserAsync("anna", password: "anna-password")).Id, false);
         await using var app = TestApp.Create(test);
-        await PushTaskAsync(app);
+        await PushListAsync(app);
         Assert.Equal([CloudApps.Do], await MenuAsync(test, anna));
 
         await AppService.DeleteMyDataAsync(test.NewContext(), anna, CloudApps.Do);
@@ -148,10 +148,11 @@ public sealed class AppChoiceTests
     private static async Task<IEnumerable<string>> MenuAsync(TestDatabase test, Actor actor, string? open = null)
         => (await AppChoices.MenuAsync(test.NewContext(), actor, open)).Select(a => a.Id);
 
-    private static async Task PushTaskAsync(WebApplicationFactory<Program> app)
+    /// <summary>The app "do" keeps something of anna's: one of her lists (all that the general sync of "do" takes, the tasks are MatDo's).</summary>
+    private static async Task PushListAsync(WebApplicationFactory<Program> app)
     {
         var (device, _) = await TestApp.DeviceAsync(app, CloudApps.Do, "ANNA-PC");
-        var item = new SyncItemDto { Collection = "labels", Key = "l1", Data = "{\"id\":\"l1\",\"name\":\"Haus\"}", UpdatedAt = DateTimeOffset.UtcNow.AddMinutes(-1) };
+        var item = new SyncItemDto { Collection = "libraries", Key = "l1", Data = "{\"name\":\"Haus\"}", UpdatedAt = DateTimeOffset.UtcNow.AddMinutes(-1) };
         Assert.Equal(HttpStatusCode.OK, (await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([item]), CloudContract.Json)).StatusCode);
     }
 
