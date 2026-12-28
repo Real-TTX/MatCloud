@@ -1,5 +1,5 @@
-using MatCloud.Apps.Do;
 using MatCloud.Core.Modules;
+using MatDo.CloudModule;
 using MatNote.CloudModule;
 using ThixCalendar.CloudModule;
 using ThixClip.CloudModule;
@@ -10,7 +10,7 @@ namespace MatCloud;
 /// <summary>
 /// The app modules of this build: one line per module. MatCloud's own modules are projects under src/Apps (no new one is written there); a module from
 /// its product's repository is a package taken by its version property (ThixClip.CloudModule, ThixContacts.CloudModule, ThixCalendar.CloudModule,
-/// MatNote.CloudModule, MatDrive.CloudModule, MatOffice.CloudModule, TapSale.CloudModule; docs/MODULES.md). A retired module of MatCloud's own (MatCloud.Apps.Drive, replaced by MatDrive's on
+/// MatDo.CloudModule, MatNote.CloudModule, MatDrive.CloudModule, MatOffice.CloudModule, TapSale.CloudModule; docs/MODULES.md). A retired module of MatCloud's own (MatCloud.Apps.Drive, replaced by MatDrive's on
 /// 12.12.2026) keeps only its tables, read only, until it is deleted: the module of its product moved their data at its first start.
 /// </summary>
 public static class InstalledModules

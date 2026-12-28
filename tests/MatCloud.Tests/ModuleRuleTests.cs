@@ -161,7 +161,7 @@ public sealed partial class ModuleRuleTests
         // a retired module serves nothing (the host removes its application part), so its pages do not stand over the module of its product
         var retired = CloudModules.RetiredAssemblies;
         var host = AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic && FromThisRepository(a) && !retired.Contains(a.GetName().Name!)).SelectMany(RazorItems).ToList();
-        Assert.Contains(host, i => i.Route == "/do");
+        Assert.Contains(host, i => i.Route == "/");
 
         var product = ProductModules
             .SelectMany(m => new[] { m.GetType().Assembly }.Concat(m.GetType().Assembly.GetReferencedAssemblies().Select(TryLoad).OfType<Assembly>()))
@@ -184,10 +184,10 @@ public sealed partial class ModuleRuleTests
         Assert.Empty(Collisions([new RazorItem("Product.Web", "/Pages/_ViewImports.cshtml", null)], [new RazorItem("MatCloud", "/Pages/_ViewImports.cshtml", null)]));
         Assert.Single(Collisions([new RazorItem("Product.Web", "/Pages/_ViewStart.cshtml", null)], [new RazorItem("MatCloud.Core", "/Pages/_ViewStart.cshtml", null)]));
 
-        // the routes are read as ASP.NET Core does: a template of its own, or the folder of the page
-        var doPages = RazorItems(typeof(MatCloud.Apps.Do.DoModule).Assembly);
-        Assert.Contains(doPages, i => i.Route == "/do/inbox");
-        Assert.Contains(doPages, i => i.Path == "/Pages/Shared/_DoMenu.cshtml" && i.Route is null);
+        // the routes are read as ASP.NET Core does: a template of its own, or the folder of the page (MatDo.Web's pages name theirs; /Do comes from the adapter's convention)
+        var doPages = RazorItems(typeof(MatDo.Hosting.MatDoWeb).Assembly);
+        Assert.Contains(doPages, i => i.Route == "/inbox");
+        Assert.Contains(doPages, i => i.Path == "/Pages/Shared/_MatDoNav.cshtml" && i.Route is null);
     }
 
     private static Assembly? TryLoad(AssemblyName name)
