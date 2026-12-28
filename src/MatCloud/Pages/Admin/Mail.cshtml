@@ -3,7 +3,7 @@
 @using MatCloud.Core.Business
 @{
     ViewData["Title"] = "Mail";
-    ViewData["PageSub"] = "Über diesen Mailserver senden die Apps ihre Mails, zum Beispiel Rechnungen aus MatBill.";
+    ViewData["PageSub"] = "Über diesen Mailserver sendet die MatCloud ihre eigenen Mails (die Bestätigung der Registrierung) und die Apps ihre Mails, zum Beispiel Rechnungen aus MatBill.";
     ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Mail", null) };
     var server = Model.Server;
     var fixedServer = server is { Fixed: true };
@@ -69,6 +69,16 @@
         <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("save")<span>Speichern</span></button>
     </div>
 </form>
+
+@if (server is null)
+{
+    <div class="mat-alert mat-alert--warning" role="status">
+        @UiHtml.Icon("alert")
+        <div class="mat-alert__body">Noch kein Mailserver eingerichtet: Die MatCloud sendet keine Mails, die Registrierung mit Bestätigungslink ist darum aus, und die Mails der Warteschlange warten.</div>
+    </div>
+}
+
+<p class="mat-hint">Die eigenen Mails der MatCloud (die Bestätigung der Registrierung) und ihre Versuche stehen unter <a href="/Admin/Queue">Administration › Warteschlange</a>.</p>
 
 <div class="mat-card">
     <div class="mat-card__head"><h2 class="mat-card__title">@UiHtml.Icon("users")Konten</h2></div>

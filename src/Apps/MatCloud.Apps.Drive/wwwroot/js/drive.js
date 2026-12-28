@@ -1,4 +1,4 @@
-/* ThixDrive in MatCloud: the lists of the Drive.
+/* MatDrive in MatCloud: the lists of the Drive.
    1. The selection: the boxes of the rows ([data-select-row], all at once [data-select-all]) enable the actions below the list by what they need
       (data-needs: "some", "one", "one-file"); "Herunterladen" gets the address of the one file, "Umbenennen" its name.
    2. Uploads: the dialog #drive-upload (choose or drop files) and files dropped on the list ([data-drop-target]) go up in pieces to /live/drive/uploads,

@@ -22,7 +22,7 @@ public sealed class MatDoModuleTests
 
         // the cloud list of the old /Do, as ThixDo and the old pages wrote it into the general sync
         await OldItemAsync(test, anna.Id, "projects", "inbox", """{"id":"inbox","revision":1,"updatedAt":"2026-12-01T09:00:00+00:00","updatedBy":"ANNA-PC","name":"Eingang","color":"#808080","isInbox":true,"sortOrder":0,"sections":[],"view":"list"}""");
-        await OldItemAsync(test, anna.Id, "tasks", "8c1f5c2e-0000-4000-8000-000000000001", """{"id":"8c1f5c2e-0000-4000-8000-000000000001","revision":3,"updatedAt":"2026-12-01T09:00:00+00:00","updatedBy":"ANNA-PC","createdAt":"2026-12-01T09:00:00+00:00","projectId":"inbox","content":"Milch kaufen","priority":2,"labels":[],"isCompleted":false,"sortOrder":0,"source":"App","comments":[],"completions":[]}""");
+        await OldItemAsync(test, anna.Id, "tasks", "8c1f5c2e-0000-4000-8000-000000000001", """{"id":"8c1f5c2e-0000-4000-8000-000000000001","revision":3,"updatedAt":"2026-12-01T09:00:00+00:00","updatedBy":"ANNA-PC","createdAt":"2026-12-01T09:00:00+00:00","projectId":"inbox","content":"Milch kaufen","priority":2,"dueDate":"2026-12-02","dueTime":"09:00","durationMinutes":45,"labels":[],"isCompleted":false,"sortOrder":0,"source":"App","comments":[],"completions":[]}""");
 
         var anonymous = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         Assert.Contains("/Account/Login", (await anonymous.GetAsync("/Do/Today")).Headers.Location?.OriginalString);
@@ -62,6 +62,10 @@ public sealed class MatDoModuleTests
         device.DefaultRequestHeaders.Add(CloudContract.ProtocolHeader, CloudContract.ProtocolVersion.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var me = await device.GetAsync("/api/v1/do/me");
         Assert.True(me.StatusCode == HttpStatusCode.OK, $"/api/v1/do/me: {(int)me.StatusCode} {await me.Content.ReadAsStringAsync()}");
+        var features = await me.Content.ReadAsStringAsync();
+        Assert.Contains("\"attachments\"", features);                     // what the programs offer only when the server can do it
+        Assert.Contains("\"duration\"", features);
+        Assert.Contains("\"durationMinutes\":45", await device.GetStringAsync("/api/v1/do/changes"));
         Assert.Contains("8c1f5c2e-0000-4000-8000-000000000001", await device.GetStringAsync("/api/v1/do/legacy-ids"));
 
         var old = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "tasks", Key = "x", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);

@@ -190,7 +190,7 @@ public sealed class ContactsTests
         // the data of the module is where it always was: the items of the general sync (app contacts) and the pictures in <data>/contacts/photos
         await using var test = await TestDatabase.CreateAsync();
         var anna = await test.AddUserAsync("anna", password: "anna-password");
-        var data = Directory.CreateTempSubdirectory("matcloud-contacts-").FullName;
+        var data = TempFolders.Create("matcloud-contacts-");
         var picture = Samples.Picture(10, 10);
         var id = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(picture));
         var folder = Path.Combine(data, "contacts", "photos", anna.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), id[..2]);

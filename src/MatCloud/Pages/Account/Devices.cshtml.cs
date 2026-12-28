@@ -5,7 +5,7 @@ using MatCloud.Core.Web;
 namespace MatCloud.Pages.Account;
 
 /// <summary>
-/// The tab "Geräte": the apps on the computers signed in to the account (ThixClip on ANNA-PC, ThixNote on the MacBook). A device is added by signing in
+/// The tab "Geräte": the apps on the computers signed in to the account (ThixClip on ANNA-PC, MatNote on the MacBook). A device is added by signing in
 /// in the app; it is removed on its own page.
 /// </summary>
 public sealed class DevicesModel : AppPageModel

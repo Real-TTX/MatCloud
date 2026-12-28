@@ -107,6 +107,7 @@ public sealed class MailModel(MailSetup mail) : AppPageModel
         }
 
         Flash($"Die Testmail an {TestAddress.Trim()} ist unterwegs.");
+        MailSpooler.Wake(); // a server that works now: what waits goes out too
         return RedirectToPage();
     }
 

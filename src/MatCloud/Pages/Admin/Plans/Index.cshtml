@@ -1,0 +1,32 @@
+@page "/Admin/Plans"
+@model MatCloud.Pages.Admin.Plans.IndexModel
+@{
+    ViewData["Title"] = "Tarife";
+    ViewData["PageSub"] = "Wie viel Speicher ein Konto hat – für alles zusammen: die Daten aller Apps und die Sicherungen. Jedes Konto hat den Standardtarif, bis du ihm unter Benutzer einen anderen gibst.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", null), ("Tarife", null) };
+}
+
+<div class="mat-list">
+    <mat-table caption="Tarife">
+        <thead>
+            <tr><th scope="col">Tarif</th><th scope="col">Speicher</th><th scope="col" class="mat-num">Konten</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr>
+                    <td data-label="Tarif" class="mat-table__primary"><a href="/Admin/Plans/Edit?id=@p.Id">@p.Name</a>@if (p.IsDefault) { <text> </text><span class="mat-pill mat-pill--accent">Standard</span> }</td>
+                    <td data-label="Speicher">@StorageService.QuotaText(p.QuotaBytes)</td>
+                    <td data-label="Konten" class="mat-num mat-mono">@p.Accounts</td>
+                    <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Admin/Plans/Edit?id=@p.Id" aria-label="@p.Name bearbeiten" data-tip="Bearbeiten">@UiHtml.Icon("edit")</a></div></td>
+                </tr>
+            }
+        </tbody>
+    </mat-table>
+
+    <p class="mat-hint">@UiHtml.Icon("info")<span>Neue Konten – angelegt, registriert oder über MatIdentity – bekommen den Standardtarif. Mehr Speicher gibt es zurzeit nur über die Administration.</span></p>
+
+    <div class="mat-actions">
+        <a class="mat-btn mat-btn--primary" href="/Admin/Plans/Edit">@UiHtml.Icon("plus")<span>Neuer Tarif</span></a>
+    </div>
+</div>

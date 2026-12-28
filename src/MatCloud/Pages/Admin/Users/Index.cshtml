@@ -17,7 +17,7 @@
     {
         <mat-table caption="Benutzer">
             <thead>
-                <tr><th scope="col">Benutzer</th><th scope="col">Rolle</th><th scope="col">Status</th><th scope="col" class="mat-hide-md">Letzte Anmeldung</th><th scope="col" class="mat-num mat-hide-sm">Geräte</th><th scope="col" class="mat-num mat-hide-sm">Apps</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr>
+                <tr><th scope="col">Benutzer</th><th scope="col">Rolle</th><th scope="col">Status</th><th scope="col" class="mat-hide-sm">Tarif</th><th scope="col" class="mat-hide-md">Letzte Anmeldung</th><th scope="col" class="mat-num mat-hide-sm">Geräte</th><th scope="col" class="mat-num mat-hide-sm">Apps</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr>
             </thead>
             <tbody>
                 @foreach (var u in Model.Items)
@@ -26,6 +26,7 @@
                         <td data-label="Benutzer" class="mat-table__primary"><div class="mat-table__name"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@UiHtml.Initials(u.DisplayName)</span><span><a href="/Admin/Users/Edit?id=@u.Id">@u.DisplayName</a><small class="mat-mono">@u.UserName@(u.IsExternal ? " · MatIdentity" : "")</small></span></div></td>
                         <td data-label="Rolle"><span class="mat-pill @(u.IsAdmin ? "mat-pill--accent" : "mat-pill--plain")">@(u.IsAdmin ? "Administrator" : "Benutzer")</span></td>
                         <td data-label="Status">@if (!u.IsActive) { <span class="mat-pill mat-pill--error">Deaktiviert</span> } else if (u.IsLocked) { <span class="mat-pill mat-pill--warn">Gesperrt</span> } else { <span class="mat-pill mat-pill--ok">Aktiv</span> }</td>
+                        <td data-label="Tarif" class="mat-hide-sm">@Model.Plans.GetValueOrDefault(u.Id)</td>
                         <td data-label="Letzte Anmeldung" class="mat-hide-md">@(u.LastLoginDate is null ? "Nie" : UiDates.Stamp(u.LastLoginDate))</td>
                         <td data-label="Geräte" class="mat-num mat-mono mat-hide-sm">@u.Devices</td>
                         <td data-label="Apps" class="mat-num mat-mono mat-hide-sm">@u.Apps</td>

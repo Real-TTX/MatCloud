@@ -18,7 +18,6 @@ COPY ["src/MatCloud.Contract/MatCloud.Contract.csproj", "src/MatCloud.Contract/"
 COPY ["src/MatCloud.Core/MatCloud.Core.csproj", "src/MatCloud.Core/"]
 COPY ["src/MatCloud.Modules/MatCloud.Modules.csproj", "src/MatCloud.Modules/"]
 COPY ["src/Apps/MatCloud.Apps.Drive/MatCloud.Apps.Drive.csproj", "src/Apps/MatCloud.Apps.Drive/"]
-COPY ["src/Apps/MatCloud.Apps.Note/MatCloud.Apps.Note.csproj", "src/Apps/MatCloud.Apps.Note/"]
 COPY ["src/MatCloud/MatCloud.csproj", "src/MatCloud/"]
 # The domain packages (MatDo.Domain …) and the modules of the products (ThixCalendar.CloudModule …) come from GitHub Packages, which wants a token (build secret nuget_auth_token: CI's GITHUB_TOKEN; never in a layer).
 RUN --mount=type=secret,id=nuget_auth_token,required=false \
@@ -56,7 +55,7 @@ EXPOSE 4950
 
 COPY --from=build /app/publish .
 
-# One volume for what the app keeps in files: the keys that protect the sessions, the bindings of the platform, the files of ThixDrive (/data/drive), the pictures of ThixContacts (/data/contacts).
+# One volume for what the app keeps in files: the keys that protect the sessions, the bindings of the platform, the files of MatDrive (/data/drive), the pictures of ThixContacts (/data/contacts).
 # The database is the other container.
 RUN mkdir -p /data/keys && chown -R $APP_UID:$APP_UID /data
 VOLUME /data

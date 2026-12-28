@@ -128,6 +128,50 @@ public sealed class SetupState
     public void Done() => _done = true;
 }
 
+/// <summary>
+/// The space of the plan for the uploads in the browser (a module's pages and what they fetch under <c>/live</c>): a POST, PUT or PATCH of a signed-in
+/// person larger than <see cref="StorageService.SmallRequestBytes"/> that would not fit is 507 – JSON (<c>{ "message", "field" }</c>) for a fetch under
+/// <c>/live</c>, the error page otherwise. The device API weighs its uploads itself (<c>DeviceEndpoints</c>); the account and the administration pass.
+/// </summary>
+public sealed class StorageGuard(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, CurrentUser current)
+    {
+        var path = context.Request.Path;
+        if (current.Snapshot is { } user && !path.StartsWithSegments("/api") && !path.StartsWithSegments("/Account") && !path.StartsWithSegments("/Admin")
+            && await StorageService.UploadProblemAsync(context, user.Id) is { } full)
+        {
+            context.Response.StatusCode = StatusCodes.Status507InsufficientStorage;
+            if (path.StartsWithSegments("/live"))
+            {
+                await context.Response.WriteAsJsonAsync(new MatCloud.Contract.ApiError(full, "quota"), MatCloud.Contract.CloudContract.Json);
+            }
+
+            return;
+        }
+
+        await next(context);
+    }
+}
+
+/// <summary>
+/// An app that opens the files of another one (MatOffice) keeps nothing itself, so it would never become one of the person's apps by its data: the first
+/// file opened in it (a page of <c>ICloudModule.EditorPages</c>) makes it one, unless they hid it.
+/// </summary>
+public sealed class OpenedApps(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, CurrentUser current, AppDbContext db)
+    {
+        await next(context);
+
+        if (HttpMethods.IsGet(context.Request.Method) && context.Response.StatusCode == StatusCodes.Status200OK && current.IsAuthenticated
+            && CloudModules.IsEditorPage(context.Request.Path.Value) && CloudModules.ForPath(context.Request.Path.Value) is { } module)
+        {
+            await AppChoices.OpenedAsync(db, current.Actor, module.AppId);
+        }
+    }
+}
+
 /// <summary>On a fresh database the first visit goes to the setup assistant, which creates the first administrator.</summary>
 public sealed class SetupRedirect(RequestDelegate next)
 {
@@ -175,20 +219,29 @@ public sealed class ForcePasswordChange(RequestDelegate next)
 
 /// <summary>
 /// Headers every response carries: no inline script or style (the toolkit needs none), nothing from another site, no guessing of types.
+/// A page may hold only frames of MatCloud itself, and only MatCloud frames its pages: MatNote shows the open note beside its list, the Drive a PDF in its preview.
 /// <c>MAT_FRAME_ANCESTORS</c> (MatPlatform) replaces <c>frame-ancestors</c> when Mattiverse shows MatCloud in its window.
 /// </summary>
 public sealed class SecurityHeaders(RequestDelegate next)
 {
     private const string Policy =
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
-        "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+    /// <summary>
+    /// The policy of the pages a module names as an editor (<c>ICloudModule.EditorPages</c>, MatOffice's editors): a document carries its fonts, colours and the
+    /// place of its shapes and cells as inline styles. Inline styles and fonts as data: there, still never an inline script.
+    /// </summary>
+    public const string EditorPolicy =
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; " +
+        "frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 
     public Task InvokeAsync(HttpContext context)
     {
         var headers = context.Response.Headers;
-        headers["Content-Security-Policy"] = Policy;
+        headers["Content-Security-Policy"] = CloudModules.IsEditorPage(context.Request.Path.Value) ? EditorPolicy : Policy;
         headers["X-Content-Type-Options"] = "nosniff";
-        headers["X-Frame-Options"] = "DENY";
+        headers["X-Frame-Options"] = "SAMEORIGIN";
         headers["Referrer-Policy"] = "same-origin";
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), clipboard-write=(self)";
         return next(context);
@@ -244,6 +297,48 @@ public sealed class MaintenanceService(IServiceScopeFactory scopes, ILogger<Main
         {
             logger.LogInformation("Housekeeping: {Sessions} sessions, {Links} device sign-ins, {Tombstones} old tombstones, {Modules} expired entries and {Mails} old mail records removed.",
                 sessions, links, tombstones, modules, mails);
+        }
+    }
+}
+
+/// <summary>
+/// Sends the mail spool (<see cref="MailSpooler"/>): woken by a new mail, else every 30 seconds, so a mail that waits for its next attempt goes out on
+/// time. A failure of a round is logged and the next round comes as usual.
+/// </summary>
+public sealed class MailSpoolWorker(IServiceScopeFactory scopes, MailSetup setup, ILogger<MailSpoolWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                try
+                {
+                    using var scope = scopes.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    int sent;
+                    do
+                    {
+                        sent = await MailSpooler.DeliverDueAsync(db, setup, ct: stoppingToken);
+                        if (sent > 0)
+                        {
+                            logger.LogInformation("Mail spool: {Count} mails sent.", sent);
+                        }
+                    }
+                    while (sent > 0);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "The mail spool failed; it tries again later.");
+                }
+
+                await MailSpooler.WaitAsync(TimeSpan.FromSeconds(30), stoppingToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // the app stops
         }
     }
 }

@@ -19,7 +19,7 @@ public sealed class DriveTests
 
     private static Actor Device(User user, string app, string name = "ANNA-PC") => CloudModules.DeviceActor(user.Id, user.IsAdmin, 7, name, app);
 
-    private static DriveStore NewStore() => new(Directory.CreateTempSubdirectory("matcloud-drive-").FullName);
+    private static DriveStore NewStore() => new(TempFolders.Create("matcloud-drive-"));
 
     private static MemoryStream Bytes(string text) => new(System.Text.Encoding.UTF8.GetBytes(text));
 
@@ -365,10 +365,12 @@ public sealed class DriveTests
         Assert.False(store.Exists(Convert.ToHexStringLower(SHA256.HashData("nur hier"u8.ToArray()))));
         Assert.True(store.Exists(shared.Sha256!));
 
-        // anna deletes her Drive: ben's file with the same content stays
+        // anna deletes her Drive: ben's file with the same content stays (the Drive module is MatDrive's now: these are the old tables of the retired module,
+        // which the host empties for the account with the module of its product)
         await AppService.DeleteMyDataAsync(test.NewContext(), Browser(anna), CloudApps.Drive);
-        Assert.Equal(0, (await AppService.UsageAsync(test.NewContext(), anna.Id, CloudApps.Drive)).Items);
-        Assert.Equal(1, (await AppService.UsageAsync(test.NewContext(), ben.Id, CloudApps.Drive)).Items);
+        var old = new MatCloud.Apps.Drive.DriveModule();
+        Assert.Equal(0, (await old.UsageAsync(ModuleHost.ServicesFor(test.NewContext()), anna.Id, CancellationToken.None)).Items);
+        Assert.Equal(1, (await old.UsageAsync(ModuleHost.ServicesFor(test.NewContext()), ben.Id, CancellationToken.None)).Items);
         Assert.Equal(0, await DriveHousekeeping.SweepAsync(test.NewContext(), store, CancellationToken.None));
         Assert.True(store.Exists(shared.Sha256!));
     }

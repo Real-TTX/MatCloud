@@ -60,13 +60,18 @@ public enum DeviceLinkState
 /// <summary>The answer of a poll (always 200): the state, and the sign-in once it is approved.</summary>
 public sealed record DeviceLinkPollResponse(DeviceLinkState State, DeviceLoginResponse? Login = null);
 
-/// <summary>GET <see cref="CloudContract.Account"/>: the account and the device as the cloud knows them.</summary>
+/// <summary>
+/// GET <see cref="CloudContract.Account"/>: the account and the device as the cloud knows them. <paramref name="UserId"/> (contract 1.36.0) names the
+/// account for good – an administrator may rename <paramref name="UserName"/> – so a server that signs its people in with MatCloud (MatGame) links them
+/// by it; null from a MatCloud before 1.36.0.
+/// </summary>
 public sealed record AccountInfo(
     string UserName,
     string DisplayName,
     string DeviceName,
     string App,
-    string ServerVersion);
+    string ServerVersion,
+    long? UserId = null);
 
 /// <summary>
 /// POST <see cref="CloudContract.DeviceHandoff"/> by MatLauncher: a sign-in for <paramref name="App"/> on the launcher's computer, for the account of the

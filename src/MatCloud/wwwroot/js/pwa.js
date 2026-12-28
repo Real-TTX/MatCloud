@@ -30,7 +30,8 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form || !form.matches || !form.matches('[data-logout]')) { return; }
-    if (window.caches) { caches.delete('mc-pages'); caches.delete('mc-images'); }
+    // everything but the shell is the person's: the copies of pages and pictures, and what a module's own worker keeps (TapSale)
+    if (window.caches) { caches.keys().then(function (keys) { keys.forEach(function (key) { if (key.indexOf('matcloud-') !== 0) { caches.delete(key); } }); }); }
     if (navigator.serviceWorker && navigator.serviceWorker.controller) { navigator.serviceWorker.controller.postMessage('mc-clear'); }
   });
 })();

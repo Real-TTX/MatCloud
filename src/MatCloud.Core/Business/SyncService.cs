@@ -279,9 +279,14 @@ public static class SyncService
     };
 
     /// <summary>A device of another app (unless the module grants it), and an app with a module of its own, may not change the general sync of <paramref name="app"/>.</summary>
+    /// <summary>
+    /// Writing: a device of the app (or a guest the module lets in) while the app has a general sync. The account itself (its pages, a module acting for it, no
+    /// device) reaches the items of an app whose module keeps no general sync too – what the module moves out of it (MatNote: the old notes); a write into a
+    /// collection the module does not keep is refused all the same (<see cref="RequireCollections"/>).
+    /// </summary>
     private static void Require(Actor actor, string app)
     {
-        if (!actor.MayUse(app) || !CloudModules.UsesGeneralSync(app) || !CloudApps.IsKnown(app))
+        if (!actor.MayUse(app) || (!CloudModules.UsesGeneralSync(app) && actor.DeviceId is not null) || !CloudApps.IsKnown(app))
         {
             throw new NotAllowedException(actor.MayRead(app) ? "Dieses Gerät darf diese Daten nur lesen." : "Dieses Gerät darf diese Daten nicht lesen.");
         }
@@ -299,10 +304,10 @@ public static class SyncService
         }
     }
 
-    /// <summary>Reading: also a device of an app the module lets read (<see cref="ICloudModule.ReadingGuestApps"/>).</summary>
+    /// <summary>Reading: also a device of an app the module lets read (<see cref="ICloudModule.ReadingGuestApps"/>); the account itself as in <see cref="Require"/>.</summary>
     private static void RequireRead(Actor actor, string app)
     {
-        if (!actor.MayRead(app) || !CloudModules.UsesGeneralSync(app) || !CloudApps.IsKnown(app))
+        if (!actor.MayRead(app) || (!CloudModules.UsesGeneralSync(app) && actor.DeviceId is not null) || !CloudApps.IsKnown(app))
         {
             throw new NotAllowedException("Dieses Gerät darf diese Daten nicht lesen.");
         }

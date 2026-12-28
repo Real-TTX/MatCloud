@@ -1,0 +1,31 @@
+@model AccountStorage
+@*
+    The space of the person's plan: what everything takes (every app, the backups) of the plan's space, as a line and a bar; the bar turns to the error
+    colour from 90 %. Without a limit only the line. The width is an SVG attribute (no inline styles under the CSP).
+*@
+@{
+    var level = Model.Share >= 1 ? "full" : Model.Share >= 0.9 ? "high" : "ok";
+}
+<div class="mc-plan" data-level="@level">
+    <p class="mc-plan__line">
+        @if (Model.QuotaBytes is { } quota)
+        {
+            <span><strong>@UiHtml.Bytes(Model.UsedBytes)</strong> von @UiHtml.Bytes(quota) belegt</span>
+        }
+        else
+        {
+            <span><strong>@UiHtml.Bytes(Model.UsedBytes)</strong> belegt · unbegrenzt</span>
+        }
+        <span class="mat-pill mat-pill--plain">Tarif @Model.PlanName</span>
+    </p>
+    @if (Model.QuotaBytes is not null)
+    {
+        <svg class="mc-plan__bar" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label="@($"{Math.Round(Model.Share * 100)} % belegt")" focusable="false">
+            <rect class="mc-plan__track" width="100" height="8" rx="4" /><rect class="mc-plan__fill" width="@HomeUi.Percent(Model.Share)" height="8" rx="4" />
+        </svg>
+        @if (Model.IsFull)
+        {
+            <p class="mc-plan__note">Dein Speicher ist voll: Neues kommt erst wieder in die MatCloud, wenn du etwas löschst oder die Administration dir mehr Speicher gibt.</p>
+        }
+    }
+</div>

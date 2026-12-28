@@ -441,8 +441,8 @@ public sealed class StoreSigningKeys(IDataProtectionProvider protection, ILogger
     }
 
     /// <summary>
-    /// The keys in order, with an active one: tidies them (<see cref="Tidy"/>) and makes an active key when there is none – under the lock, then
-    /// read again. Never retires an active key because it cannot be read (see the class).
+    /// The keys in order, with an active one: tidies them (<see cref="Tidy"/>) and makes an active key when there is none – under the lock of the
+    /// keys in this process and in the database (<see cref="LockedAsync{T}"/>), then read again. Never retires an active key because it cannot be read (see the class).
     /// </summary>
     public async Task<IReadOnlyList<StoreSigningKey>> EnsureAsync(AppDbContext db, CancellationToken ct = default)
     {
@@ -452,29 +452,24 @@ public sealed class StoreSigningKeys(IDataProtectionProvider protection, ILogger
             return keys;
         }
 
-        await _lock.WaitAsync(ct);
-        try
+        return await LockedAsync(db, async () =>
         {
-            keys = await ReadAsync(db, ct);
-            if (IsInOrder(keys))
+            var current = await ReadAsync(db, ct);
+            if (IsInOrder(current))
             {
-                return keys;
+                return current;
             }
 
             var now = DateTimeOffset.UtcNow;
-            var after = Tidy(keys, IsReadable, now).ToList();
+            var after = Tidy(current, IsReadable, now).ToList();
             if (!after.Any(k => k.State == StoreKeyState.Active))
             {
                 after.Add(Create(StoreKeyState.Active, now));
             }
 
-            await SaveAsync(db, keys, after, ct);
+            await SaveAsync(db, current, after, ct);
             return await ReadAsync(db, ct);
-        }
-        finally
-        {
-            _lock.Release();
-        }
+        }, ct);
     }
 
     /// <summary>
@@ -505,8 +500,7 @@ public sealed class StoreSigningKeys(IDataProtectionProvider protection, ILogger
     public async Task<Outcome> ChangeAsync(AppDbContext db, Func<IReadOnlyList<StoreSigningKey>, Outcome<IReadOnlyList<StoreSigningKey>>> change, CancellationToken ct = default)
     {
         await EnsureAsync(db, ct);
-        await _lock.WaitAsync(ct);
-        try
+        return await LockedAsync(db, async () =>
         {
             var keys = await ReadAsync(db, ct);
             var outcome = change(keys);
@@ -517,6 +511,31 @@ public sealed class StoreSigningKeys(IDataProtectionProvider protection, ILogger
 
             await SaveAsync(db, keys, outcome.Value!, ct);
             return Outcome.Success();
+        }, ct);
+    }
+
+    /// <summary>
+    /// The key of the advisory lock of the signing keys ("MSTK" + 1), outside the range of the streams' locks (<see cref="Revisions"/>, 0x4D43…).
+    /// Advisory locks are per database, so this one key serves every MatCloud.
+    /// </summary>
+    public const long LockKey = 0x4D53_544B_0000_0001L;
+
+    /// <summary>
+    /// Runs <paramref name="work"/> under the lock of the keys: the lock of this process (no second connection waits in PostgreSQL for nothing) and,
+    /// inside a transaction, <c>pg_advisory_xact_lock</c> – so several instances of MatCloud on one database (scaled out, a rolling update) never
+    /// make a second active key or apply two changes of the administration over each other. Each statement in the transaction reads what the other
+    /// instance committed before it released the lock (read committed). The lock ends with the transaction, also when <paramref name="work"/> fails.
+    /// </summary>
+    private async Task<T> LockedAsync<T>(AppDbContext db, Func<Task<T>> work, CancellationToken ct)
+    {
+        await _lock.WaitAsync(ct);
+        try
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock({0})", [LockKey], ct);
+            var result = await work();
+            await transaction.CommitAsync(ct);
+            return result;
         }
         finally
         {

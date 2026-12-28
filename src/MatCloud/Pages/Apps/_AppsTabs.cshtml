@@ -1,0 +1,6 @@
+@model string
+@* The two pages of the apps: the person's own and all (each a page of its own). *@
+<mat-tabs label="Apps">
+    <mat-tab href="/Apps" active="@(Model == "mine")" icon="grid">Meine Apps</mat-tab>
+    <mat-tab href="/Apps/All" active="@(Model == "all")" icon="store">Alle Apps</mat-tab>
+</mat-tabs>

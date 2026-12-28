@@ -7,9 +7,9 @@
 
 <div class="mat-auth__card">
     <div class="mat-auth__brand">
-        @Ui.Logo("lg")
-        <h1>MatCloud</h1>
-        <p class="mat-muted">Die Cloud deiner Thix-Apps: Zwischenablage, Notizen und Einstellungen auf allen Geräten.</p>
+        <a href="/" class="mc-auth-home" aria-label="Zur Startseite">@Ui.Logo("lg")</a>
+        <h1>Anmelden</h1>
+        <p class="mat-muted">Willkommen zurück in deiner MatCloud.</p>
     </div>
 
     @if (Model.SignedOut)
@@ -54,7 +54,7 @@
     <form class="mat-form" method="post" novalidate id="login-form">
         <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
         <partial name="_MatFormSummary" model="ViewData.ModelState" />
-        <mat-field name="UserName" label="Benutzername" required autocomplete="username" value="@Model.UserName" autofocus msg-required="Bitte den Benutzernamen eingeben." />
+        <mat-field name="UserName" label="E-Mail oder Benutzername" required autocomplete="username" value="@Model.UserName" autofocus msg-required="Bitte E-Mail oder Benutzername eingeben." />
         <mat-field name="Password" kind="password" label="Passwort" required autocomplete="current-password" msg-required="Bitte das Passwort eingeben." />
         <mat-field name="Remember" kind="check" label="Angemeldet bleiben" value="@Model.Remember.ToString()" />
         <div class="mat-btn-row mat-btn-row--plain">
@@ -66,11 +66,23 @@
                 <a class="mat-btn mat-btn--secondary mat-btn--block" href="@Model.IdentitySignInUrl">@UiHtml.Icon("key")<span>Mit MatIdentity anmelden</span></a>
             </div>
         }
+        else if (Model.RegistrationOpen)
+        {
+            <p class="mat-muted mc-center">Noch kein Konto? <a href="/Account/Register">Jetzt registrieren</a></p>
+        }
         else
         {
             <p class="mat-muted mc-center">Kein Konto? Die Administration legt Konten an.</p>
         }
     </form>
+
+    @if (Model.Unconfirmed)
+    {
+        <form method="post" asp-page="/Account/Confirm" asp-page-handler="Resend" class="mc-center">
+            <input type="hidden" name="Email" value="@Model.UserName" />
+            <button type="submit" class="mat-btn mat-btn--secondary">@UiHtml.Icon("mail")<span>Bestätigungsmail noch einmal senden</span></button>
+        </form>
+    }
 
     @if (Model.PendingLink is not null)
     {

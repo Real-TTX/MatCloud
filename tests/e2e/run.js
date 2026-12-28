@@ -89,7 +89,7 @@ async function signIn(page, who) {
 
 (async () => {
   fs.mkdirSync(shots, { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ ...__launchTarget('msedge'), headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: 'de-DE' });
   const page = await context.newPage();
   const errors = [];
@@ -227,7 +227,7 @@ async function signIn(page, who) {
     check(pending.data.state === 'Pending', 'before the confirmation the device waits');
     await page.goto(link.data.verificationUrl.replace(/^https?:\/\/[^/]+/, base));
     await shot(page, '30-connect');
-    check((await page.content()).includes('MATTHIAS-PC') && (await page.content()).includes('ThixNote'), 'the page Connect names the device and the app');
+    check((await page.content()).includes('MATTHIAS-PC') && (await page.content()).includes('MatNote'), 'the page Connect names the device and the app');
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Verbinden")')]);
     await shot(page, '31-connected');
     const approved = await api('POST', '/api/v1/devices/link/poll', null, { pollToken: link.data.pollToken });
@@ -261,12 +261,12 @@ async function signIn(page, who) {
     await page.waitForSelector('.mc-note-grid');
     await shot(page, '40-notes');
     check((await page.$$eval('.mc-note-card', (r) => r.length)) >= 4, 'the notes of ThixNote are listed');
-    // the pages of the module wear the brand of ThixNote: logo and name above the menu, its colour, its title, its manifest
-    check(await page.getAttribute('html', 'data-app') === 'thixnote' && (await page.title()).endsWith('· ThixNote')
-      && (await page.textContent('.mc-brand__name')).trim() === 'ThixNote' && await page.getAttribute('link[rel=manifest]', 'href') === '/Note/manifest.webmanifest',
-      'the notes wear the brand of ThixNote');
+    // the pages of the module wear the brand of MatNote: logo and name above the menu, its colour, its title, its manifest
+    check(await page.getAttribute('html', 'data-app') === 'matnote' && (await page.title()).endsWith('· MatNote')
+      && (await page.textContent('.mc-brand__name')).trim() === 'MatNote' && await page.getAttribute('link[rel=manifest]', 'href') === '/Note/manifest.webmanifest',
+      'the notes wear the brand of MatNote');
     const noteManifest = await api('GET', '/Note/manifest.webmanifest');
-    check(noteManifest.status === 200 && noteManifest.data.name === 'ThixNote' && noteManifest.data.start_url === '/Note', 'ThixNote can be installed on its own');
+    check(noteManifest.status === 200 && noteManifest.data.name === 'MatNote' && noteManifest.data.start_url === '/Note', 'MatNote can be installed on its own');
     await page.goto(base + '/Note?folder=Projekte');
     check((await page.$$eval('.mc-note-card', (r) => r.length)) === 2, 'a folder shows its notes');
     const projectKey = notes[1].key;
@@ -345,9 +345,13 @@ async function signIn(page, who) {
     console.log('Overview, apps, settings of the clipboard, administration');
     await page.goto(base + '/');
     await shot(page, '32-overview');
-    check((await page.$$eval('.mc-tile', (a) => a.length)) >= 2, 'the overview shows a tile for every app with pages');
+    check((await page.$$eval('.mc-tile', (a) => a.length)) >= 2, 'the overview shows a tile for every app with data');
     await page.goto(base + '/Apps');
     await shot(page, '33-apps');
+    await page.goto(base + '/Apps/All');
+    await shot(page, '33b-apps-all');
+    await page.goto(base + '/Storage');
+    await shot(page, '33c-storage');
     await page.goto(base + '/Apps/Detail?id=note');
     await shot(page, '34-app-note');
     check((await page.content()).includes('>notes<'), 'the page of ThixNote shows its collection');
@@ -360,12 +364,12 @@ async function signIn(page, who) {
     await page.goto(base + '/Admin/Apps');
     await shot(page, '37-admin-apps');
     // switch ThixNote off: its device gets 403 and its menu goes; on again: it syncs again
-    await page.click('tr:has-text("ThixNote") button[type=submit]');
+    await page.click('tr:has-text("MatNote") button[type=submit]');
     await page.waitForSelector('dialog[open]');
     await Promise.all([page.waitForNavigation(), page.click('dialog[open] .mat-btn--danger, dialog[open] .mat-btn--primary')]);
     check((await api('GET', '/api/v1/sync/changes?since=0', noteToken)).status === 403, 'a switched-off app gets 403');
     await shot(page, '37b-admin-apps-off');
-    await Promise.all([page.waitForNavigation(), page.click('tr:has-text("ThixNote") button[type=submit]')]);
+    await Promise.all([page.waitForNavigation(), page.click('tr:has-text("MatNote") button[type=submit]')]);
     check((await api('GET', '/api/v1/sync/changes?since=0', noteToken)).status === 200, 'switched on again, it syncs again');
     const health = await api('GET', '/api/health');
     check(health.status === 200 && health.data.app === 'matcloud', 'the platform contract answers /api/health');
@@ -397,7 +401,7 @@ async function signIn(page, who) {
       const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, locale: 'de-DE' });
       const p = await phone.newPage();
       await signIn(p, admin);
-      for (const [url, name] of [['/', 'overview'], ['/Apps', 'apps'], ['/Connect', 'connect'], ['/Note', 'notes'], ['/Note/View?key=' + projectKey, 'note'], ['/Clip', 'history'], [imageHref, 'clip-image'], [firstText, 'clip-text'], ['/Clip/Edit', 'new'], ['/Account', 'account'], ['/Account/Devices', 'devices'], ['/Admin/Users', 'users'], ['/Admin/Apps', 'admin-apps']]) {
+      for (const [url, name] of [['/', 'overview'], ['/Apps', 'apps'], ['/Apps/All', 'apps-all'], ['/Storage', 'storage'], ['/Connect', 'connect'], ['/Note', 'notes'], ['/Note/View?key=' + projectKey, 'note'], ['/Clip', 'history'], [imageHref, 'clip-image'], [firstText, 'clip-text'], ['/Clip/Edit', 'new'], ['/Account', 'account'], ['/Account/Devices', 'devices'], ['/Admin/Users', 'users'], ['/Admin/Apps', 'admin-apps']]) {
         await p.goto(base + url);
         await shot(p, `20-phone-${scheme}-${name}`);
         await shotEnd(p, `20-phone-${scheme}-${name}-end`);
@@ -461,3 +465,20 @@ async function signIn(page, who) {
   console.log(failures === 0 ? '\nAll checks passed. Screenshots: ' + shots : `\n${failures} check(s) failed. Screenshots: ${shots}`);
   process.exit(failures === 0 ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// Never Edge or Chrome on Windows: Playwright gives every launch a fresh profile, and each such start
+// counts as a failed Windows sign-in (ten lock the account). There Playwright's own headless shell
+// (npx playwright-core install chromium-headless-shell); elsewhere (CI on Linux) the channel stays as it was.
+function __launchTarget(channel) {
+  if (process.platform !== 'win32') return channel ? { channel } : {};
+  const fs = process.getBuiltinModule('fs'), path = process.getBuiltinModule('path');
+  const custom = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  const root = custom && custom !== '0' ? custom : path.join(process.env.LOCALAPPDATA || '', 'ms-playwright');
+  const shells = fs.existsSync(root) ? fs.readdirSync(root).filter(d => d.startsWith('chromium_headless_shell-')) : [];
+  shells.sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  for (const d of shells) {
+    const exe = path.join(root, d, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe');
+    if (fs.existsSync(exe)) return { executablePath: exe };
+  }
+  throw new Error(`No Playwright headless shell under ${root}: run "npx playwright-core install chromium-headless-shell" (never Edge or Chrome on Windows).`);
+}

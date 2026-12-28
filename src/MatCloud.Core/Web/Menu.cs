@@ -10,8 +10,8 @@ namespace MatCloud.Core.Web;
 public sealed record MenuArea(string Id, string Title, string Icon, string Href, string Partial, string? Logo = null);
 
 /// <summary>
-/// The menus: MatCloud itself (overview, apps, devices), one per app module that is switched on (ThixClip: the clipboard), the account and, for an
-/// administrator, the administration. A page belongs to one of them by its address.
+/// The menus: MatCloud itself (overview, apps, devices), one per app module of the person's own apps (<see cref="AppChoices.MenuAsync"/>), the account
+/// and, for an administrator, the administration. A page belongs to one of them by its address.
 /// </summary>
 public static class Menu
 {
@@ -19,10 +19,10 @@ public static class Menu
     public const string Account = "account";
     public const string Admin = "admin";
 
-    public static IReadOnlyList<MenuArea> Areas(bool admin, IEnumerable<AppView> enabledApps)
+    public static IReadOnlyList<MenuArea> Areas(bool admin, IEnumerable<AppView> apps)
     {
         var areas = new List<MenuArea> { new(Home, "MatCloud", "cloud", "/", "_MenuHome") };
-        foreach (var app in enabledApps)
+        foreach (var app in apps)
         {
             if (CloudModules.Find(app.Id) is { } module)
             {

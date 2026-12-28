@@ -51,7 +51,7 @@ public sealed class DeviceTests
         // the person types the code in small letters without the dash
         var found = await DeviceLinkService.FindAsync(test.NewContext(), start.Value.Code.Replace("-", string.Empty).ToLowerInvariant());
         Assert.True(found.Ok);
-        Assert.Equal("ThixNote", found.Value!.AppName);
+        Assert.Equal("MatNote", found.Value!.AppName);
         Assert.Equal("ANNA-PC", found.Value.DeviceName);
 
         var approved = await DeviceLinkService.ApproveAsync(test.NewContext(), new Actor(anna.Id, false), start.Value.Code);
@@ -61,6 +61,7 @@ public sealed class DeviceTests
         var poll = await DeviceLinkService.PollAsync(test.NewContext(), start.Value.PollToken, "test");
         Assert.Equal(DeviceLinkState.Approved, poll.State);
         Assert.Equal("anna", poll.Login!.Account.UserName);
+        Assert.Equal(anna.Id, poll.Login.Account.UserId);
         Assert.NotNull(await DeviceService.AuthenticateAsync(test.NewContext(), poll.Login.Token));
 
         // once: the next poll and the code are used up
@@ -151,7 +152,7 @@ public sealed class DeviceTests
     [Fact]
     public void A_hand_over_waits_in_a_file_per_app_until_it_is_used_or_expired()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N"));
+        var folder = TempFolders.Track(Path.Combine(Path.GetTempPath(), "matcloud-handoff-" + Guid.NewGuid().ToString("N")));
         var before = CloudHandoff.Folder;
         CloudHandoff.Folder = folder;
         try

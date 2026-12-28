@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <!--
-    ThixDrive app icon, full detail (36 px and larger), drawn like the icons of ThixWrite, ThixCalc and ThixShow: an open folder with a written page
-    standing in it, on a tile in ThixDrive's teal (#0F766E). Geometry on a 256 grid. Made in MatCloud (the Drive is a module of MatCloud).
+    MatDrive app icon, full detail (36 px and larger), drawn like the icons of ThixWrite, ThixCalc and ThixShow: an open folder with a written page
+    standing in it, on a tile in MatDrive's teal (#0F766E). Geometry on a 256 grid. Made in MatCloud (the Drive is a module of MatCloud).
   -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">

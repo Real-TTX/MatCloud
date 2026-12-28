@@ -1,0 +1,33 @@
+@page "/Apps/All"
+@model MatCloud.Pages.Apps.AllModel
+@{
+    ViewData["Title"] = "Alle Apps";
+    ViewData["PageSub"] = "Füge hinzu, was du nutzen möchtest.";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("MatCloud", "/"), ("Apps", "/Apps"), ("Alle Apps", null) };
+}
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<partial name="_AppsTabs" model="@("all")" />
+
+<section>
+<h2 class="mc-apps__title">Im Browser</h2>
+<ul class="mc-apps" aria-label="Apps im Browser">
+    @foreach (var a in Model.WebApps)
+    {
+        <partial name="_StoreApp" model="a" />
+    }
+</ul>
+</section>
+
+@if (Model.DeviceApps.Any())
+{
+    <section>
+    <h2 class="mc-apps__title">Für deine Geräte</h2>
+    <p class="mc-apps__hint">Diese Apps kommen von selbst zu deinen Apps, sobald sie etwas in der MatCloud speichern. <a href="/Connect">Gerät verbinden</a></p>
+    <ul class="mc-apps" aria-label="Apps für deine Geräte">
+        @foreach (var a in Model.DeviceApps)
+        {
+            <partial name="_StoreApp" model="a" />
+        }
+    </ul>
+    </section>
+}

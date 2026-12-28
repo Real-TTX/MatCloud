@@ -25,7 +25,7 @@ public static class AccountService
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actor.UserId);
         return user is null
             ? Outcome<AccountInfo>.Missing()
-            : Outcome<AccountInfo>.Success(new AccountInfo(user.UserName, user.DisplayName, actor.DeviceName ?? string.Empty, actor.App ?? string.Empty, serverVersion));
+            : Outcome<AccountInfo>.Success(new AccountInfo(user.UserName, user.DisplayName, actor.DeviceName ?? string.Empty, actor.App ?? string.Empty, serverVersion, user.Id));
     }
 
     /// <summary>The tab "Allgemein": the name.</summary>

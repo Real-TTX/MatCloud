@@ -49,7 +49,7 @@ public static class DoClock
 
 /// <summary>
 /// The tasks of MatDo in MatCloud – the business layer of the pages. MatDo's apps (ThixDo on Windows and macOS, MatDo for iPhone) keep the account's cloud
-/// list in the general sync (app <c>do</c>, ThixDo docs/FORMAT.md › ThixCloud); these functions read and write the same items, so every device sees a
+/// list in the general sync (app <c>do</c>, ThixDo docs/FORMAT.md › MatCloud); these functions read and write the same items, so every device sees a
 /// change of the browser with its next round. Every change runs under the lock of the account's stream (<see cref="SyncService.ChangeAsync"/>) and is
 /// made from the records as they are then: a task page that was open while a device changed the task merges per field (what the page changed wins,
 /// every other field is the device's – ThixDo docs/CONCEPT.md › Conflicts), a check-off counts from the current state. The rules are ThixDo's own code

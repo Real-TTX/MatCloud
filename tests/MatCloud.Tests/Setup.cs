@@ -22,7 +22,7 @@ public static class TestApp
     public static WebApplicationFactory<Program> Create(TestDatabase test, string? dataDirectory = null, IDictionary<string, string?>? settings = null)
     {
         AppService.Forget();
-        var data = dataDirectory ?? Directory.CreateTempSubdirectory("matcloud-test-").FullName;
+        var data = dataDirectory ?? TempFolders.Create("matcloud-test-");
         return new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment("Testing");
