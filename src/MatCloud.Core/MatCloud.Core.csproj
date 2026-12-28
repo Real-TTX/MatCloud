@@ -27,6 +27,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.*" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
     <PackageReference Include="MailKit" Version="4.18.2" />
+    <!-- the bridge (MatDesign docs/BRIDGE.md): only its forwarder (IHttpForwarder), no routes or clusters -->
+    <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
     <!-- MatUi's Razor helpers (MatDesign docs/RAZOR.md): the form field, the button row, the table, the toolbar, pager, empty state, form summary, UiHtml, UiDates, UiPageModel -->
     <PackageReference Include="MatUi" Version="$(MatUiVersion)" />
   </ItemGroup>

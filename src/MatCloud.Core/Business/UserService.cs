@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using MatCloud.Contract;
+using MatCloud.Core.Bridging;
 using MatCloud.Core.Data;
 
 namespace MatCloud.Core.Business;
@@ -281,6 +282,9 @@ public static partial class UserService
             }
         }
 
+        // an account that is no administrator any more may have lost its bridges
+        BridgeSignals.Raise();
+
         return Outcome<long>.Success(user.Id);
     }
 
@@ -309,6 +313,7 @@ public static partial class UserService
 
         await db.AppChoices.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
         await SessionService.RevokeAllAsync(db, id);
+        await BridgeService.ReleaseAllAsync(db, id, ct);
         await DeviceService.RemoveAllAsync(db, id);
         db.Users.Remove(user);
         await db.SaveChangesAsync(ct);

@@ -95,8 +95,27 @@ set; actions open, users, apps, connections, clean up; launcher MatCloud with qu
 "Geräte" and "Apps an" for administrators; roles admin, user; consumes `identity.oidc`), `/api/health` (database, administrators), `/api/state`,
 `/api/configure`, `/api/actions/cleanUp`, `/api/connections` and the Connections area (`/Admin/Connections`). `MAT_FRAME_ANCESTORS` lets Mattiverse show it.
 
+## The bridge (MatDesign docs/BRIDGE.md, docs/CONTRACT.md "The bridge")
+
+MatDrive and MatFile at home reachable at `<name>.<MATCLOUD_BRIDGE_DOMAIN>` (`MatCloud.Core/Bridge`, namespace `MatCloud.Core.Bridging`; the rules and the table
+`Bridge` in `Business/BridgeService`).
+
+- **The edge** (`BridgeEdge`) stands directly behind `UseForwardedHeaders`: a host below the domain is forwarded and never reaches a page, a cookie, the rate
+  limits or the headers of MatCloud. The host the request came with counts before `X-Forwarded-Host` (`BridgeStartupFilter` notes it first of all), so a page of a bridge
+  cannot reach MatCloud by sending that header; the filter also keeps the frame policy of MatPlatform out of bridged answers. MatCloud's own host always
+  wins, even when it lies below the bridge domain; until that address is known (`MAT_PUBLIC_URL` or Administration › System, `BridgeSettings.Ready`) there are no
+  bridges at all – it could not be told from one –, the log and the administration say so. `LoadBridgesAsync` reads it before the first request.
+- **The visitors** (`BridgeVisitors`): at most 32 requests of one address (IPv6: /64) at once on a bridge and 256 on all, the rest waits in turn for up to 10 s;
+  the registry counts the streams per bridge, per account and in all. Behind a second proxy that hides the address all visitors count as one.
+- **The tunnel** (`BridgeRegistry`, `BridgeTunnel`, `BridgeStream`): in memory, one instance. Each tunnel has its own HTTP client whose connections are the
+  WebSockets the app opens on demand (YARP's `IHttpForwarder` does the proxying), so a tunnel that is replaced takes its idle connections with it. Who takes
+  an entry out of the waiting streams decides between pick-up, timeout and end; every stream gives its slot back exactly once.
+- **The watch** (`BridgeWatch`): at every `BridgeSignals.Raise()` – devices, accounts, apps, bridges change – and every 30 s one query asks which tunnels may go
+  on; the others end. A change that can end a bridge raises the signal **after** it is saved.
+- **Privacy:** nothing of a visitor's request is logged (the log category `Yarp` is off, it would write addresses).
+
 ## Housekeeping (every hour, and the action "Aufräumen")
 
-Ended sessions, sign-ins in the browser older than a day, tombstones of the general sync older than a year, and each module's own (the retention of the
+Ended sessions, sign-ins in the browser older than a day, names of bridges given back more than 365 days ago, tombstones of the general sync older than a year, and each module's own (the retention of the
 clips: older clips become tombstones, favourites and pinned ones stay; the Drive: the trash after 30 days, its tombstones after a year, expired uploads
 in pieces – and every hour on its own, `DriveWorker`: blobs nobody names and temporary files of broken uploads).

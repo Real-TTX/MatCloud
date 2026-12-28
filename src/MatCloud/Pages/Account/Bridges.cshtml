@@ -1,0 +1,43 @@
+@page "/Account/Bridges"
+@model MatCloud.Pages.Account.BridgesModel
+@{
+    ViewData["Title"] = "Konto";
+    ViewData["PageSub"] = "Deine Apps zu Hause, die über die MatCloud erreichbar sind";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Konto", "/Account"), ("Brücken", null) };
+}
+
+<partial name="_AccountTabs" model="@("bridges")" />
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("globe", "Noch keine Brücke", Model.Unavailable ?? "Schalte in MatDrive oder MatFile unter Administration › MatCloud „Über MatCloud erreichbar“ ein.",
+        false, null, null, null))" />
+}
+else
+{
+    if (Model.Unavailable is { } reason)
+    {
+        <div class="mat-alert mat-alert--warning" role="status">@UiHtml.Icon("alert")<div class="mat-alert__body">@reason</div></div>
+    }
+
+    <form method="post" novalidate>
+        <mat-table caption="Brücken">
+            <thead>
+                <tr><th scope="col">Adresse</th><th scope="col">Gerät</th><th scope="col">Status</th><th scope="col" class="mat-hide-sm">Zuletzt verbunden</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.Items)
+                {
+                    <tr>
+                        <td data-label="Adresse" class="mat-table__primary"><div class="mat-table__name"><span><a href="@b.Address" target="_blank" rel="noopener">@b.Name</a><small class="mat-mono">@b.Address</small></span></div></td>
+                        <td data-label="Gerät">@if (b.DeviceId is { } device) { <a href="/Account/Device?id=@device">@b.DeviceName</a> } else { <span class="mat-muted">entfernt</span> } <small>@b.AppName</small></td>
+                        <td data-label="Status"><span class="mat-pill @(b.Connected ? "mat-pill--ok" : "mat-pill--plain")">@(b.Connected ? "Verbunden" : "Nicht verbunden")</span></td>
+                        <td data-label="Zuletzt verbunden" class="mat-hide-sm">@(b.LastConnected is null ? "Nie" : UiDates.Ago(b.LastConnected.Value))</td>
+                        <td class="mat-table__cell-actions"><div class="mat-table__actions"><button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page-handler="Remove" asp-route-id="@b.Id" aria-label="@b.Name entfernen" data-tip="Entfernen"
+                            data-confirm="@($"{b.Address} entfernen? Die App ist dann nicht mehr über die MatCloud erreichbar.")" data-confirm-ok="Entfernen">@UiHtml.Icon("trash")</button></div></td>
+                    </tr>
+                }
+            </tbody>
+        </mat-table>
+    </form>
+}

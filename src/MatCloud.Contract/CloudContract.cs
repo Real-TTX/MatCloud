@@ -168,6 +168,12 @@ public static class CloudApps
     /// <summary>MatNote as a web app (an instance on a server, MatNote docs/DRIVE.md): keeps the notes of a person as files in the Drive of their account (<see cref="Drive.DriveContract.GuestApps"/>); nothing in the general sync. Its own id: MatNote Desktop and the notes in the cloud (<see cref="Note"/>) do not reach the Drive.</summary>
     public const string MatNoteServer = "matnote";
 
+    /// <summary>MatDrive as a web app (an instance on a server, connected through MatPlatform's MatCloudConnection): becomes reachable through MatCloud (<see cref="MatCloud.Contract.Bridge.BridgeContract"/>); nothing in the general sync. Its own id: the files in the cloud (<see cref="Drive"/>) are not its own.</summary>
+    public const string MatDriveServer = "matdrive";
+
+    /// <summary>MatFile (the file explorer of a NAS, a web app on a server, connected through MatPlatform's MatCloudConnection): becomes reachable through MatCloud (<see cref="MatCloud.Contract.Bridge.BridgeContract"/>); nothing in the general sync.</summary>
+    public const string MatFileServer = "matfile";
+
     /// <summary>MatOffice in MatCloud (the module <c>office</c> from MatOffice's repository, docs/OFFICE-IN-MATCLOUD.md): the editors for texts, tables, presentations and databases that open the files of the Drive in the browser (MatCloud.Modules' file handlers); no device app, nothing in the general sync. Not <see cref="Write"/>, <see cref="Calc"/> or <see cref="Show"/>: those stay the desktop apps' device ids.</summary>
     public const string Office = "office";
 
@@ -226,6 +232,8 @@ public static class CloudApps
         new(MatPaperServer, "MatPaper (Server)", "Die MatPaper-Instanz deines Unternehmens: Dokumente per Mail und Sicherungen"),
         new(MatBizServer, "MatBiz (Server)", "Die MatBiz-Instanz deines Unternehmens: Belege per Mail und Sicherungen"),
         new(MatNoteServer, "MatNote (Server)", "Ein eigener MatNote-Server: legt deine Notizen als Dateien in deine Ablage"),
+        new(MatDriveServer, "MatDrive (Server)", "Eine eigene MatDrive-Instanz: über eine Brücke von überall erreichbar"),
+        new(MatFileServer, "MatFile (Server)", "Eine eigene MatFile-Instanz: über eine Brücke von überall erreichbar"),
         new(Office, "MatOffice", "Texte, Tabellen, Präsentationen und Datenbanken aus der Ablage im Browser öffnen"),
         new(MatGame, "MatGame", "Die Mat-Spiele: mit dem MatCloud-Konto anmelden, ohne Zugriff auf deine Daten"),
         new(TapSale, "TapSale", "Die Kasse für Vereine und Veranstaltungen: Verkaufslisten, Verkäufe und Schichten auf allen Geräten, mit anderen geteilt"),

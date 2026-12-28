@@ -101,6 +101,9 @@ public static class DeviceEndpoints
                 : Error(StatusCodes.Status404NotFound, "Diese Sicherung gibt es nicht (mehr).");
         });
 
+        // The bridge of an app on a server (contract 1.46.0): its name, the control connection and the streams.
+        BridgeEndpoints.Map(device);
+
         // The general sync: only the apps without a module of their own (a module has its own routes).
         var sync = device.MapGroup(string.Empty).AddEndpointFilter(GeneralSyncAsync);
         // ?app= names another app's data (a grant of its module: ThixMail in the contacts and the calendar); the business layer checks the grant.

@@ -68,6 +68,9 @@ public static class AppBrands
 
         // the MatBiz of a company on its server: the tile "Geräte" of the overview shows the logo of every app of a computer, a server too
         [CloudApps.MatBizServer] = new(CloudApps.MatBizServer, "MatBiz", "Mat", "matbiz", "/img/apps/matbiz.svg", "/img/apps/matbiz-small.svg", "/img/apps/matbiz-256.png", "/img/apps/matbiz-512.png"),
+        // MatDrive and MatFile at home, connected for their bridge
+        [CloudApps.MatDriveServer] = new(CloudApps.MatDriveServer, "MatDrive", "Mat", "matdrive", "/img/apps/thixdrive.svg", "/img/apps/thixdrive-small.svg", "/img/apps/thixdrive-256.png", "/img/apps/thixdrive-512.png"),
+        [CloudApps.MatFileServer] = new(CloudApps.MatFileServer, "MatFile", "Mat", "matfile", "/img/apps/matfile.svg", "/img/apps/matfile.svg", null, null),
         [CloudApps.Git] = new(CloudApps.Git, "ThixGit", "Thix", "thixgit", "/img/apps/thixgit.svg", "/img/apps/thixgit-small.svg", "/img/apps/thixgit-256.png", "/img/apps/thixgit-512.png"),
         [CloudApps.Shred] = new(CloudApps.Shred, "ThixShred", "Thix", "thixshred", "/img/apps/thixshred.svg", "/img/apps/thixshred-small.svg", "/img/apps/thixshred-256.png", "/img/apps/thixshred-512.png"),
         [CloudApps.Data] = new(CloudApps.Data, "ThixData", "Thix", "thixdata", "/img/apps/thixdata.svg", "/img/apps/thixdata-small.svg", "/img/apps/thixdata-256.png", "/img/apps/thixdata-512.png"),

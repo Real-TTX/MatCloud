@@ -37,6 +37,10 @@ public sealed class EditModel(BackupStore backups) : AppPageModel
     [BindProperty]
     public int? MailMonthlyLimit { get; set; }
 
+    /// <summary>The switch „Brücken erlauben“ (administrators may have bridges anyway).</summary>
+    [BindProperty]
+    public bool MayBridge { get; set; }
+
     /// <summary>The mail limits of the account (null for a new one).</summary>
     public MailUserLimit? Mail { get; private set; }
 
@@ -76,6 +80,7 @@ public sealed class EditModel(BackupStore backups) : AppPageModel
         DisplayName = user.DisplayName;
         Role = user.IsAdmin ? "admin" : "user";
         IsActive = user.IsActive;
+        MayBridge = await BridgeService.IsAllowedAsync(Db, Actor, Id.Value, HttpContext.RequestAborted);
         Mail = await MailService.UserLimitAsync(Db, Actor, Id.Value, HttpContext.RequestAborted);
         MailAllowed = !(Mail?.Blocked ?? false);
         MailDailyLimit = Mail?.DailyLimit;
@@ -112,7 +117,8 @@ public sealed class EditModel(BackupStore backups) : AppPageModel
             }
         }
 
-        // the plan (a new account too: the account exists now)
+        // the bridges and the plan (a new account too: the account exists now)
+        await BridgeService.SetAllowedAsync(Db, Actor, Id ?? outcome.Value, MayBridge, HttpContext.RequestAborted);
         var assigned = await StorageService.AssignAsync(Db, Actor, Id ?? outcome.Value,
             long.TryParse(PlanId, NumberStyles.None, CultureInfo.InvariantCulture, out var planId) ? planId : null, HttpContext.RequestAborted);
         if (!assigned.Ok)

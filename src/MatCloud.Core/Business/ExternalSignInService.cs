@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using MatCloud.Core.Bridging;
 using MatCloud.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,9 +48,15 @@ public static class ExternalSignInService
                 return ExternalSignInResult.Refused("Dieses Konto ist in der MatCloud deaktiviert.");
             }
 
+            var wasAdmin = user.IsAdmin;
             await ApplyRoleAsync(db, user, identity.Role, ct);
             user.LastLoginDate = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
+            if (wasAdmin && !user.IsAdmin)
+            {
+                BridgeSignals.Raise();
+            }
+
             return ExternalSignInResult.SignedIn(user);
         }
 

@@ -84,6 +84,7 @@ internet put a TLS proxy in front (Matcad, Caddy, nginx, Traefik; `X-Forwarded-*
 | `MATCLOUD_CALENDAR_GOOGLE_SECRET` | the client secret of ThixCalendar's Google desktop client (the image of GitHub has it built in): MatCloud keeps the Google sign-ins ThixCalendar hands over |
 | `MATCLOUD_CALENDAR_GOOGLE_WEB_CLIENT_ID`, `MATCLOUD_CALENDAR_GOOGLE_WEB_CLIENT_SECRET` | a Google web client of this MatCloud (redirect `<address>/Calendar/Google`): Google accounts can be connected in the browser; otherwise the administrator enters it under Kalender › Einstellungen |
 | `MATCLOUD_CALENDAR_WORKER` | `off` stops the calendar sync on the server (tests) |
+| `MATCLOUD_BRIDGE_DOMAIN` | the domain of the bridges (`bridge.example.com`, better a domain of its own than one of MatCloud's): MatDrive and MatFile at home become reachable at `https://<name>.<domain>`; needs a wildcard DNS entry and a wildcard certificate, and a proxy that passes the host and WebSockets. **Needs MatCloud's own address** (`MAT_PUBLIC_URL` or Administration › System): until it is set there are no bridges. Empty: no bridges |
 | `MATCLOUD_DRIVE_QUOTA_GB` | the space of an account in MatDrive (default 10; 0 = no limit) |
 | `MATCLOUD_DRIVE_MAX_FILE_MB` | the largest file in MatDrive (default 2048) |
 | `MATSMTP_HOST`, `_PORT`, `_USERNAME`, `_PASSWORD`, `_FROM`, `_TLS` | the mail of the apps goes through MatSMTP (Mattiverse sets them for `mail.smtp`); otherwise the server of Administration › Mail, else no mail |

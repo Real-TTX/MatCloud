@@ -67,6 +67,9 @@ public sealed class User : SoftEntity
     public long? StoragePlanId { get; set; }
 
     public StoragePlan? StoragePlan { get; set; }
+
+    /// <summary>An administrator allowed this account bridges (<see cref="Bridge"/>); administrators may have them anyway.</summary>
+    public bool MayBridge { get; set; }
 }
 
 /// <summary>
@@ -175,6 +178,31 @@ public sealed class DeviceLink : Entity
 
     /// <summary>The device made when it was confirmed; its token goes to the device with the next poll.</summary>
     public long? DeviceId { get; set; }
+}
+
+/// <summary>
+/// A bridge (MatDesign docs/BRIDGE.md): the name an app on a server is reachable under, below the bridge domain. Given back it is deleted softly and stays
+/// held for its account until <see cref="ReleasedDate"/> is a year ago. The bridge of a removed device stays: another device of the account can take it.
+/// </summary>
+public sealed class Bridge : SoftEntity
+{
+    public long UserId { get; set; }
+
+    public User? User { get; set; }
+
+    /// <summary>The app of the device (<c>BridgeContract.Apps</c>).</summary>
+    public string App { get; set; } = string.Empty;
+
+    public long? DeviceId { get; set; }
+
+    public Device? Device { get; set; }
+
+    /// <summary>The name in lower case; unique among the live ones.</summary>
+    public string Name { get; set; } = string.Empty;
+
+    public DateTime? ReleasedDate { get; set; }
+
+    public DateTime? LastConnectedDate { get; set; }
 }
 
 /// <summary>Whether an app is switched on in this installation (no row = on).</summary>

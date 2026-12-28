@@ -17,6 +17,8 @@ public sealed class MatServerAppsTests
     [InlineData("matpaper", "MatPaper (Server)")]
     [InlineData("matbiz", "MatBiz (Server)")]
     [InlineData("matnote", "MatNote (Server)")]
+    [InlineData("matdrive", "MatDrive (Server)")]
+    [InlineData("matfile", "MatFile (Server)")]
     public void The_web_apps_have_ids_of_their_own(string id, string name)
     {
         Assert.True(CloudApps.IsKnown(id));

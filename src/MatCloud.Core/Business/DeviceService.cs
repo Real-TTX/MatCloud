@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using MatCloud.Contract;
+using MatCloud.Core.Bridging;
 using MatCloud.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -308,6 +309,7 @@ public static class DeviceService
     {
         Interlocked.Increment(ref _generation);
         Cache.Clear();
+        BridgeSignals.Raise();
     }
 
     public static string PlatformName(string platform) => platform switch

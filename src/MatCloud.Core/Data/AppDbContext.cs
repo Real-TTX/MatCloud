@@ -30,6 +30,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
 
     public DbSet<DeviceLink> DeviceLinks => Set<DeviceLink>();
 
+    public DbSet<Bridge> Bridges => Set<Bridge>();
+
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
     public DbSet<AppChoice> AppChoices => Set<AppChoice>();
@@ -113,6 +115,20 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IHttpCo
             e.Property(x => x.Platform).HasMaxLength(40);
             e.Property(x => x.AppVersion).HasMaxLength(60);
             e.Property(x => x.IpAddress).HasMaxLength(64);
+        });
+
+        b.Entity<Bridge>(e =>
+        {
+            e.ToTable("Bridge");
+            e.Property(x => x.App).HasMaxLength(32);
+            e.Property(x => x.Name).HasMaxLength(40);
+            // a name and a device are in one live bridge; the names given back stay as rows (held for their account)
+            e.HasIndex(x => x.Name).IsUnique().HasFilter("\"UpdateState\" <> 0");
+            e.HasIndex(x => x.DeviceId).IsUnique().HasFilter("\"UpdateState\" <> 0");
+            e.HasIndex(x => x.UserId);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Device).WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasQueryFilter(x => x.UpdateState != SoftEntity.Deleted);
         });
 
         b.Entity<AppSetting>(e =>

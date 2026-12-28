@@ -15,6 +15,10 @@ services:
       - "4950:4950"
     volumes:
       - web-data:/data
+    # Optional: bridges, MatDrive and MatFile at home at https://<name>.<domain> (docs/CONTRACT.md, "The bridge")
+    # environment:
+    #   MAT_PUBLIC_URL: "http://localhost:4950"              # needed for the bridges (or Administration › System)
+    #   MATCLOUD_BRIDGE_DOMAIN: "bridge.localhost"
     depends_on:
       db:
         condition: service_healthy

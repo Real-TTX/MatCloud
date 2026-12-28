@@ -4,6 +4,7 @@ using MatCloud;
 using MatCloud.Contract;
 using MatCloud.Contract.Store;
 using MatCloud.Core.Api;
+using MatCloud.Core.Bridging;
 using MatCloud.Core.Business;
 using MatCloud.Core.Data;
 using MatCloud.Core.Modules;
@@ -73,6 +74,10 @@ foreach (var module in CloudModules.All)
 {
     module.AddServices(builder.Services);
 }
+
+// The bridges (MatDesign docs/BRIDGE.md): an app at home reachable at <name>.<MATCLOUD_BRIDGE_DOMAIN>; off without the variable. Before AddMatPlatform:
+// its filter stands first in the pipeline.
+builder.AddBridges();
 
 // The JSON of the API is the one of the contract (camelCase, enums as text, no nulls).
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -205,9 +210,13 @@ var app = builder.Build();
 
 await Database.MigrateWithRetryAsync(app);
 await Database.SeedAdminAsync(app);
+await app.LoadBridgesAsync();
 DeviceEndpoints.ServerVersion = AppInfo.Version;
 
 app.UseForwardedHeaders();
+
+// A host below the bridge domain ends here: it never reaches a page, a cookie, the files or the API of MatCloud.
+app.UseBridges();
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();

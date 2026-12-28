@@ -21,6 +21,7 @@ services:
     #   MATIDENTITY_CLIENT_SECRET: "<secret>"
     #   MATIDENTITY_INTERNAL_URL: "http://matidentity:2300"
     #   MAT_FRAME_ANCESTORS: "https://mattiverse.example.com"
+    #   MATCLOUD_BRIDGE_DOMAIN: "bridge.example.org"         # MatDrive and MatFile at home at https://<name>.<domain> (needs MAT_PUBLIC_URL, wildcard DNS and certificate, see docs/CONTRACT.md)
     depends_on:
       db:
         condition: service_healthy

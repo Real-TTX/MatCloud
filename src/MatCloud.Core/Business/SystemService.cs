@@ -1,3 +1,4 @@
+using MatCloud.Core.Bridging;
 using MatCloud.Core.Data;
 using MatCloud.Core.Modules;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,7 @@ public static class SystemService
 
         row.Value = clean;
         await db.SaveChangesAsync(ct);
+        BridgeSignals.Raise();
         return Outcome.Success();
     }
 
@@ -104,6 +106,7 @@ public static class SystemService
 
         var mails = await MailService.CleanUpAsync(db, ct) + await MailSpooler.CleanUpAsync(db, ct);
         await UserService.RemoveUnconfirmedAsync(db, ct);
+        await BridgeService.CleanUpAsync(db, ct);
         return (sessions, links, tombstones, modules, mails);
     }
 }

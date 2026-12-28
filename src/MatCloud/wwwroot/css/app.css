@@ -18,6 +18,7 @@
 [data-app="matnote"] { --mat-app-accent: #c34f00; }
 /* MatDrive (the module Drive) teal, white text 5.5:1; the office apps their own colours: ThixWrite 6.4:1, ThixCalc 5.3:1, ThixShow 5.2:1. */
 [data-app="matdrive"] { --mat-app-accent: #0f766e; }
+[data-app="matfile"] { --mat-app-accent: #3472d8; }
 [data-app="thixwrite"] { --mat-app-accent: #185abd; }
 [data-app="thixcalc"] { --mat-app-accent: #107c41; }
 [data-app="matoffice"] { --mat-app-accent: #205a8e; }

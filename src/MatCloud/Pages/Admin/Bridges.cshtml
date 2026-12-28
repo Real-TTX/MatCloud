@@ -1,0 +1,69 @@
+@page "/Admin/Bridges"
+@model MatCloud.Pages.Admin.BridgesModel
+@{
+    ViewData["Title"] = "Brücken";
+    ViewData["PageSub"] = "MatDrive und MatFile zu Hause, die über diese MatCloud erreichbar sind";
+    ViewData["Crumbs"] = new List<(string, string?)> { ("Administration", "/Admin"), ("Brücken", null) };
+    var domain = Model.Settings.Domain;
+}
+
+@if (domain is null)
+{
+    <div class="mat-alert mat-alert--info" role="status">
+        @UiHtml.Icon("info")
+        <div class="mat-alert__body">@(Model.Settings.InvalidDomain is null ? "Setze MATCLOUD_BRIDGE_DOMAIN, um Brücken anzubieten." : "MATCLOUD_BRIDGE_DOMAIN ist kein Domainname.")</div>
+    </div>
+}
+else
+{
+    <p>Adressen: <span class="mat-mono">https://&lt;name&gt;.@domain</span></p>
+    if (!Model.Settings.Ready)
+    {
+        <div class="mat-alert mat-alert--warning" role="status">
+            @UiHtml.Icon("alert")
+            <div class="mat-alert__body">Trage zuerst unter <a href="/Admin">Administration › System</a> die öffentliche Adresse der MatCloud ein.</div>
+        </div>
+    }
+
+    if (Model.SharesDomain)
+    {
+        <div class="mat-alert mat-alert--warning" role="status">
+            @UiHtml.Icon("alert")
+            <div class="mat-alert__body">Nimm für Brücken besser eine eigene Domain: Ihre Seiten können sonst Cookies für die MatCloud setzen.</div>
+        </div>
+    }
+}
+
+<div class="mat-list">
+    <partial name="_MatToolbar" model="Model.Toolbar" />
+
+    @if (Model.Items.Count == 0)
+    {
+        <partial name="_MatEmpty" model="@(new EmptyStateModel("globe", Model.Toolbar.Total == 0 ? "Noch keine Brücke" : "Nichts gefunden",
+            Model.Toolbar.Total == 0 ? "Erlaube Brücken unter Administration › Benutzer." : "Keine Brücke passt zur Suche.", false, null, null, Model.Toolbar.UrlReset()))" />
+    }
+    else
+    {
+        <form method="post" novalidate>
+            <mat-table caption="Brücken">
+                <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Konto</th><th scope="col">Gerät</th><th scope="col">Status</th><th scope="col" class="mat-hide-sm">Zuletzt verbunden</th><th scope="col"><span class="mat-sr-only">Aktionen</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.Items)
+                    {
+                        <tr>
+                            <td data-label="Name" class="mat-table__primary mat-mono">@b.Name</td>
+                            <td data-label="Konto"><a href="/Admin/Users/Edit?id=@b.UserId">@b.Account</a></td>
+                            <td data-label="Gerät">@(b.DeviceName ?? "entfernt") <small>@b.AppName</small></td>
+                            <td data-label="Status"><span class="mat-pill @(b.Connected ? "mat-pill--ok" : "mat-pill--plain")">@(b.Connected ? "Verbunden" : "Nicht verbunden")</span></td>
+                            <td data-label="Zuletzt verbunden" class="mat-hide-sm">@(b.LastConnected is null ? "Nie" : UiDates.Ago(b.LastConnected.Value))</td>
+                            <td class="mat-table__cell-actions"><div class="mat-table__actions"><button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" asp-page-handler="Remove" asp-route-id="@b.Id" aria-label="@b.Name entfernen" data-tip="Entfernen"
+                                data-confirm="@($"Die Brücke {b.Name} von {b.Account} entfernen? Die App ist dann nicht mehr über die MatCloud erreichbar.")" data-confirm-ok="Entfernen">@UiHtml.Icon("trash")</button></div></td>
+                        </tr>
+                    }
+                </tbody>
+            </mat-table>
+        </form>
+    }
+</div>
