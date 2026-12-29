@@ -195,6 +195,9 @@ public static class CloudApps
     /// <summary>MatPixel (image editor with layers, for Windows and macOS): opens and saves its pictures in the Drive (<see cref="Drive.DriveContract.GuestApps"/>); in the general sync the settings of its editor (collection <c>editor</c>, key <c>settings</c>) and its connections (<c>connections</c>); the cloud never looks into their data.</summary>
     public const string Pixel = "pixel";
 
+    /// <summary>MatFamily (the family organizer, for Windows, macOS, Linux, iPhone, iPad and the browser): the circles of its account with calendar, lists, meals, recipes and board, shared by invitation, in the module <c>family</c> of its product (MatFamily docs/APP-API.md, <c>/api/v1/family</c>); nothing in the general sync.</summary>
+    public const string Family = "family";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -241,6 +244,7 @@ public static class CloudApps
         new(Talk, "MatTalk", "Verschlüsselte Stimmprofile auf Wunsch zwischen deinen Computern abgleichen"),
         new(Data, "ThixData", "Datenbanken: Access-Dateien und SQLite in der Ablage öffnen und speichern"),
         new(Pixel, "MatPixel", "Bildeditor mit Ebenen: Bilder in der Ablage öffnen und speichern, Einstellungen auf allen Geräten"),
+        new(Family, "MatFamily", "Der Familienplaner: Kalender, Listen, Essensplan, Rezepte und Pinnwand, mit deiner Familie geteilt"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
