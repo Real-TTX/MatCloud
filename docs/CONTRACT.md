@@ -17,6 +17,8 @@ the store ticket landed first as 1.16.0 (already copied into ThixLauncher, today
 
 Contract **1.41.0** registers `talk` for MatTalk Desktop. Its optional voice profile sync uses the general sync of the signed-in account. The desktop encrypts the profiles before sending them. This registration gives no access to the Drive and adds no meeting routes.
 
+Contract **1.47.0** registers `family` for MatFamily (its module comes from its product); on `main` it is without **1.46.0**, the bridge. **1.48.0** is both together.
+
 ## Rules
 
 - JSON, camelCase, enums as text, nulls left out (`CloudContract.Json`). Errors: `ApiError { message, field }` with a German message.
