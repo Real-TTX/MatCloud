@@ -151,7 +151,15 @@ public sealed class BridgeUnitTests
     }
 }
 
+/// <summary>These tests measure real seconds: beside all the others a small runner is too slow for them, so they run alone.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class BridgeClock
+{
+    public const string Name = "bridge clock";
+}
+
 /// <summary>The bridge end to end on real sockets: a visitor, MatCloud on Kestrel, the app's side of the tunnel, a web app behind it.</summary>
+[Collection(BridgeClock.Name)]
 public sealed class BridgeTunnelTests
 {
     [DbFact]
