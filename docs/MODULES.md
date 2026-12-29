@@ -39,6 +39,11 @@ writes a second implementation of a product.
   tables in the schema `tapsale`, the API of its desktop and iOS apps under `/api/v1/tapsale`. **A module may bring a service worker of its own** for its pages
   (scope `/<Home>/`): its caches are named after the module, MatCloud's worker deletes only its own older shell (`matcloud-*`), and the sign-out clears the
   caches of all of them.
+- **MatFamily comes from MatFamily** (29.12.2026): `src/MatFamily.Web` + `src/MatFamily.CloudModule` (with `MatFamily.Domain`), taken by `MatFamilyModuleVersion`,
+  a module from its first day: tables in the schema `matfamily`, the API of its desktop and iOS apps under `/api/v1/family`, the calendar address for other
+  calendars under `/api/v1/family/calendar/<key>.ics` (anonymous: the key is the secret). Its own worker (`/Family/sw.js`) shows its notifications (Web Push) and
+  keeps no cache. **The pages of a product lie in a folder of its own** (`/Pages/Family/…`, here also the partials): two products with `/Pages/Calendar/Index`
+  would hide each other, whatever their addresses are.
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 

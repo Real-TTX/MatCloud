@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- MatFamily: ein Haus mit einem Herz: das Zuhause der Familie. Icon system (Matthix.Apps proposals/icon-system): main colour #B0506E. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#D97EA0"/>
+      <stop offset="1" stop-color="#9D3D5D"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFEAEF"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#500224" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <path d="M128 60L198 118V188Q198 198 188 198H68Q58 198 58 188V118Z" fill="url(#paper)" stroke="url(#paper)" stroke-width="18" stroke-linejoin="round" filter="url(#lift)"/>
+  <path d="M128 185C82 155 77.4 134.5 86.6 120.7C95.8 106.9 116.5 108 128 125.3C139.5 108 160.2 106.9 169.4 120.7C178.6 134.5 174 155 128 185Z" fill="#842247"/>
+</svg>
