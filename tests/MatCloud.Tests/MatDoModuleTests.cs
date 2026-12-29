@@ -68,6 +68,11 @@ public sealed class MatDoModuleTests
         Assert.Contains("\"durationMinutes\":45", await device.GetStringAsync("/api/v1/do/changes"));
         Assert.Contains("8c1f5c2e-0000-4000-8000-000000000001", await device.GetStringAsync("/api/v1/do/legacy-ids"));
 
+        // the parser is the package's own (MatDo.Domain 1.5): a day in short, as the apps write it
+        var parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Zahnarzt mo 9 Uhr" });
+        using var read = System.Text.Json.JsonDocument.Parse(await parsed.Content.ReadAsStringAsync());
+        Assert.Equal(DayOfWeek.Monday, DateOnly.Parse(read.RootElement.GetProperty("dueDate").GetString()!, System.Globalization.CultureInfo.InvariantCulture).DayOfWeek);
+
         var old = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "tasks", Key = "x", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);
         Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
         var library = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "libraries", Key = "l1", Data = "{\"name\":\"Büro\"}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);
