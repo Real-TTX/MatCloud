@@ -78,6 +78,8 @@
 [data-app="matpixel"] { --mat-app-accent: #ff5470; --mat-app-on-accent: #2b0710; --mat-app-accent-text: #c4234a; }
 /* MatFamily rosewood (white text 5.1:1). */
 [data-app="matfamily"] { --mat-app-accent: #b0506e; }
+/* MatMail slate (white text 7.6:1). */
+[data-app="matmail"] { --mat-app-accent: #475569; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
