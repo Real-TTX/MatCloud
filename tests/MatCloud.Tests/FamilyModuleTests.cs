@@ -77,6 +77,15 @@ public sealed class FamilyModuleTests
         Assert.True((await ben.PostAsJsonAsync($"{Api}invites/{token}/join", new { })).IsSuccessStatusCode);
         Assert.Contains("Hallo Familie", await ben.GetStringAsync($"{Api}{circle}/posts"));
 
+        // the browser asks for a photo every time: signing out or leaving ends it there too
+        using var picture = new ByteArrayContent(Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+        picture.Headers.ContentType = new("image/png");
+        using var note = new MultipartFormDataContent { { new StringContent("Mit Foto"), "text" }, { picture, "photos", "foto.png" } };
+        var posted = await (await anna.PostAsync($"{Api}{circle}/posts", note)).Content.ReadFromJsonAsync<JsonElement>();
+        var photo = await ben.GetAsync($"{Api}photos/{posted.GetProperty("photos")[0].GetProperty("id").GetInt64()}");
+        Assert.Equal((HttpStatusCode.OK, true, false), (photo.StatusCode, photo.Headers.CacheControl!.NoCache, photo.Headers.CacheControl.MaxAge.HasValue));
+        Assert.NotNull(photo.Headers.ETag);
+
         // what Anna keeps is counted for her, and with "delete the data of this app" she leaves; Ben keeps the circle
         var browser = await SignInAsync(app);
         Assert.Contains("MatFamily", await browser.GetStringAsync("/Storage"));

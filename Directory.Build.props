@@ -89,7 +89,7 @@
     <!-- TapSale (Real-TTX/TapSale): TapSale.Web + TapSale.CloudModule (with TapSale.Domain), tag TapSale.Module/v<version>; its tables in its own schema "tapsale" -->
     <TapSaleModuleVersion>1.3.2</TapSaleModuleVersion>
     <!-- MatFamily (Real-TTX/MatFamily): MatFamily.Web + MatFamily.CloudModule (with MatFamily.Domain), tag MatFamily.Module/v<version>; its tables in its own schema "matfamily" -->
-    <MatFamilyModuleVersion>1.0.0</MatFamilyModuleVersion>
+    <MatFamilyModuleVersion>1.0.1</MatFamilyModuleVersion>
   </PropertyGroup>
 
 </Project>
