@@ -198,6 +198,9 @@ public static class CloudApps
     /// <summary>MatFamily (the family organizer, for Windows, macOS, Linux, iPhone, iPad and the browser): the circles of its account with calendar, lists, meals, recipes and board, shared by invitation, in the module <c>family</c> of its product (MatFamily docs/APP-API.md, <c>/api/v1/family</c>); nothing in the general sync.</summary>
     public const string Family = "family";
 
+    /// <summary>MatMail (the mail client for Windows, macOS, Linux, iPhone and iPad; ThixMail is <see cref="Mail"/>): its accounts without passwords, its signatures, templates and saved searches in the general sync (collections <c>accounts</c>, <c>signatures</c>, <c>templates</c> and <c>views</c>, MatMailDesktop docs/FORMAT.md); mail, passwords and keys stay on the device. The cloud never looks into their data.</summary>
+    public const string MatMail = "matmail";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -245,6 +248,7 @@ public static class CloudApps
         new(Data, "ThixData", "Datenbanken: Access-Dateien und SQLite in der Ablage öffnen und speichern"),
         new(Pixel, "MatPixel", "Bildeditor mit Ebenen: Bilder in der Ablage öffnen und speichern, Einstellungen auf allen Geräten"),
         new(Family, "MatFamily", "Der Familienplaner: Kalender, Listen, Essensplan, Rezepte und Pinnwand, mit deiner Familie geteilt"),
+        new(MatMail, "MatMail", "E-Mail: Konten (ohne Passwörter), Signaturen, Vorlagen und gemerkte Suchen auf allen Geräten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
