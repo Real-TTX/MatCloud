@@ -19,6 +19,9 @@ Contract **1.41.0** registers `talk` for MatTalk Desktop. Its optional voice pro
 
 Contract **1.47.0** registers `family` for MatFamily (its module comes from its product); on `main` it is without **1.46.0**, the bridge. **1.48.0** is both together.
 
+Contract **1.50.0** registers `matmail` for MatMail, the mail client. In the general sync it keeps `accounts` (never a password or a key), `signatures`,
+`templates` and `views`; mail stays on the device and with its provider. ThixMail stays `mail`.
+
 ## Rules
 
 - JSON, camelCase, enums as text, nulls left out (`CloudContract.Json`). Errors: `ApiError { message, field }` with a German message.
