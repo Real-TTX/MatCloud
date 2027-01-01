@@ -91,6 +91,9 @@ public sealed class MatDoModuleTests
         parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Stammtisch every 3rd friday" });
         Assert.Contains("m:1:3x5", await parsed.Content.ReadAsStringAsync());
         Assert.Contains("\"recurrence\":\"m:1:3x5\"", await device.GetStringAsync("/api/v1/do/changes"));
+        // … and any ending of "jede" before a number (MatDo.Domain 1.6.1)
+        parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Waschmaschine reinigen jede 3 Monate" });
+        Assert.Contains("\"m:3\"", await parsed.Content.ReadAsStringAsync());
 
         var old = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "tasks", Key = "x", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);
         Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
