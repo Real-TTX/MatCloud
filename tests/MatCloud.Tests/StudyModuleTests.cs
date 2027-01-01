@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MatCloud.Contract;
+using MatCloud.Core.Business;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace MatCloud.Tests;
@@ -53,14 +54,15 @@ public sealed class StudyModuleTests
             Assert.DoesNotContain("data-matstudy-worker", await browser.GetStringAsync(path));
         }
 
-        Assert.Contains("MatStudy", await browser.GetStringAsync("/Apps/All"));
+        // the app in the store: its name alone stands in the menu of every page
+        Assert.Contains("<li class=\"mc-app mc-app--store\" data-app=\"matstudy\">", await browser.GetStringAsync("/Apps/All"));
     }
 
     [DbFact]
     public async Task What_an_account_enters_is_its_own_and_a_group_shares_only_what_it_is_given()
     {
         await using var test = await TestDatabase.CreateAsync();
-        await test.AddUserAsync("anna", password: "anna-password");
+        var user = await test.AddUserAsync("anna", password: "anna-password");
         await test.AddUserAsync("ben", password: "ben-password");
         await using var app = TestApp.Create(test);
         var anna = await DeviceAsync(app, CloudApps.Study, "anna");
@@ -85,9 +87,26 @@ public sealed class StudyModuleTests
         Assert.Contains("Ausflug", await ben.GetStringAsync($"{Api}events/{Id(shared)}"));
         Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync($"{Api}events/{Id(own)}")).StatusCode);
 
-        // what Anna keeps is counted for her; "delete the data of this app" takes it all, and her devices of the app are signed out with it
+        // the browser asks for a photo every time: signing out ends it there too; the photo of a private homework is nobody else's
+        var before = await AppService.UsageAsync(test.Db, user.Id, CloudApps.Study);
+        using var picture = new ByteArrayContent(Samples.Picture(400, 300));
+        picture.Headers.ContentType = new("image/png");
+        using var sheet = new MultipartFormDataContent { { new StringContent("Arbeitsblatt"), "text" }, { new StringContent("2027-03-03"), "due" }, { picture, "photos", "blatt.png" } };
+        var sent = await anna.PostAsync(Api + "homework", sheet);
+        Assert.True(sent.StatusCode == HttpStatusCode.Created, await sent.Content.ReadAsStringAsync());
+        var kept = (await sent.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("photos")[0];
+        var photo = await anna.GetAsync($"{Api}photos/{Id(kept)}");
+        Assert.Equal((HttpStatusCode.OK, true, false), (photo.StatusCode, photo.Headers.CacheControl!.NoCache, photo.Headers.CacheControl.MaxAge.HasValue));
+        Assert.NotNull(photo.Headers.ETag);
+        Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync($"{Api}photos/{Id(kept)}")).StatusCode);
+
+        // what Anna keeps is counted for her, the photo too; "delete the data of this app" takes it all, and her devices of the app are signed out with it
+        var usage = await AppService.UsageAsync(test.Db, user.Id, CloudApps.Study);
+        var size = (await photo.Content.ReadAsByteArrayAsync()).Length;
+        Assert.True(size > 0 && usage.Bytes - before.Bytes >= size, $"{size}: {before} -> {usage}");
         var browser = await SignInAsync(app);
-        Assert.Contains("MatStudy", await browser.GetStringAsync("/Storage"));
+        var row = Regex.Match(await browser.GetStringAsync("/Storage"), "<a class=\"mc-data__row\" href=\"/Apps/Detail\\?id=study\".*?</a>", RegexOptions.Singleline).Value;
+        Assert.Contains(UiHtml.Bytes(usage.Bytes), WebUtility.HtmlDecode(row));
         var detail = await browser.GetStringAsync("/Apps/Detail?id=study");
         var form = Regex.Match(detail, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
         var deleted = await browser.PostAsync("/Apps/Detail?id=study&handler=Delete", new FormUrlEncodedContent([new("id", "study"), new("__RequestVerificationToken", form)]));
