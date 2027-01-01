@@ -46,7 +46,7 @@ public sealed class MatDoModuleTests
         Assert.Contains("id=\"md-quick\"", html);                          // _MatDoLayout brought the quick add dialog
         Assert.Contains("Eingang", html);                                  // MatDo speaks MatCloud's language (German; "Inbox" in English)
 
-        foreach (var path in new[] { "/Do/Today", "/Do/Upcoming", "/Do/Projects", "/Do/Labels", "/Do/Teams", "/Do/Tasks", "/Do/Tasks/Completed", "/Do/Account/Keywords", "/Do/Account/Webhooks" })
+        foreach (var path in new[] { "/Do/Today", "/Do/Upcoming", "/Do/Projects", "/Do/Labels", "/Do/Teams", "/Do/Tasks", "/Do/Tasks/Completed", "/Do/Account/Keywords", "/Do/Account/Webhooks", "/Do/Account/Import" })
         {
             var page = await browser.GetAsync(path);
             Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path}: {(int)page.StatusCode}");
@@ -56,6 +56,20 @@ public sealed class MatDoModuleTests
         var moved = (await browser.GetAsync("/Do/Task?id=8c1f5c2e-0000-4000-8000-000000000001")).Headers.Location?.OriginalString;
         Assert.Matches("^/Do/Tasks/Edit\\?id=\\d+$", moved);
         Assert.Contains("Milch kaufen", await browser.GetStringAsync(moved));
+
+        // the import from Todoist (MatDo.Module 1.5) in MatCloud's shell: a project of its own, the result on the page under /Do
+        var form = Regex.Match(await browser.GetStringAsync("/Do/Account/Import"), "<form[^>]*id=\"import-form\".*?</form>", RegexOptions.Singleline).Value;
+        using var upload = new MultipartFormDataContent
+        {
+            { new StringContent(Regex.Match(form, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value), "__RequestVerificationToken" },
+            { new StringContent("TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Stammtisch,,1,1,,,every 3rd friday,en,\n"), "upload", "Verein.csv" },
+        };
+        var imported = await browser.PostAsync("/Do/Account/Import", upload);
+        Assert.Equal(HttpStatusCode.Redirect, imported.StatusCode);
+        Assert.Matches("^/Do/Account/Import\\?id=", imported.Headers.Location?.OriginalString);
+        var result = await browser.GetStringAsync(imported.Headers.Location);
+        Assert.Contains("id=\"import-done\"", result);
+        Assert.Contains("Verein", result);
 
         // a device of "do": MatDo's app API under /api/v1/do with MatCloud's device token; the general sync of "do" keeps only "libraries"
         var (device, _) = await TestApp.DeviceAsync(app, CloudApps.Do, "ANNA-PC");
@@ -72,6 +86,11 @@ public sealed class MatDoModuleTests
         var parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Zahnarzt mo 9 Uhr" });
         using var read = System.Text.Json.JsonDocument.Parse(await parsed.Content.ReadAsStringAsync());
         Assert.Equal(DayOfWeek.Monday, DateOnly.Parse(read.RootElement.GetProperty("dueDate").GetString()!, System.Globalization.CultureInfo.InvariantCulture).DayOfWeek);
+
+        // … and an ordinal before a weekday is that weekday of the month (MatDo.Domain 1.6)
+        parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Stammtisch every 3rd friday" });
+        Assert.Contains("m:1:3x5", await parsed.Content.ReadAsStringAsync());
+        Assert.Contains("\"recurrence\":\"m:1:3x5\"", await device.GetStringAsync("/api/v1/do/changes"));
 
         var old = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "tasks", Key = "x", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);
         Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
