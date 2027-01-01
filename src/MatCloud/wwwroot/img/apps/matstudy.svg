@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- MatStudy: ein aufgeschlagenes Buch mit Lesezeichen: lernen und wissen, wo man steht. Icon system (Matthix.Apps proposals/icon-system): main colour #2F3A8F. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#4A68B7"/>
+      <stop offset="1" stop-color="#21277D"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EBF0FE"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#080142" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <path d="M128 92C108 74 78 70 50 76V182C78 176 108 180 128 198C148 180 178 176 206 182V76C178 70 148 74 128 92Z" fill="url(#paper)" stroke="url(#paper)" stroke-width="8" stroke-linejoin="round" filter="url(#lift)"/>
+  <path d="M128 98V190" fill="none" stroke="#191973" stroke-opacity="0.22" stroke-width="9" stroke-linecap="round"/>
+  <path d="M70 104Q90 102 106 111M70 128Q90 126 106 135M70 152Q90 150 106 159" fill="none" stroke="#191973" stroke-opacity="0.4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M154 70V140L171 125L188 140V68Q171 66 154 70Z" fill="#191973" stroke="#191973" stroke-width="4" stroke-linejoin="round"/>
+</svg>

@@ -22,6 +22,8 @@ Contract **1.47.0** registers `family` for MatFamily (its module comes from its 
 Contract **1.50.0** registers `matmail` for MatMail, the mail client. In the general sync it keeps `accounts` (never a password or a key), `signatures`,
 `templates` and `views`; mail stays on the device and with its provider. ThixMail stays `mail`.
 
+Contract **1.51.0** registers `study` for MatStudy, the planner for school and studies (its module comes from its product, `/api/v1/study`).
+
 ## Rules
 
 - JSON, camelCase, enums as text, nulls left out (`CloudContract.Json`). Errors: `ApiError { message, field }` with a German message.

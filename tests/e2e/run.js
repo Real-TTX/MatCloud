@@ -450,9 +450,14 @@ async function signIn(page, who) {
 
     console.log('Sign-out and the second account');
     await page.goto(base + '/Clip');
+    // the headless browser has no push service: a stand-in for the subscription says whether it was ended
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => {
+      PushManager.prototype.getSubscription = () => Promise.resolve({ unsubscribe: () => { sessionStorage.setItem('push-ended', '1'); return Promise.resolve(true); } });
+    }));
     await page.click('.mat-user');
     await Promise.all([page.waitForNavigation(), page.click('#user-menu button[type=submit]')]);
     check(page.url().includes('/Account/Login'), 'sign-out leads to the sign-in');
+    check(await page.evaluate(() => sessionStorage.getItem('push-ended')) === '1', 'sign-out ends the notifications of this browser');
     await shot(page, '18-login');
     await signIn(page, person);
     check(page.url().includes('/Account/Security'), 'a password set by the administrator has to be changed first');
