@@ -52,6 +52,19 @@ public sealed class MatDoModuleTests
             Assert.True(page.StatusCode == HttpStatusCode.OK, $"{path}: {(int)page.StatusCode}");
         }
 
+        // all tasks as a board with a column per project and as a calendar (MatDo.Module 1.7), switched under /Do
+        foreach (var (view, mark) in new[] { ("board", "data-board-project=\""), ("calendar", "md-cal"), ("list", "md-viewswitch") })
+        {
+            var tasks = await browser.GetStringAsync("/Do/Tasks");
+            var switched = await browser.PostAsync("/Do/Tasks?handler=View", new FormUrlEncodedContent(
+                [new("__RequestVerificationToken", Regex.Match(tasks, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value), new("view", view)]));
+            Assert.Equal(HttpStatusCode.Redirect, switched.StatusCode);
+            Assert.StartsWith("/Do/Tasks", switched.Headers.Location?.OriginalString);
+            var shown = await browser.GetStringAsync("/Do/Tasks");
+            Assert.Contains(mark, shown);
+            Assert.Matches($"value=\"{view}\" aria-pressed=\"true\"", shown);
+        }
+
         // an old address leads to the moved task
         var moved = (await browser.GetAsync("/Do/Task?id=8c1f5c2e-0000-4000-8000-000000000001")).Headers.Location?.OriginalString;
         Assert.Matches("^/Do/Tasks/Edit\\?id=\\d+$", moved);
@@ -91,6 +104,9 @@ public sealed class MatDoModuleTests
         parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Stammtisch every 3rd friday" });
         Assert.Contains("m:1:3x5", await parsed.Content.ReadAsStringAsync());
         Assert.Contains("\"recurrence\":\"m:1:3x5\"", await device.GetStringAsync("/api/v1/do/changes"));
+        // … and any ending of "jede" before a number (MatDo.Domain 1.6.1)
+        parsed = await device.PostAsJsonAsync("/api/v1/do/parse", new { text = "Waschmaschine reinigen jede 3 Monate" });
+        Assert.Contains("\"m:3\"", await parsed.Content.ReadAsStringAsync());
 
         var old = await device.PostAsJsonAsync(SyncContract.Push, new SyncPushRequest([new SyncItemDto { Collection = "tasks", Key = "x", Data = "{}", UpdatedAt = DateTimeOffset.UtcNow }]), CloudContract.Json);
         Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
