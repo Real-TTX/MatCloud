@@ -65,6 +65,11 @@ public sealed class FamilyModuleTests
         Assert.Equal(HttpStatusCode.Forbidden, (await (await DeviceAsync(app, CloudApps.Komma, "anna")).GetAsync(Api + "me")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await app.CreateClient().GetAsync(Api + "me")).StatusCode);
 
+        // an address the API does not have is told as its description says, not as a page of MatCloud
+        var unknown = await anna.GetAsync(Api + "nothing");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal("not_found", (await unknown.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+
         var circle = await CircleAsync(anna, "Familie Berg");
         Assert.True((await anna.PostAsJsonAsync($"{Api}{circle}/posts", new { text = "Hallo Familie" })).IsSuccessStatusCode);
 
