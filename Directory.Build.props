@@ -79,7 +79,7 @@
     <!-- ThixClip (Real-TTX/ThixClip): ThixClip.Web + ThixClip.CloudModule, tag ThixClip.Module/v<version> -->
     <ThixClipModuleVersion>1.2.0</ThixClipModuleVersion>
     <!-- MatDo (Real-TTX/MatDo): MatDo.Web + MatDo.CloudModule, tag MatDo.Module/v<version>; the module "do" (MatCloud.Apps.Do is switched off) -->
-    <MatDoModuleVersion>1.6.1</MatDoModuleVersion>
+    <MatDoModuleVersion>1.7.0</MatDoModuleVersion>
     <!-- MatNote (Real-TTX/MatNote): MatNote.Web + MatNote.CloudModule, tag MatNote.Module/v<version>; the module "note" (MatCloud.Apps.Note is switched off) -->
     <MatNoteModuleVersion>1.9.0</MatNoteModuleVersion>
     <!-- MatDrive (Real-TTX/MatDrive): MatDrive.Web + MatDrive.CloudModule, tag MatDrive.Module/v<version>; its tables in its own schema "matdrive" -->
