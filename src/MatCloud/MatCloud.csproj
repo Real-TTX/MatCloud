@@ -48,6 +48,8 @@
     <PackageReference Include="TapSale.CloudModule" Version="$(TapSaleModuleVersion)" />
     <!-- MatFamily (MatFamily src/MatFamily.Web + src/MatFamily.CloudModule): the module family – the family organizer, its own API for the apps, its tables in its own schema "matfamily" -->
     <PackageReference Include="MatFamily.CloudModule" Version="$(MatFamilyModuleVersion)" />
+    <!-- MatStudy (MatStudy src/MatStudy.Web + src/MatStudy.CloudModule): the module study – the planner for school and studies, its own API for the apps, its tables in its own schema "matstudy" -->
+    <PackageReference Include="MatStudy.CloudModule" Version="$(MatStudyModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>

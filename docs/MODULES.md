@@ -44,6 +44,11 @@ writes a second implementation of a product.
   calendars under `/api/v1/family/calendar/<key>.ics` (anonymous: the key is the secret). Its own worker (`/Family/sw.js`) shows its notifications (Web Push) and
   keeps no cache. **The pages of a product lie in a folder of its own** (`/Pages/Family/…`, here also the partials): two products with `/Pages/Calendar/Index`
   would hide each other, whatever their addresses are.
+- **MatStudy comes from MatStudy** (01.01.2027): `src/MatStudy.Web` + `src/MatStudy.CloudModule` (with `MatStudy.Domain`), taken by `MatStudyModuleVersion`, a module
+  from its first day: tables in the schema `matstudy` (the photos too), the API of its iPhone and iPad app under `/api/v1/study`, the calendar address under
+  `/api/v1/study/calendar/<key>.ics` (anonymous: the key is the secret), its own worker (`/Study/sw.js`) for its notifications. What an account enters is its own;
+  groups are joined by invitation. **Its repository is private: the packages are too**, so each of them must name `Real-TTX/MatCloud` under *Package settings › Manage
+  Actions access* (role Read), or the build here ends with 403 at the restore.
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 

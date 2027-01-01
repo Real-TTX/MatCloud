@@ -195,6 +195,9 @@ public static class CloudApps
     /// <summary>MatMail (the mail client for Windows, macOS, Linux, iPhone and iPad; ThixMail is <see cref="Mail"/>): its accounts without passwords, its signatures, templates and saved searches in the general sync (collections <c>accounts</c>, <c>signatures</c>, <c>templates</c> and <c>views</c>, MatMailDesktop docs/FORMAT.md); mail, passwords and keys stay on the device. The cloud never looks into their data.</summary>
     public const string MatMail = "matmail";
 
+    /// <summary>MatStudy (the planner for school and studies, for iPhone, iPad and the browser): timetable, homework, exams, grades and flashcards of its account, groups joined by invitation, in the module <c>study</c> of its product (MatStudy docs/APP-API.md, <c>/api/v1/study</c>); nothing in the general sync.</summary>
+    public const string Study = "study";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -241,6 +244,7 @@ public static class CloudApps
         new(Pixel, "MatPixel", "Bildeditor mit Ebenen: Bilder in der Ablage öffnen und speichern, Einstellungen auf allen Geräten"),
         new(Family, "MatFamily", "Der Familienplaner: Kalender, Listen, Essensplan, Rezepte und Pinnwand, mit deiner Familie geteilt"),
         new(MatMail, "MatMail", "E-Mail: Konten (ohne Passwörter), Signaturen, Vorlagen und gemerkte Suchen auf allen Geräten"),
+        new(Study, "MatStudy", "Der Planer für Schule und Studium: Stundenplan, Hausaufgaben, Arbeiten, Noten und Karteikarten"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));
