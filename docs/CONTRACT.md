@@ -24,6 +24,8 @@ Contract **1.50.0** registers `matmail` for MatMail, the mail client (1.48.0 and
 
 Contract **1.51.0** registers `study` for MatStudy, the planner for school and studies (its module comes from its product, `/api/v1/study`).
 
+Contract **1.52.0** registers `health` for MatHealth, the health diary for people and pets (its module comes from its product, `/api/v1/health`).
+
 ## Rules
 
 - JSON, camelCase, enums as text, nulls left out (`CloudContract.Json`). Errors: `ApiError { message, field }` with a German message.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- MatHealth: ein Herz, durch das eine Pulslinie läuft: der Körper und sein Verlauf. Icon system (Matthix.Apps proposals/icon-system): main colour #0F7669. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#549F8C"/>
+      <stop offset="1" stop-color="#0D6358"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E5F4F1"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#00231E" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <path d="M128 204C60 160 48 126 56 98C64 70 104 58 128 92C152 58 192 70 200 98C208 126 196 160 128 204Z" fill="url(#paper)" stroke="url(#paper)" stroke-width="10" stroke-linejoin="round" filter="url(#lift)"/>
+  <path d="M62 130H98L112 104L134 158L150 130H194" fill="none" stroke="#06574D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

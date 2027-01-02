@@ -50,6 +50,8 @@
     <PackageReference Include="MatFamily.CloudModule" Version="$(MatFamilyModuleVersion)" />
     <!-- MatStudy (MatStudy src/MatStudy.Web + src/MatStudy.CloudModule): the module study – the planner for school and studies, its own API for the apps, its tables in its own schema "matstudy" -->
     <PackageReference Include="MatStudy.CloudModule" Version="$(MatStudyModuleVersion)" />
+    <!-- MatHealth (MatHealth src/MatHealth.Web + src/MatHealth.CloudModule): the module health – the health diary for people and pets, its own API for the apps, its tables in its own schema "mathealth" -->
+    <PackageReference Include="MatHealth.CloudModule" Version="$(MatHealthModuleVersion)" />
   </ItemGroup>
 
   <ItemGroup>

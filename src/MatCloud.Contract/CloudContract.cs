@@ -198,6 +198,9 @@ public static class CloudApps
     /// <summary>MatStudy (the planner for school and studies, for iPhone, iPad and the browser): timetable, homework, exams, grades and flashcards of its account, groups joined by invitation, in the module <c>study</c> of its product (MatStudy docs/APP-API.md, <c>/api/v1/study</c>); nothing in the general sync.</summary>
     public const string Study = "study";
 
+    /// <summary>MatHealth (the health diary for people and pets, for iPhone, iPad, the computer and the browser): complaints, food, cycle, medication, readings and appointments of its account, the profiles of children and pets joined by invitation, in the module <c>health</c> of its product (MatHealth docs/APP-API.md, <c>/api/v1/health</c>); nothing in the general sync.</summary>
+    public const string Health = "health";
+
     public static readonly IReadOnlyList<CloudApp> All =
     [
         new(Clip, "ThixClip", "Der Zwischenablage-Verlauf auf allen Geräten"),
@@ -245,6 +248,7 @@ public static class CloudApps
         new(Family, "MatFamily", "Der Familienplaner: Kalender, Listen, Essensplan, Rezepte und Pinnwand, mit deiner Familie geteilt"),
         new(MatMail, "MatMail", "E-Mail: Konten (ohne Passwörter), Signaturen, Vorlagen und gemerkte Suchen auf allen Geräten"),
         new(Study, "MatStudy", "Der Planer für Schule und Studium: Stundenplan, Hausaufgaben, Arbeiten, Noten und Karteikarten"),
+        new(Health, "MatHealth", "Das Gesundheitstagebuch für Menschen und Haustiere: Beschwerden, Verträglichkeit, Zyklus, Medikamente, Messwerte und Arzttermine"),
     ];
 
     public static CloudApp? Find(string? id) => All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.Ordinal));

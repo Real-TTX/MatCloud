@@ -92,6 +92,8 @@
     <MatFamilyModuleVersion>1.0.2</MatFamilyModuleVersion>
     <!-- MatStudy (Real-TTX/MatStudy): MatStudy.Web + MatStudy.CloudModule (with MatStudy.Domain), tag MatStudy.Module/v<version>; its tables in its own schema "matstudy" -->
     <MatStudyModuleVersion>1.0.1</MatStudyModuleVersion>
+    <!-- MatHealth (Real-TTX/MatHealth): MatHealth.Web + MatHealth.CloudModule (with MatHealth.Domain), tag MatHealth.Module/v<version>; its tables in its own schema "mathealth" -->
+    <MatHealthModuleVersion>1.0.2</MatHealthModuleVersion>
   </PropertyGroup>
 
 </Project>
