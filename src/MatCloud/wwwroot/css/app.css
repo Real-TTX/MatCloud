@@ -82,6 +82,8 @@
 [data-app="matmail"] { --mat-app-accent: #475569; }
 /* MatStudy ink blue (white text 9.9:1). */
 [data-app="matstudy"] { --mat-app-accent: #2f3a8f; }
+/* MatHealth petrol (white text 5.5:1). */
+[data-app="mathealth"] { --mat-app-accent: #0f7669; }
 
 /* ---- Shell ------------------------------------------------------------------------------------------------------- */
 .mc-brand { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: inherit; text-decoration: none; }
