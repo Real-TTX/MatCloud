@@ -81,6 +81,7 @@ public static class AppBrands
         [CloudApps.Family] = new(CloudApps.Family, "MatFamily", "Mat", "matfamily", "/img/apps/matfamily.svg", "/img/apps/matfamily-small.svg", "/img/apps/matfamily-256.png", "/img/apps/matfamily-512.png"),
         [CloudApps.MatMail] = new(CloudApps.MatMail, "MatMail", "Mat", "matmail", "/img/apps/matmail.svg", "/img/apps/matmail-small.svg", "/img/apps/matmail-256.png", "/img/apps/matmail-512.png"),
         [CloudApps.Study] = new(CloudApps.Study, "MatStudy", "Mat", "matstudy", "/img/apps/matstudy.svg", "/img/apps/matstudy-small.svg", "/img/apps/matstudy-256.png", "/img/apps/matstudy-512.png"),
+        [CloudApps.Health] = new(CloudApps.Health, "MatHealth", "Mat", "mathealth", "/img/apps/mathealth.svg", "/img/apps/mathealth-small.svg", "/img/apps/mathealth-256.png", "/img/apps/mathealth-512.png"),
     };
 
     /// <summary>The brand of an app of the contract (MatCloud's own for an app it does not know).</summary>

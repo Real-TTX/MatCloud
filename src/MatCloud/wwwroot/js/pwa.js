@@ -29,7 +29,7 @@
   });
 
   // A subscription (Web Push) outlives the session: whoever uses this browser next would go on getting the notifications of the person who signed out. A
-  // module has a worker of its own (/Family/sw.js, /Study/sw.js), so each registration is asked, and one that fails does not stop the others. The server of
+  // module has a worker of its own (/Family/sw.js, /Study/sw.js, /MatHealth/sw.js), so each registration is asked, and one that fails does not stop the others. The server of
   // the module drops the subscription when the push service says that it is gone.
   function endPush() {
     return navigator.serviceWorker.getRegistrations().then(function (registrations) {
