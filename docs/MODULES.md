@@ -49,6 +49,11 @@ writes a second implementation of a product.
   `/api/v1/study/calendar/<key>.ics` (anonymous: the key is the secret), its own worker (`/Study/sw.js`) for its notifications. What an account enters is its own;
   groups are joined by invitation. **Its three packages are private, like its repository**: each names `Real-TTX/MatCloud` under *Package settings › Manage Actions
   access* (role Read). Forks of MatCloud may then read them too, and the published image contains the compiled module.
+- **MatHealth comes from MatHealth** (02.01.2027): `src/MatHealth.Web` + `src/MatHealth.CloudModule` (with `MatHealth.Domain`), taken by `MatHealthModuleVersion`, a
+  module from its first day: tables in the schema `mathealth`, the API of its apps under `/api/v1/health`, the calendar address under `/api/v1/health/calendar/<key>.ics`
+  (anonymous: the key is the secret), its own worker (`/MatHealth/sw.js`). Its pages are under `/MatHealth`, because `/health` is the health check of MatCloud. What an
+  account enters about itself nobody else sees; the profile of a child or a pet is shared by invitation. Its three packages are private like those of MatStudy: each
+  names `Real-TTX/MatCloud` under *Package settings › Manage Actions access* (role Read).
 - A fault of a product's module is fixed in the product's repository and comes with its next version – never a "small fix here": no page, partial,
   script or stylesheet of the host over one of the product's, no subclass (rule 2 below).
 
