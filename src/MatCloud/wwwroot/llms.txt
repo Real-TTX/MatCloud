@@ -8,6 +8,7 @@ Every page needs an account; the content is private to its owner (administrators
 
 - Übersicht (`/`): the apps and the devices of the account
 - Zwischenablage (`/Clip`): the clipboard history of ThixClip
+- Apps with pages of their own: MatNote (`/Note`), ThixCalendar (`/Calendar`), MatDrive (`/Drive`), ThixContacts (`/Contacts`), MatDo (`/Do`), MatOffice (`/Office`), TapSale (`/TapSale`), MatFamily (`/Family`), MatStudy (`/Study`)
 - Apps und Daten (`/Apps`), Gerät verbinden (`/Connect`), Konto (`/Account`), Administration (`/Admin`)
 
 ## The API of the devices

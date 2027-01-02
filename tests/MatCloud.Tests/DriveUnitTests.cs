@@ -107,12 +107,12 @@ public sealed class DriveUnitTests
     [Fact]
     public void Every_new_app_has_its_brand()
     {
-        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk, CloudApps.Do, CloudApps.Biz, CloudApps.MatBizServer, CloudApps.Git, CloudApps.Shred, CloudApps.Data, CloudApps.MatGame, CloudApps.TapSale, CloudApps.Pixel, CloudApps.Family, CloudApps.MatMail })
+        foreach (var app in new[] { CloudApps.Drive, CloudApps.Write, CloudApps.Calc, CloudApps.Show, CloudApps.Space, CloudApps.Sync, CloudApps.Pdf, CloudApps.Scribe, CloudApps.Dock, CloudApps.Komma, CloudApps.Photo, CloudApps.Flash, CloudApps.Clean, CloudApps.Sense, CloudApps.Bar, CloudApps.Glide, CloudApps.Paper, CloudApps.Bill, CloudApps.Desk, CloudApps.Do, CloudApps.Biz, CloudApps.MatBizServer, CloudApps.Git, CloudApps.Shred, CloudApps.Data, CloudApps.MatGame, CloudApps.TapSale, CloudApps.Pixel, CloudApps.Family, CloudApps.MatMail, CloudApps.Study })
         {
             var brand = AppBrands.Of(app);
             Assert.False(brand.IsCloud);
             // the desktop clients of a Mat web app carry its name (Matthix.Apps docs/NAMING.md): MatPhoto, MatPaper, MatBill, MatDesk, MatDo, MatBiz, MatPixel; the Drive is MatDrive; MatGame is a Mat web app itself
-            var prefix = app == CloudApps.Komma ? "Kommas" : app == CloudApps.TapSale ? "Tap" : app is CloudApps.Drive or CloudApps.Photo or CloudApps.Paper or CloudApps.Bill or CloudApps.Desk or CloudApps.Do or CloudApps.Biz or CloudApps.MatBizServer or CloudApps.MatGame or CloudApps.Pixel or CloudApps.Family or CloudApps.MatMail ? "Mat" : "Thix";
+            var prefix = app == CloudApps.Komma ? "Kommas" : app == CloudApps.TapSale ? "Tap" : app is CloudApps.Drive or CloudApps.Photo or CloudApps.Paper or CloudApps.Bill or CloudApps.Desk or CloudApps.Do or CloudApps.Biz or CloudApps.MatBizServer or CloudApps.MatGame or CloudApps.Pixel or CloudApps.Family or CloudApps.MatMail or CloudApps.Study ? "Mat" : "Thix";
             Assert.StartsWith(prefix, brand.Name);
             Assert.Equal(app == CloudApps.Komma ? "Korrektus" : brand.Name[prefix.Length..], brand.Suffix);
             Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MatCloud", "wwwroot", brand.Logo.TrimStart('/'))), brand.Logo);
